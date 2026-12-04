@@ -1,0 +1,2016 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WoW: Forever (1.60.1+) — Level 19 Twink Gear Planner & Dungeon Matrix</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Cinzel', 'Georgia', 'serif'],
+          },
+          colors: {
+            obsidian: '#0b0c10',
+            slatepanel: '#13161f',
+            slatecard: '#191d29',
+            wowgold: '#c8a258',
+            wowgoldlight: '#ffd100',
+            wowbronze: '#7a6238',
+            wowborder: '#2d3344',
+            wowEnchant: '#1eff00',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b0c10;
+      color: #e2e8f0;
+      background-image: radial-gradient(circle at 50% 0%, #1c1e2a 0%, #0b0c10 70%);
+      min-height: 100vh;
+    }
+
+    /* Authentic WoW Quality Colors */
+    .q-poor     { color: #9d9d9d; }
+    .q-common   { color: #ffffff; }
+    .q-uncommon { color: #1eff00; }
+    .q-rare     { color: #0070dd; }
+    .q-epic     { color: #a335ee; }
+
+    /* Classic WoW Character Frame Styling */
+    .wow-frame {
+      background: linear-gradient(180deg, #1d1a16 0%, #12110f 100%);
+      border: 2px solid #7a6238;
+      box-shadow:
+        inset 0 0 0 1px #2b2316,
+        0 0 0 2px #090807,
+        0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .wow-header-bar {
+      background: linear-gradient(180deg, #2b2419 0%, #18140e 100%);
+      border-bottom: 2px solid #6b5430;
+    }
+
+    /* Classic WoW Beveled Equipment Slot */
+    .wow-slot {
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(145deg, #1b1b1e 0%, #0d0d10 100%);
+      border: 2px solid #4a453c;
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 5px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .wow-slot:hover {
+      transform: scale(1.06);
+      z-index: 10;
+    }
+    .wow-slot.rarity-poor     { border-color: #6b6b6b; }
+    .wow-slot.rarity-common   { border-color: #d4d4d4; }
+    .wow-slot.rarity-uncommon { border-color: #1eff00; box-shadow: inset 0 0 8px rgba(30,255,0,0.2), 0 0 6px rgba(30,255,0,0.25); }
+    .wow-slot.rarity-rare     { border-color: #0070dd; box-shadow: inset 0 0 8px rgba(0,112,221,0.28), 0 0 8px rgba(0,112,221,0.35); }
+    .wow-slot.rarity-epic     { border-color: #a335ee; box-shadow: inset 0 0 8px rgba(163,53,238,0.28), 0 0 8px rgba(163,53,238,0.35); }
+    .wow-slot.slot-selected {
+      box-shadow: 0 0 0 2px #ffd100, 0 0 14px rgba(255, 209, 0, 0.75) !important;
+      z-index: 15;
+    }
+
+    /* Enchant Sparkle Dot */
+    .enchant-pip {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: #1eff00;
+      box-shadow: 0 0 6px #1eff00;
+      border: 1px solid #062b00;
+    }
+
+    /* Obtained Checkmark Badge */
+    .obtained-pip {
+      position: absolute;
+      top: -4px;
+      left: -4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: #c8a258;
+      color: #0b0c10;
+      font-size: 9px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #0b0c10;
+    }
+
+    /* Authentic WoW Floating Tooltip */
+    #wow-tooltip {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      width: 315px;
+      max-width: 92vw;
+      background: rgba(10, 12, 18, 0.96);
+      border: 1px solid #8a7342;
+      box-shadow: 0 0 0 1px #000000, 0 14px 32px rgba(0, 0, 0, 0.9);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      display: none;
+      backdrop-filter: blur(4px);
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #0f1118; }
+    ::-webkit-scrollbar-thumb { background: #303647; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c8a258; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Floating WoW Tooltip -->
+  <div id="wow-tooltip"></div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-slatepanel border border-wowgold text-xs font-semibold text-amber-200 shadow-2xl"></div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-wowborder shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-700/40 to-stone-950 border border-wowgold flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-5 h-5 text-wowgoldlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="font-serif text-sm sm:text-base font-bold tracking-wide text-wowgold">
+                WoW: FOREVER 19 TWINK PLANNER
+              </h1>
+              <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/40">
+                Patch 1.60.1+
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-400">
+              Shared live planner • <span class="text-amber-300">Item data &amp; stat rules unverified (clean inventory coming)</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Character Switcher + Save/Load -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1 bg-slatepanel p-1 rounded-lg border border-wowborder">
+            <button id="btn-char-priest" onclick="switchCharacter('priest')" class="px-3 py-1 rounded-md text-xs font-semibold transition">
+              Undead Priest
+            </button>
+            <button id="btn-char-warrior" onclick="switchCharacter('warrior')" class="px-3 py-1 rounded-md text-xs font-semibold transition">
+              Tauren Warrior
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <span id="sync-status" class="px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-400">Offline</span>
+            <span id="user-email" class="hidden md:inline text-[11px] text-slate-400"></span>
+            <button onclick="exportSave()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition" title="Copy & download JSON backup">
+              Export Save
+            </button>
+            <button id="btn-signout" onclick="signOut()" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slatecard border border-wowborder hover:border-rose-500 text-slate-200 transition">
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Tab Navigation -->
+      <nav class="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-800/80 overflow-x-auto">
+        <button id="tab-paperdoll" onclick="switchView('paperdoll')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          Character Sheet &amp; BiS Swapper
+        </button>
+        <button id="tab-dungeon" onclick="switchView('dungeon')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          Active Dungeon Runner
+        </button>
+        <button id="tab-checklist" onclick="switchView('checklist')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
+          Full Acquisition &amp; XP Checklist
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4">
+
+    <div class="mb-4 px-3 py-2 rounded-lg border border-amber-700/60 bg-amber-950/40 text-[11px] text-amber-200">
+      <b>Heads-up:</b> the item list, stats and stat rules come from an unchecked draft. Items already proven unusable at 19
+      (Arena Grand Master, Evocator's Blade, Tree Bark Jacket, Seal of Sylvanas, Furbolg Medicine Pouch) are removed.
+      A clean inventory built from the game's own data replaces all of this in a later update.
+    </div>
+
+    <!-- =====================================================================
+         TAB 1: AUTHENTIC IN-GAME CHARACTER SHEET & BIS SWAPPER
+         ===================================================================== -->
+    <section id="view-paperdoll" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT/CENTER: Authentic WoW Character Frame (5 cols on desktop) -->
+      <div class="lg:col-span-5 flex justify-center">
+        <div class="wow-frame rounded-xl w-full max-w-[440px] relative select-none overflow-visible">
+
+          <!-- Top-Left Circular Class Crest Medallion -->
+          <div id="char-medallion" class="absolute -top-3 -left-3 w-14 h-14 rounded-full bg-gradient-to-br from-stone-800 to-black border-2 border-wowgold shadow-xl flex items-center justify-center z-20">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Top Character Name & Level Header -->
+          <div class="wow-header-bar rounded-t-xl pt-2.5 pb-2 px-4 pl-14">
+            <div class="flex items-center justify-between gap-2">
+              <input
+                id="char-name-input"
+                type="text"
+                oninput="updateCharName(this.value)"
+                class="bg-transparent text-amber-100 font-serif font-bold text-sm sm:text-base tracking-wide focus:outline-none focus:bg-black/40 rounded px-1 -ml-1 w-44 border border-transparent focus:border-wowgold/60"
+                aria-label="Character Name"
+              />
+              <!-- Level 18 / 19 Toggle -->
+              <button
+                id="btn-level-toggle"
+                onclick="toggleCharLevel()"
+                class="px-2 py-0.5 rounded bg-black/60 border border-wowbronze hover:border-wowgoldlight text-[11px] font-bold text-wowgoldlight transition"
+                title="Toggle Level 18 / 19"
+              >
+                Lvl 19
+              </button>
+            </div>
+            <div id="char-subheader" class="text-center text-xs font-semibold text-wowgoldlight tracking-wide mt-0.5">
+              Level 19 Undead Priest
+            </div>
+          </div>
+
+          <!-- Paperdoll Stage (Exact 19-Slot In-Game Layout) -->
+          <div id="paperdoll-stage" class="relative p-3 sm:p-4 overflow-hidden rounded-b-xl">
+            <!-- Atmospheric Backdrop SVG (Tirisfal Glades / Mulgore) -->
+            <div id="stage-backdrop" class="absolute inset-0 pointer-events-none opacity-45"></div>
+
+            <!-- Main 3-Part Grid: Left 8 Slots | Center Model | Right 8 Slots -->
+            <div class="relative z-10 flex items-stretch justify-between gap-2">
+              <!-- Left Column: 8 Slots (Head, Neck, Shoulder, Back, Chest, Shirt, Tabard, Wrist) -->
+              <div id="col-left-slots" class="flex flex-col gap-1.5 shrink-0"></div>
+
+              <!-- Center Stage: Character Silhouette, Health/Mana Bars, Bottom 3 Weapons -->
+              <div class="flex-1 flex flex-col justify-between items-center py-1 min-w-0">
+                <!-- Top Resource Bars -->
+                <div id="center-bars" class="w-full max-w-[200px] space-y-1.5 mt-1"></div>
+
+                <!-- Stylized Character Crest / Silhouette -->
+                <div id="center-model" class="my-auto flex flex-col items-center justify-center py-2"></div>
+
+                <!-- GS / iLvl Readout + Bottom 3 Weapon Slots -->
+                <div class="w-full flex flex-col items-center gap-2 mt-2">
+                  <div class="w-full flex items-end justify-between px-1">
+                    <div id="gs-ilvl-readout" class="text-[11px] font-mono leading-tight text-slate-300 bg-black/55 px-2 py-1 rounded border border-stone-700/70">
+                      <div>GS <span class="text-white font-bold">142</span></div>
+                      <div>iLvl <span class="text-white font-bold">19</span></div>
+                    </div>
+                    <div class="text-[10px] text-amber-200/80 bg-black/55 px-2 py-1 rounded border border-stone-700/70">
+                      Click slot to swap
+                    </div>
+                  </div>
+                  <!-- Bottom Center Row: Main Hand, Off Hand, Ranged -->
+                  <div id="row-weapon-slots" class="flex items-center justify-center gap-2"></div>
+                </div>
+              </div>
+
+              <!-- Right Column: 8 Slots (Hands, Waist, Legs, Feet, Finger1, Finger2, Trinket1, Trinket2) -->
+              <div id="col-right-slots" class="flex flex-col gap-1.5 shrink-0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDE: Slot Inspector & Live 1.60.1+ Stat Sheet (7 cols on desktop) -->
+      <div class="lg:col-span-7 grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+
+        <!-- Slot Inspector & BiS Alternatives (7 of 12) -->
+        <div class="xl:col-span-7 bg-slatepanel border border-wowborder rounded-xl shadow-xl overflow-hidden">
+          <div class="px-4 py-3 bg-obsidian/90 border-b border-wowborder flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-wowgold font-bold">Slot Inspector &amp; BiS Swapper</div>
+              <h2 id="inspector-title" class="font-serif text-base font-bold text-white">Head</h2>
+            </div>
+            <div id="inspector-obtained-wrap"></div>
+          </div>
+
+          <div id="inspector-body" class="p-4 space-y-4 max-h-[600px] overflow-y-auto">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Live Patch 1.60.1+ Stat Sheet & Buff Toggles (5 of 12) -->
+        <div class="xl:col-span-5 space-y-4">
+          <!-- Live Stats Card -->
+          <div class="bg-slatepanel border border-wowborder rounded-xl p-4 shadow-xl">
+            <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
+              <h2 class="font-serif text-sm font-bold text-wowgold uppercase tracking-wide">Live 1.60.1+ Stats</h2>
+              <span class="text-[10px] font-bold text-emerald-300 bg-emerald-950/70 border border-emerald-700/50 px-1.5 py-0.5 rounded">
+                15 HP/Stam &gt;20
+              </span>
+            </div>
+            <div id="live-stats-panel" class="space-y-3"></div>
+          </div>
+
+          <!-- Buffs & Professions Card -->
+          <div class="bg-slatepanel border border-wowborder rounded-xl p-4 shadow-xl space-y-2.5">
+            <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
+              <h3 class="font-serif text-xs font-bold text-wowgold uppercase tracking-wide">Buffs &amp; 1.60.1 Consumables</h3>
+              <span class="text-[10px] text-amber-300 font-semibold">+25% Boost</span>
+            </div>
+            <div id="buff-toggles" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: ACTIVE DUNGEON RUNNER
+         ===================================================================== -->
+    <section id="view-dungeon" class="hidden space-y-4">
+      <div class="bg-slatepanel border border-wowborder rounded-xl p-4 space-y-3.5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-wowgold">Active Dungeon Runner &amp; Duo Farm Guide</h2>
+            <p class="text-xs text-slate-400">Select your current dungeon for exact boss drops, 13+ level carry rules, and Level 18 quest turn-in alerts.</p>
+          </div>
+          <!-- Priest / Warrior / Duo Toggle -->
+          <div class="flex items-center gap-1 bg-obsidian p-1 rounded-lg border border-wowborder self-start md:self-auto">
+            <button id="btn-dmode-priest" onclick="setDungeonMode('priest')" class="px-2.5 py-1 rounded text-xs font-semibold transition">Priest Only</button>
+            <button id="btn-dmode-warrior" onclick="setDungeonMode('warrior')" class="px-2.5 py-1 rounded text-xs font-semibold transition">Warrior Only</button>
+            <button id="btn-dmode-duo" onclick="setDungeonMode('duo')" class="px-2.5 py-1 rounded text-xs font-semibold transition">Duo View</button>
+          </div>
+        </div>
+        <div id="dungeon-pills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="dungeon-content" class="space-y-4"></div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: FULL ACQUISITION & XP CHECKLIST
+         ===================================================================== -->
+    <section id="view-checklist" class="hidden space-y-4">
+      <div class="bg-slatepanel border border-wowborder rounded-xl p-4 space-y-3.5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-1.5">
+              <h2 class="font-serif text-lg font-bold text-wowgold">Full Acquisition &amp; XP Safety Checklist</h2>
+              <span id="checklist-progress-text" class="text-xs font-bold text-amber-300">0 / 0 Obtained (0%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden border border-wowborder">
+              <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-reset-confirm" onclick="promptReset()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-950/60 text-rose-300 border border-rose-800/60 hover:bg-rose-900/60 transition">
+              Reset Obtained
+            </button>
+            <div id="reset-inline-confirm" class="hidden items-center gap-1.5 bg-rose-950 border border-rose-700 px-2.5 py-1 rounded-lg text-xs">
+              <span class="text-rose-200">Clear this character's owned items for both of you?</span>
+              <button onclick="confirmReset()" class="px-2 py-0.5 bg-rose-600 text-white rounded font-bold">Yes</button>
+              <button onclick="cancelReset()" class="px-2 py-0.5 bg-slate-700 text-slate-200 rounded">No</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-800">
+          <input id="filter-search" type="text" oninput="renderChecklist()" placeholder="Search item, boss, or slot..." class="bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
+          <select id="filter-source" onchange="renderChecklist()" class="bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+            <option value="all">All Sources</option>
+            <option value="Dungeon">Dungeon Drops</option>
+            <option value="Quest">Quests</option>
+            <option value="WSG PvP">WSG / PvP</option>
+            <option value="Tailoring">Tailoring (85+ BoP)</option>
+            <option value="Fishing">STV Fishing</option>
+            <option value="World BoE">World BoE / Auction</option>
+            <option value="Reputation">Reputation / Arena</option>
+          </select>
+          <select id="filter-xprisk" onchange="renderChecklist()" class="bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+            <option value="all">All XP Risk Levels</option>
+            <option value="safe">0-XP Safe</option>
+            <option value="caution">Pre-19 Quest / Exploration</option>
+            <option value="high">High XP Risk</option>
+          </select>
+          <select id="filter-scope" onchange="renderChecklist()" class="bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+            <option value="equipped">Equipped Loadout (Active Char)</option>
+            <option value="all_char">All Pool Items (Active Char)</option>
+            <option value="duo">Duo Pool (Priest + Warrior)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-slatepanel border border-wowborder rounded-xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-obsidian/90 border-b border-wowborder text-[10px] uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 px-3 w-10 text-center">Got</th>
+                <th class="py-2.5 px-3">Item &amp; Slot</th>
+                <th class="py-2.5 px-3">Class</th>
+                <th class="py-2.5 px-3">Source &amp; Drop Location</th>
+                <th class="py-2.5 px-3">XP Safety</th>
+              </tr>
+            </thead>
+            <tbody id="checklist-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Login Overlay (shown until a member is signed in) -->
+  <div id="login-overlay" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="login-form" class="w-full max-w-sm bg-slatepanel border border-wowgold rounded-xl p-5 space-y-3 shadow-2xl" onsubmit="event.preventDefault(); sendLoginLink();">
+      <h3 class="font-serif text-base font-bold text-wowgold">Twink Planner: sign in</h3>
+      <p id="login-msg" class="text-xs text-slate-300">Connecting…</p>
+      <div id="login-fields" class="hidden space-y-3">
+        <input id="login-email" type="email" required autocomplete="email" placeholder="you@example.com"
+          class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-wowgold" />
+        <button type="submit" class="w-full px-3.5 py-2 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400 transition">Email me a sign-in link</button>
+        <p class="text-[10px] text-slate-500">Invite-only. If your email isn't on the list, no link is sent.</p>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CRISP SVG SLOT ICONS (EMPTY SILHOUETTES & EQUIPPED GEAR)
+       ========================================================================= */
+
+    function getSlotSVG(slotKey, isEquipped, quality) {
+      const stroke = isEquipped
+        ? (quality === 'epic' ? '#d8b4fe' : quality === 'rare' ? '#60a5fa' : quality === 'uncommon' ? '#86efac' : '#f1f5f9')
+        : '#52525b';
+      const fill = isEquipped ? 'rgba(255,255,255,0.08)' : 'none';
+
+      const paths = {
+        head:     `<path d="M5 15a7 7 0 0 1 14 0v4H5v-4z"/><path d="M9 15v4m6-4v4M8 9l4-4 4 4"/>`,
+        neck:     `<circle cx="12" cy="17" r="3"/><path d="M7 5a7 7 0 0 0 10 0"/>`,
+        shoulder: `<path d="M4 14c0-5 3-8 8-8s8 3 8 8l-2 4H6l-2-4z"/><path d="M7 10h10"/>`,
+        back:     `<path d="M7 4h10l2 16-7-3-7 3L7 4z"/>`,
+        chest:    `<path d="M7 4l5 3 5-3 3 4-2 3v9H6v-9L4 8l3-4z"/>`,
+        shirt:    `<path d="M8 4h8l3 4-2 2v10H7V10L5 8l3-4z"/><path d="M12 7v13"/>`,
+        tabard:   `<path d="M7 4h10v16l-5-3-5 3V4z"/><circle cx="12" cy="10" r="2"/>`,
+        wrist:    `<rect x="6" y="7" width="12" height="10" rx="3"/><path d="M6 12h12"/>`,
+        hands:    `<path d="M8 11V6a1.5 1.5 0 0 1 3 0v4m0-5a1.5 1.5 0 0 1 3 0v5m0-4a1.5 1.5 0 0 1 3 0v7a5 5 0 0 1-10 0v-3a1.5 1.5 0 0 1 1-1.4"/>`,
+        waist:    `<rect x="4" y="9" width="16" height="6" rx="1.5"/><rect x="10" y="8" width="4" height="8" rx="1"/>`,
+        legs:     `<path d="M7 4h10l1 16h-4l-2-9-2 9H6L7 4z"/>`,
+        feet:     `<path d="M8 4h6v10l5 2v4H6v-5l2-1V4z"/>`,
+        finger1:  `<circle cx="12" cy="13" r="6"/><path d="M10 6l2-2 2 2"/>`,
+        finger2:  `<circle cx="12" cy="13" r="6"/><path d="M9 7l3-3 3 3"/>`,
+        trinket1: `<polygon points="12 3 19 9 16 20 8 20 5 9 12 3"/><circle cx="12" cy="12" r="2.5"/>`,
+        trinket2: `<path d="M6 5h12v5a6 6 0 0 1-12 0V5z"/><path d="M12 16v4m-4 0h8"/>`,
+        mainhand: `<path d="M14.5 17.5L4 7V4h3l10.5 10.5"/><path d="M13 19l6-6m-3 3l4 4"/>`,
+        offhand:  `<path d="M12 3l7 3v6c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6l7-3z"/>`,
+        ranged:   `<path d="M5 19L19 5"/><path d="M14 5h5v5"/><path d="M6 14l4 4"/>`
+      };
+
+      return `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="${fill}" stroke="${stroke}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${paths[slotKey] || ''}</svg>`;
+    }
+
+    /* =========================================================================
+       2. EXACT 19-SLOT DEFINITION & PATCH 1.60.1+ DATABASE
+       ========================================================================= */
+
+    const SLOTS = {
+      head:     { label: 'Head',     col: 'left' },
+      neck:     { label: 'Neck',     col: 'left' },
+      shoulder: { label: 'Shoulder', col: 'left' },
+      back:     { label: 'Back',     col: 'left' },
+      chest:    { label: 'Chest',    col: 'left' },
+      shirt:    { label: 'Shirt',    col: 'left' },
+      tabard:   { label: 'Tabard',   col: 'left' },
+      wrist:    { label: 'Wrist',    col: 'left' },
+      hands:    { label: 'Hands',    col: 'right' },
+      waist:    { label: 'Waist',    col: 'right' },
+      legs:     { label: 'Legs',     col: 'right' },
+      feet:     { label: 'Feet',     col: 'right' },
+      finger1:  { label: 'Finger 1', col: 'right' },
+      finger2:  { label: 'Finger 2', col: 'right' },
+      trinket1: { label: 'Trinket 1',col: 'right' },
+      trinket2: { label: 'Trinket 2',col: 'right' },
+      mainhand: { label: 'Main Hand',col: 'weapon' },
+      offhand:  { label: 'Off Hand', col: 'weapon' },
+      ranged:   { label: 'Ranged',   col: 'weapon' }
+    };
+
+    const CHARACTERS = {
+      priest: {
+        id: 'priest',
+        defaultName: 'Pastor Bedtime',
+        raceClass: 'Undead Priest',
+        role: 'Heavy Stamina-Hybrid Support',
+        baseStats: { hp: 235, mana: 345, stam: 24, int: 38, str: 20, agi: 18, spi: 40, armor: 0, crit: 3.5 },
+        isTauren: false,
+        usesMana: true
+      },
+      warrior: {
+        id: 'warrior',
+        defaultName: 'Tauren Warrior',
+        raceClass: 'Tauren Warrior',
+        role: 'Heavy Stamina / FC & Skirmish',
+        baseStats: { hp: 310, mana: 0, stam: 38, int: 15, str: 42, agi: 24, spi: 22, armor: 0, crit: 4.0 },
+        isTauren: true,
+        usesMana: false
+      }
+    };
+
+    const ENCHANTS = {
+      head: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'hp100', name: 'Lesser Arcanum of Constitution (+100 HP)', stats: { hp: 100 } },
+        { id: 'mana150', name: 'Lesser Arcanum of Rumination (+150 Mana)', stats: { mana: 150 } }
+      ],
+      neck: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'heal11', name: 'Forever 1.60.1: +11 Healing / +4 Spell Power', stats: { heal: 11, sp: 4 } },
+        { id: 'stam4', name: 'Forever 1.60.1: +4 Stamina', stats: { stam: 4 } }
+      ],
+      shoulder: [{ id: 'none', name: 'No Enchant (Level 19 Cap)', stats: {} }],
+      back: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'armor70', name: 'Superior Defense (+70 Armor)', stats: { armor: 70 } },
+        { id: 'res5', name: 'Greater Resistance (+5 All Res)', stats: {} },
+        { id: 'agi3', name: 'Lesser Agility (+3 Agility)', stats: { agi: 3 } }
+      ],
+      chest: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'hp100', name: 'Major Health (+100 Health)', stats: { hp: 100 } },
+        { id: 'stats4', name: 'Greater Stats (+4 All Stats)', stats: { stam: 4, int: 4, str: 4, agi: 4, spi: 4 } }
+      ],
+      shirt: [{ id: 'none', name: 'Cosmetic Slot', stats: {} }],
+      tabard: [{ id: 'none', name: 'Cosmetic Slot', stats: {} }],
+      wrist: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'stam9', name: 'Superior Stamina (+9 Stamina)', stats: { stam: 9 } },
+        { id: 'heal24', name: 'Healing Power (+24 Healing / +8 SP)', stats: { heal: 24, sp: 8 } },
+        { id: 'int7', name: 'Greater Intellect (+7 Intellect)', stats: { int: 7 } },
+        { id: 'str9', name: 'Superior Strength (+9 Strength)', stats: { str: 9 } }
+      ],
+      hands: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'heal35', name: 'Healing Power (+35 Healing / +12 SP)', stats: { heal: 35, sp: 12 } },
+        { id: 'agi7', name: 'Greater Agility (+7 Agility)', stats: { agi: 7 } },
+        { id: 'str7', name: 'Greater Strength (+7 Strength)', stats: { str: 7 } }
+      ],
+      waist: [{ id: 'none', name: 'No Enchant', stats: {} }],
+      legs: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'hp100', name: 'Lesser Arcanum of Constitution (+100 HP)', stats: { hp: 100 } }
+      ],
+      feet: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'speed', name: 'Minor Speed (+8% Run Speed)', stats: {} },
+        { id: 'stam7', name: 'Greater Stamina (+7 Stamina)', stats: { stam: 7 } },
+        { id: 'agi7', name: 'Greater Agility (+7 Agility)', stats: { agi: 7 } }
+      ],
+      finger1: [{ id: 'none', name: 'No Enchant', stats: {} }],
+      finger2: [{ id: 'none', name: 'No Enchant', stats: {} }],
+      trinket1: [{ id: 'none', name: 'No Enchant', stats: {} }],
+      trinket2: [{ id: 'none', name: 'No Enchant', stats: {} }],
+      mainhand: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'heal100', name: 'Forever 1.60.1: +100 Healing / +34 SP', stats: { heal: 100, sp: 34 } },
+        { id: 'sp30', name: 'Spell Power (+30 Spell Damage & Healing)', stats: { heal: 30, sp: 30 } },
+        { id: 'int22', name: 'Mighty Intellect (+22 Intellect)', stats: { int: 22 } },
+        { id: 'crusader', name: 'Crusader (Proc: +100 Str & Heal)', stats: {} },
+        { id: 'agi15', name: 'Agility (+15 Agility)', stats: { agi: 15 } },
+        { id: 'str15', name: 'Strength (+15 Strength)', stats: { str: 15 } }
+      ],
+      offhand: [
+        { id: 'none', name: 'No Enchant', stats: {} },
+        { id: 'stam7', name: 'Shield: Greater Stamina (+7 Stamina)', stats: { stam: 7 } },
+        { id: 'spi9', name: 'Shield: Superior Spirit (+9 Spirit)', stats: { spi: 9 } }
+      ],
+      ranged: [{ id: 'none', name: 'No Enchant', stats: {} }]
+    };
+
+    const ITEMS = {
+      // HEAD
+      lucky_fishing_hat: {
+        id: 'lucky_fishing_hat', name: 'Lucky Fishing Hat', quality: 'rare', ilvl: 35, slot: 'head', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: { armor: 33, stam: 15 }, equipText: 'Fishing +5',
+        sourceType: 'Fishing', dungeonId: 'pvp_prof', sourceDetail: 'STV Fishing Extravaganza (Keefer\'s Angelfish)',
+        xpRisk: 'safe', xpNote: '0 XP if summoned/escorted to STV coast carefully.'
+      },
+      pristine_circlet: {
+        id: 'pristine_circlet', name: 'Pristine Circlet', quality: 'rare', ilvl: 23, slot: 'head', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
+        stats: { armor: 36, stam: 8, int: 6, heal: 11, sp: 4 },
+        sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk. Strong caster alternative.'
+      },
+      spellbinders_hood: {
+        id: 'spellbinders_hood', name: 'Spellbinder\'s Hood', quality: 'uncommon', ilvl: 22, slot: 'head', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 18, classes: ['priest'],
+        stats: { armor: 29, stam: 5, int: 6 },
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Auction House / World Drop',
+        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
+      },
+      green_tinted_goggles: {
+        id: 'green_tinted_goggles', name: 'Green Tinted Goggles', quality: 'uncommon', ilvl: 30, slot: 'head', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 10, classes: ['warrior'],
+        stats: { armor: 28, stam: 8, spi: 7 },
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Engineering 150 (Warrior option)',
+        xpRisk: 'safe', xpNote: 'Requires Engineering 150.'
+      },
+
+      // NECK
+      scouts_medallion: {
+        id: 'scouts_medallion', name: 'Scout\'s Medallion', quality: 'rare', ilvl: 23, slot: 'neck', armorType: 'Neck',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest', 'warrior'],
+        stats: { stam: 5, agi: 4 },
+        sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Honored Reputation',
+        xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Stamina neck.'
+      },
+      scholarly_pendant: {
+        id: 'scholarly_pendant', name: 'Scholarly Pendant', quality: 'rare', ilvl: 23, slot: 'neck', armorType: 'Neck',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest', 'warrior'],
+        stats: { stam: 4, int: 4, spi: 3 },
+        sourceType: 'Quest', dungeonId: 'pvp_prof', sourceDetail: 'Horde Quest Chain (Complete at Lvl 17–18)',
+        xpRisk: 'caution', xpNote: 'Quest XP! Complete before hitting 19.'
+      },
+      thick_bronze_necklace: {
+        id: 'thick_bronze_necklace', name: 'Thick Bronze Necklace', quality: 'uncommon', ilvl: 19, slot: 'neck', armorType: 'Neck',
+        binding: 'Bind on Equip', reqLevel: 14, classes: ['warrior'],
+        stats: { stam: 4, str: 2 },
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Blacksmithing / Auction House',
+        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
+      },
+
+      // SHOULDER
+      double_stitched_woolen: {
+        id: 'double_stitched_woolen', name: 'Double-Stitched Woolen Shoulders', quality: 'uncommon', ilvl: 23, slot: 'shoulder', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 18, classes: ['priest', 'warrior'],
+        stats: { armor: 29, stam: 4, int: 2 },
+        sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring (Craftable / AH)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk.'
+      },
+      talbar_mantle: {
+        id: 'talbar_mantle', name: 'Talbar Mantle', quality: 'rare', ilvl: 22, slot: 'shoulder', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 15, classes: ['priest', 'warrior'],
+        stats: { armor: 34, stam: 5, int: 4, spi: 4 },
+        sourceType: 'Quest', dungeonId: 'wc', sourceDetail: 'Wailing Caverns Quest: In Nightmares',
+        xpRisk: 'caution', xpNote: 'Quest XP! Complete at Level 15–18.'
+      },
+      serpents_shoulders: {
+        id: 'serpents_shoulders', name: 'Serpent\'s Shoulders', quality: 'rare', ilvl: 23, slot: 'shoulder', armorType: 'Leather',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
+        stats: { armor: 72, stam: 4, agi: 9 },
+        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
+        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry.'
+      },
+
+      // BACK
+      battle_healers_cloak: {
+        id: 'battle_healers_cloak', name: 'Battle Healer\'s Cloak', quality: 'rare', ilvl: 23, slot: 'back', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest', 'warrior'],
+        stats: { armor: 22, stam: 5, int: 4, heal: 9, sp: 3 },
+        sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Honored Reputation',
+        xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Priest cloak.'
+      },
+      sporid_cape: {
+        id: 'sporid_cape', name: 'Sporid Cape', quality: 'uncommon', ilvl: 21, slot: 'back', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 16, classes: ['priest', 'warrior'],
+        stats: { armor: 18, stam: 5 },
+        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
+        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry.'
+      },
+      sentry_cloak: {
+        id: 'sentry_cloak', name: 'Sentry Cloak', quality: 'rare', ilvl: 24, slot: 'back', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 19, classes: ['warrior'],
+        stats: { armor: 24, stam: 4, agi: 4 },
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'World Drop / Auction House',
+        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
+      },
+      subterranean_cape: {
+        id: 'subterranean_cape', name: 'Subterranean Cape', quality: 'uncommon', ilvl: 19, slot: 'back', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 14, classes: ['warrior'],
+        stats: { armor: 16, stam: 3, str: 2 },
+        sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Jergosh the Invoker',
+        xpRisk: 'safe', xpNote: '0 XP with Level 31+ carry.'
+      },
+
+      // CHEST
+      pristine_vestments: {
+        id: 'pristine_vestments', name: 'Pristine Vestments', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 48, stam: 9, int: 6, heal: 15, sp: 5 },
+        sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Stam-Hybrid Priest chest!'
+      },
+      robes_of_arugal: {
+        id: 'robes_of_arugal', name: 'Robes of Arugal', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 46, agi: 3, int: 9, spi: 10 },
+        sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Archmage Arugal',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. Huge Mana/Spirit.'
+      },
+      tree_bark_jacket: {
+        id: 'tree_bark_jacket', name: 'Tree Bark Jacket', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 46, stam: 10, int: 4 },
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'World Drop / Auction House',
+        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
+      },
+      blackened_defias_armor: {
+        id: 'blackened_defias_armor', name: 'Blackened Defias Armor', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Leather',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
+        stats: { armor: 104, stam: 11, str: 4, agi: 3 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Edwin VanCleef',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. Watch Westfall discovery XP.'
+      },
+      golemguard_chest: {
+        id: 'golemguard_chest', name: 'Golemguard Chest', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Mail',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
+        stats: { armor: 195, stam: 10, str: 5 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Forever 1.60.1 Drop',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+
+      // SHIRT & TABARD
+      white_swashbucklers_shirt: {
+        id: 'white_swashbucklers_shirt', name: 'White Swashbuckler\'s Shirt', quality: 'common', ilvl: 1, slot: 'shirt', armorType: 'Shirt',
+        binding: 'Bind on Equip', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: {}, sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring / Vendor',
+        xpRisk: 'safe', xpNote: 'Cosmetic slot.'
+      },
+      warsong_battle_tabard: {
+        id: 'warsong_battle_tabard', name: 'Warsong Battle Tabard', quality: 'rare', ilvl: 20, slot: 'tabard', armorType: 'Tabard',
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: {}, sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Exalted Reputation',
+        xpRisk: 'safe', xpNote: 'Cosmetic flex slot.'
+      },
+
+      // WRIST
+      mindthrust_bracers: {
+        id: 'mindthrust_bracers', name: 'Mindthrust Bracers', quality: 'rare', ilvl: 24, slot: 'wrist', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 21, int: 9, stam: 2 },
+        sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Trash BoE / Auction House',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry or buy on AH.'
+      },
+      crystalline_cuffs: {
+        id: 'crystalline_cuffs', name: 'Crystalline Cuffs', quality: 'uncommon', ilvl: 19, slot: 'wrist', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 14, classes: ['priest'],
+        stats: { armor: 16, int: 3, spi: 3 },
+        sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Jergosh the Invoker',
+        xpRisk: 'safe', xpNote: '0 XP with Level 31+ carry.'
+      },
+      cultists_armguards: {
+        id: 'cultists_armguards', name: 'Cultist\'s Armguards', quality: 'rare', ilvl: 24, slot: 'wrist', armorType: 'Mail',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
+        stats: { armor: 92, stam: 6, str: 3 },
+        sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Forever 1.60.1 Drop',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+
+      // HANDS
+      pristine_gloves: {
+        id: 'pristine_gloves', name: 'Pristine Gloves', quality: 'rare', ilvl: 24, slot: 'hands', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 29, stam: 6, int: 4, heal: 13, sp: 5 },
+        sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Stam-Hybrid Priest gloves.'
+      },
+      gold_flecked_gloves: {
+        id: 'gold_flecked_gloves', name: 'Gold-flecked Gloves', quality: 'uncommon', ilvl: 21, slot: 'hands', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 16, classes: ['priest'],
+        stats: { armor: 24, int: 5, spi: 3 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Miner Johnson / Trash',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+      scouting_gloves_stam: {
+        id: 'scouting_gloves_stam', name: 'Scouting Gloves of Stamina', quality: 'uncommon', ilvl: 23, slot: 'hands', armorType: 'Leather',
+        binding: 'Bind on Equip', reqLevel: 18, classes: ['warrior'],
+        stats: { armor: 58, stam: 7 },
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Auction House / World Drop',
+        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
+      },
+
+      // WAIST
+      pristine_sash: {
+        id: 'pristine_sash', name: 'Pristine Sash', quality: 'rare', ilvl: 24, slot: 'waist', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 26, stam: 6, int: 4, heal: 11, sp: 4 },
+        sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk. Beats Belt of Arugal in Stamina.'
+      },
+      belt_of_arugal: {
+        id: 'belt_of_arugal', name: 'Belt of Arugal', quality: 'rare', ilvl: 24, slot: 'waist', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 25, stam: 2, int: 6, spi: 3 },
+        sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Archmage Arugal',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+      cobrahns_grasp: {
+        id: 'cobrahns_grasp', name: 'Cobrahn\'s Grasp', quality: 'rare', ilvl: 23, slot: 'waist', armorType: 'Mail',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
+        stats: { armor: 116, stam: 5, str: 8 },
+        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Lord Cobrahn',
+        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry. BiS Mail Belt.'
+      },
+
+      // LEGS
+      dark_ritual_leggings: {
+        id: 'dark_ritual_leggings', name: 'Dark Ritual Leggings', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 41, stam: 8, int: 6, heal: 13, sp: 5 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Rhahk\'Zor (Forever 1.60.1)',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. BiS Priest legs.'
+      },
+      gaze_dreamer_pants: {
+        id: 'gaze_dreamer_pants', name: 'Gaze Dreamer Pants', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 19, classes: ['priest'],
+        stats: { armor: 39, stam: 5, int: 6, spi: 6 },
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'World Drop / Auction House',
+        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
+      },
+      direhammer_leggings: {
+        id: 'direhammer_leggings', name: 'Direhammer Leggings', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Mail',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
+        stats: { armor: 175, stam: 10, str: 6 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Forever 1.60.1 Drop',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+
+      // FEET
+      nat_pagles_boots: {
+        id: 'nat_pagles_boots', name: 'Nat Pagle\'s Extreme Anglin\' Boots', quality: 'rare', ilvl: 35, slot: 'feet', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: { armor: 27, stam: 12 }, equipText: 'Fishing +5',
+        sourceType: 'Fishing', dungeonId: 'pvp_prof', sourceDetail: 'STV Fishing Extravaganza (Brownell\'s Blue Striped Racer)',
+        xpRisk: 'safe', xpNote: '0 XP if escorted to STV coast. BiS Stamina boots!'
+      },
+      pristine_boots: {
+        id: 'pristine_boots', name: 'Pristine Boots', quality: 'rare', ilvl: 23, slot: 'feet', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
+        stats: { armor: 30, stam: 6, int: 4, heal: 9, sp: 3 },
+        sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk.'
+      },
+      savage_trodders: {
+        id: 'savage_trodders', name: 'Savage Trodders', quality: 'rare', ilvl: 23, slot: 'feet', armorType: 'Mail',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
+        stats: { armor: 138, stam: 6, str: 4 },
+        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Lord Serpentis',
+        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry.'
+      },
+
+      // FINGERS
+      seal_of_sylvanas: {
+        id: 'seal_of_sylvanas', name: 'Seal of Sylvanas', quality: 'rare', ilvl: 28, slot: 'finger1', armorType: 'Finger',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest', 'warrior'],
+        stats: { stam: 8, str: 3 },
+        sourceType: 'Quest', dungeonId: 'sfk', sourceDetail: 'SFK Quest: Arugal Must Die (Min Lvl 18)',
+        xpRisk: 'caution', xpNote: 'MANDATORY: Pick up & turn in at Level 18 so XP doesn\'t push you to 20!'
+      },
+      lavishly_jeweled_ring: {
+        id: 'lavishly_jeweled_ring', name: 'Lavishly Jeweled Ring', quality: 'rare', ilvl: 22, slot: 'finger2', armorType: 'Finger',
+        binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest'],
+        stats: { stam: 4, int: 6, heal: 9, sp: 3 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Gilnid (Forever 1.60.1 Rework)',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. BiS Priest ring.'
+      },
+      first_mate_band: {
+        id: 'first_mate_band', name: 'First Mate Band', quality: 'rare', ilvl: 22, slot: 'finger2', armorType: 'Finger',
+        binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest', 'warrior'],
+        stats: { stam: 5, str: 4 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Mr. Smite (New Forever 1.60.1 Drop)',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. BiS Warrior ring.'
+      },
+      deep_fathom_ring: {
+        id: 'deep_fathom_ring', name: 'Deep Fathom Ring', quality: 'rare', ilvl: 21, slot: 'finger2', armorType: 'Finger',
+        binding: 'Bind on Pickup', reqLevel: 15, classes: ['priest'],
+        stats: { stam: 3, int: 3, spi: 6 },
+        sourceType: 'Quest', dungeonId: 'wc', sourceDetail: 'Wailing Caverns Quest: Leaders of the Fang',
+        xpRisk: 'caution', xpNote: 'Complete at Level 15–18 before locking in at 19.'
+      },
+      advisors_ring: {
+        id: 'advisors_ring', name: 'Advisor\'s Ring', quality: 'rare', ilvl: 23, slot: 'finger1', armorType: 'Finger',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
+        stats: { stam: 3, int: 4, mp5: 2 },
+        sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Honored Reputation',
+        xpRisk: 'safe', xpNote: 'Zero XP risk.'
+      },
+      silverlaines_family_seal: {
+        id: 'silverlaines_family_seal', name: 'Silverlaine\'s Family Seal', quality: 'rare', ilvl: 24, slot: 'finger2', armorType: 'Finger',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
+        stats: { stam: 4, str: 3 },
+        sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Baron Silverlaine',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+
+      // TRINKETS
+      insignia_horde: {
+        id: 'insignia_horde', name: 'Greater Insignia of the Horde', quality: 'rare', ilvl: 25, slot: 'trinket1', armorType: 'Trinket',
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: {}, useText: 'Use: Dispels all Charm, Fear, and Polymorph effects (5 min CD).',
+        sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'PvP Rank 2 (Grunt) — Orgrimmar Hall of Legends',
+        xpRisk: 'safe', xpNote: 'Zero XP risk. Mandatory PvP trinket.'
+      },
+      arena_grand_master: {
+        id: 'arena_grand_master', name: 'Arena Grand Master', quality: 'rare', ilvl: 55, slot: 'trinket2', armorType: 'Trinket',
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: { stam: 12 }, useText: 'Use: Absorbs 750 to 1250 damage for 20 sec (15 min CD).',
+        sourceType: 'Reputation', dungeonId: 'pvp_prof', sourceDetail: 'Gurubashi Arena (12x Arena Master Chests)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk (avoid STV exploration XP via summons).'
+      },
+      minor_recombobulator: {
+        id: 'minor_recombobulator', name: 'Minor Recombobulator', quality: 'uncommon', ilvl: 28, slot: 'trinket2', armorType: 'Trinket',
+        binding: 'Bind on Equip', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: {}, useText: 'Use: Dispels Polymorph on a friendly target & restores 150-250 HP/Mana.',
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Auction House (Tradeable, no Engi req)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk.'
+      },
+
+      // WEAPONS & RANGED
+      evocators_blade: {
+        id: 'evocators_blade', name: 'Evocator\'s Blade', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'One-Hand Dagger',
+        isTwoHand: false, binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
+        stats: { stam: 3, int: 4, heal: 13, sp: 5 },
+        sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Revered (Pair w/ Furbolg Pouch!)',
+        xpRisk: 'safe', xpNote: 'Zero XP risk. Unlocks +10 Stam Off-Hand!'
+      },
+      emberstone_staff: {
+        id: 'emberstone_staff', name: 'Emberstone Staff', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'Two-Hand Staff',
+        isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
+        stats: { stam: 5, int: 8, spi: 5 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Captain Greenskin',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+      living_root: {
+        id: 'living_root', name: 'Living Root', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'Two-Hand Staff',
+        isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
+        stats: { stam: 6, spi: 12 },
+        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
+        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry.'
+      },
+      cruel_barb: {
+        id: 'cruel_barb', name: 'Cruel Barb', quality: 'rare', ilvl: 24, slot: 'mainhand', armorType: 'One-Hand Sword',
+        isTwoHand: false, binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
+        stats: { ap: 12 }, equipText: 'Equip: +12 Attack Power.',
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Edwin VanCleef',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+      smites_mighty_hammer: {
+        id: 'smites_mighty_hammer', name: 'Smite\'s Mighty Hammer', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'Two-Hand Mace',
+        isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
+        stats: { stam: 4, str: 11 },
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Mr. Smite',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+      shadowfang: {
+        id: 'shadowfang', name: 'Shadowfang', quality: 'rare', ilvl: 24, slot: 'mainhand', armorType: 'One-Hand Sword',
+        isTwoHand: false, binding: 'Bind on Equip', reqLevel: 19, classes: ['warrior'],
+        stats: {}, equipText: 'Chance on hit: Blasts target for 30 Shadow damage.',
+        sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Rare Trash BoE',
+        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+      },
+      furbolg_medicine_pouch: {
+        id: 'furbolg_medicine_pouch', name: 'Furbolg Medicine Pouch', quality: 'rare', ilvl: 55, slot: 'offhand', armorType: 'Held in Off-hand',
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: { stam: 10 }, useText: 'Use: Heals a friendly target for 1000 over 10 sec.',
+        sourceType: 'Reputation', dungeonId: 'pvp_prof', sourceDetail: 'Timbermaw Hold — Honored Reputation',
+        xpRisk: 'safe', xpNote: '0 XP if carried for Timbermaw beads/rep.'
+      },
+      worn_turtle_shell_shield: {
+        id: 'worn_turtle_shell_shield', name: 'Worn Turtle Shell Shield', quality: 'rare', ilvl: 22, slot: 'offhand', armorType: 'Shield',
+        binding: 'Bind on Pickup', reqLevel: 17, classes: ['warrior'],
+        stats: { armor: 472, stam: 5, spi: 2 },
+        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Kresh',
+        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry. BiS FC Shield.'
+      },
+      greater_magic_wand: {
+        id: 'greater_magic_wand', name: 'Greater Magic Wand', quality: 'uncommon', ilvl: 18, slot: 'ranged', armorType: 'Wand',
+        binding: 'Bind on Equip', reqLevel: 13, classes: ['priest'],
+        stats: {}, equipText: '17.5 DPS Arcane Wand (Zero XP Safe)',
+        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Enchanting / Auction House',
+        xpRisk: 'safe', xpNote: 'Zero XP risk.'
+      },
+      gravestone_scepter: {
+        id: 'gravestone_scepter', name: 'Gravestone Scepter', quality: 'rare', ilvl: 23, slot: 'ranged', armorType: 'Wand',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
+        stats: { sp: 5, heal: 5 }, equipText: '29.0 DPS Shadow Wand',
+        sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy',
+        xpRisk: 'high', xpNote: 'HIGH XP RISK! Only do at Level 18 if budgeted.'
+      },
+      outriders_bow: {
+        id: 'outriders_bow', name: 'Outrider\'s Bow', quality: 'rare', ilvl: 23, slot: 'ranged', armorType: 'Bow',
+        binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
+        stats: { stam: 3, agi: 3 },
+        sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Revered Reputation',
+        xpRisk: 'safe', xpNote: 'Zero XP risk.'
+      }
+    };
+
+    const DUNGEONS = {
+      dm: {
+        id: 'dm', name: 'The Deadmines', bracket: '17–26', minCarry: 'Level 39+', priority: 'MUST-RUN FOR BOTH',
+        protocol: 'Horde has ZERO quests here = Pure 0-XP farm with a 39+ carry! Watch Westfall exploration XP on the run in.',
+        bosses: [
+          { name: 'Rhahk\'Zor (Forever 1.60.1)', items: ['dark_ritual_leggings', 'golemguard_chest', 'direhammer_leggings'] },
+          { name: 'Gilnid & Captain Greenskin', items: ['lavishly_jeweled_ring', 'emberstone_staff'] },
+          { name: 'Mr. Smite', items: ['first_mate_band', 'smites_mighty_hammer'] },
+          { name: 'Edwin VanCleef & Trash', items: ['blackened_defias_armor', 'cruel_barb', 'gold_flecked_gloves'] }
+        ]
+      },
+      sfk: {
+        id: 'sfk', name: 'Shadowfang Keep', bracket: '18–26', minCarry: 'Level 39+', priority: 'MANDATORY (LVL 18 QUEST)',
+        protocol: 'CRITICAL: Both characters want "Arugal Must Die" for Seal of Sylvanas (+8 Stam/+3 Str). Pick up & turn in at Level 18 so quest XP does not push you over 19!',
+        bosses: [
+          { name: 'Quest: Arugal Must Die (Min Lvl 18)', items: ['seal_of_sylvanas'] },
+          { name: 'Archmage Arugal', items: ['robes_of_arugal', 'belt_of_arugal'] },
+          { name: 'Baron Silverlaine & Forever 1.60.1', items: ['silverlaines_family_seal', 'cultists_armguards'] },
+          { name: 'SFK Trash / Rare BoEs', items: ['mindthrust_bracers', 'shadowfang'] }
+        ]
+      },
+      wc: {
+        id: 'wc', name: 'Wailing Caverns', bracket: '15–24', minCarry: 'Level 37+', priority: 'HIGH VALUE (WARRIOR + QUESTS)',
+        protocol: 'Do "In Nightmares" & "Leaders of the Fang" at Level 15–18! Boss kills are 0 XP with a 37+ carry.',
+        bosses: [
+          { name: 'WC Quests (Pre-19 Only!)', items: ['talbar_mantle', 'deep_fathom_ring'] },
+          { name: 'Lord Cobrahn & Kresh', items: ['cobrahns_grasp', 'worn_turtle_shell_shield'] },
+          { name: 'Lord Serpentis & Verdan', items: ['savage_trodders', 'serpents_shoulders', 'sporid_cape', 'living_root'] }
+        ]
+      },
+      rfc: {
+        id: 'rfc', name: 'Ragefire Chasm', bracket: '13–18', minCarry: 'Level 31+', priority: 'EARLY STEPPING STONE',
+        protocol: 'Skip quest turn-ins if close to 19. Quick placeholders only.',
+        bosses: [
+          { name: 'Jergosh the Invoker', items: ['crystalline_cuffs', 'subterranean_cape'] }
+        ]
+      },
+      bfd: {
+        id: 'bfd', name: 'Blackfathom Deeps', bracket: '20–30', minCarry: 'Level 43+', priority: 'HIGH XP RISK',
+        protocol: 'Most boss drops require Level 20–24. Only enter at Level 18 if budgeting XP for Gravestone Scepter.',
+        bosses: [
+          { name: 'Quest: Blackfathom Villainy (High XP!)', items: ['gravestone_scepter'] }
+        ]
+      },
+      pvp_prof: {
+        id: 'pvp_prof', name: 'WSG, Fishing & Professions', bracket: '0-XP Farms', minCarry: 'N/A (0-XP)', priority: 'CORE BIS (ZERO XP)',
+        protocol: 'Zero XP risk. Tailoring 85+ BoP Pristine pieces, STV Fishing Hat/Boots, WSG Honored/Revered, and Gurubashi Arena.',
+        bosses: [
+          { name: 'Tailoring 85+ BoP Pristine (Priest)', items: ['pristine_vestments', 'pristine_gloves', 'pristine_sash', 'pristine_circlet', 'pristine_boots', 'double_stitched_woolen'] },
+          { name: 'STV Fishing & Gurubashi Arena', items: ['lucky_fishing_hat', 'nat_pagles_boots', 'arena_grand_master', 'furbolg_medicine_pouch'] },
+          { name: 'Warsong Gulch & PvP Rank 2', items: ['insignia_horde', 'battle_healers_cloak', 'scouts_medallion', 'advisors_ring', 'evocators_blade', 'outriders_bow'] }
+        ]
+      }
+    };
+
+    const DEFAULT_EQUIPPED = {
+      priest: {
+        head: 'lucky_fishing_hat', neck: 'scouts_medallion', shoulder: 'double_stitched_woolen',
+        back: 'battle_healers_cloak', chest: 'pristine_vestments', shirt: 'white_swashbucklers_shirt',
+        tabard: 'warsong_battle_tabard', wrist: 'mindthrust_bracers',
+        hands: 'pristine_gloves', waist: 'pristine_sash', legs: 'dark_ritual_leggings',
+        feet: 'nat_pagles_boots', finger1: 'advisors_ring', finger2: 'lavishly_jeweled_ring',
+        trinket1: '', trinket2: 'minor_recombobulator',
+        mainhand: 'living_root', offhand: '', ranged: 'greater_magic_wand'
+      },
+      warrior: {
+        head: 'lucky_fishing_hat', neck: 'scouts_medallion', shoulder: 'serpents_shoulders',
+        back: 'sporid_cape', chest: 'blackened_defias_armor', shirt: 'white_swashbucklers_shirt',
+        tabard: 'warsong_battle_tabard', wrist: 'cultists_armguards',
+        hands: 'scouting_gloves_stam', waist: 'cobrahns_grasp', legs: 'direhammer_leggings',
+        feet: 'nat_pagles_boots', finger1: 'silverlaines_family_seal', finger2: 'first_mate_band',
+        trinket1: 'insignia_horde', trinket2: 'minor_recombobulator',
+        mainhand: 'cruel_barb', offhand: 'worn_turtle_shell_shield', ranged: 'outriders_bow'
+      }
+    };
+
+    const DEFAULT_ENCHANTS = {
+      priest: {
+        head: 'hp100', neck: 'heal11', shoulder: 'none', back: 'armor70', chest: 'hp100',
+        shirt: 'none', tabard: 'none', wrist: 'stam9', hands: 'heal35', waist: 'none',
+        legs: 'hp100', feet: 'speed', finger1: 'none', finger2: 'none', trinket1: 'none',
+        trinket2: 'none', mainhand: 'heal100', offhand: 'none', ranged: 'none'
+      },
+      warrior: {
+        head: 'hp100', neck: 'stam4', shoulder: 'none', back: 'armor70', chest: 'hp100',
+        shirt: 'none', tabard: 'none', wrist: 'stam9', hands: 'str7', waist: 'none',
+        legs: 'hp100', feet: 'speed', finger1: 'none', finger2: 'none', trinket1: 'none',
+        trinket2: 'none', mainhand: 'crusader', offhand: 'stam7', ranged: 'none'
+      }
+    };
+
+    /* =========================================================================
+       3. STATE & PERSISTENCE
+       ========================================================================= */
+
+    /* Items the repo has already proven unusable at level 19 (WoW repo research/twinks.md,
+       live build 1.60.1.70862): removed until the clean inventory replaces this whole table. */
+    const RETIRED_ITEMS = [
+      'arena_grand_master',      // now requires level 50
+      'evocators_blade',         // now requires level 20+
+      'tree_bark_jacket',        // now requires level 20+
+      'seal_of_sylvanas',        // quest reward from a ~level 27 quest
+      'furbolg_medicine_pouch'   // ilvl 52, needs Timbermaw Honored (Felwood, 48+)
+    ];
+    RETIRED_ITEMS.forEach(id => delete ITEMS[id]);
+    ITEMS.insignia_horde.classes = ['warrior'];   // this Insignia is Warrior-only
+    ITEMS.battle_healers_cloak.stats = { armor: 22, stam: 4, spi: 2, heal: 9 };   // live tooltip values
+
+    /* Two kinds of state:
+       - SHARED (Supabase, live for both players): names, levels, equipped, enchants, owned items.
+       - LOCAL (this browser only): which tab/character/slot you're looking at, buff toggles. */
+    const LOCAL_KEY = 'twink_planner_prefs_v1';   // localStorage name, not a secret. gitleaks:allow
+    const clone = o => JSON.parse(JSON.stringify(o));
+
+    let state = {
+      char: 'priest',
+      view: 'paperdoll',
+      selectedSlot: 'head',
+      dungeon: 'dm',
+      dungeonMode: 'duo',
+      buffs: { campChair: true, fort: true, rumsey: false, elixirFort: false },
+      names: { priest: 'Pastor Bedtime', warrior: 'Tauren Warrior' },
+      levels: { priest: 18, warrior: 19 },
+      equipped: clone(DEFAULT_EQUIPPED),
+      enchants: clone(DEFAULT_ENCHANTS),
+      ownedByChar: { priest: {}, warrior: {} },
+      // Owned items are tracked per character; the UI shows the active character's.
+      get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
+    };
+
+    function loadLocal() {
+      try {
+        const p = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
+        ['char', 'view', 'selectedSlot', 'dungeon', 'dungeonMode'].forEach(k => { if (typeof p[k] === 'string') state[k] = p[k]; });
+        if (!CHARACTERS[state.char]) state.char = 'priest';
+        if (!SLOTS[state.selectedSlot]) state.selectedSlot = 'head';
+        if (!DUNGEONS[state.dungeon]) state.dungeon = 'dm';
+        if (p.buffs) state.buffs = { ...state.buffs, ...p.buffs };
+      } catch (e) { console.warn('Local prefs load failed:', e); }
+    }
+
+    function saveLocal() {
+      const { char, view, selectedSlot, dungeon, dungeonMode, buffs } = state;
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, dungeonMode, buffs })); } catch (e) {}
+    }
+
+    /* ---------------- Supabase: config, auth, load, live updates, writes ---------------- */
+    // The publishable key is designed to be public. The security boundary is Row Level
+    // Security in the database (supabase/schema.sql): only listed members can read or write.
+    const SUPABASE_URL = 'PASTE_PROJECT_URL';
+    const SUPABASE_KEY = 'PASTE_PUBLISHABLE_KEY';
+    const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    let sb = null;
+    let signedInAs = null;
+    let channel = null;
+
+    function setSync(label, tone) {
+      const el = document.getElementById('sync-status');
+      el.textContent = label;
+      const tones = {
+        ok: 'border-emerald-700 text-emerald-300 bg-emerald-950/60',
+        warn: 'border-amber-700 text-amber-300 bg-amber-950/60',
+        bad: 'border-rose-700 text-rose-300 bg-rose-950/60',
+        idle: 'border-slate-700 text-slate-400'
+      };
+      el.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold border ' + (tones[tone] || tones.idle);
+    }
+
+    function showLogin(msg, withForm = true) {
+      document.getElementById('login-overlay').classList.remove('hidden');
+      document.getElementById('login-msg').textContent = msg;
+      document.getElementById('login-fields').classList.toggle('hidden', !withForm);
+    }
+
+    function hideLogin() { document.getElementById('login-overlay').classList.add('hidden'); }
+
+    async function initBackend() {
+      if (!SUPABASE_URL.startsWith('https://')) { showLogin('Not connected to a database yet (config missing).', false); return; }
+      try {
+        const { createClient } = await import(SUPABASE_JS);
+        sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+      } catch (e) {
+        showLogin('Could not load the sync library. Check your connection and reload.', false);
+        return;
+      }
+      sb.auth.onAuthStateChange((event, session) => {
+        if (session && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) onSignedIn(session);
+        if (event === 'SIGNED_OUT') onSignedOut();
+      });
+      const { data } = await sb.auth.getSession();
+      if (data.session) onSignedIn(data.session);
+      else showLogin('Enter your email and we will send you a sign-in link.');
+    }
+
+    async function sendLoginLink() {
+      const email = document.getElementById('login-email').value.trim();
+      if (!email) return;
+      showLogin('Sending…', false);
+      const { error } = await sb.auth.signInWithOtp({
+        email,
+        options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname }
+      });
+      // Same message either way, so the page doesn't reveal who is on the list.
+      showLogin(error && error.status === 429
+        ? 'Too many emails just now. Wait a few minutes and try again.'
+        : 'If that email is on the list, a sign-in link is on its way. Open it on this device.', !!error);
+    }
+
+    async function signOut() { if (sb) await sb.auth.signOut(); }
+
+    function onSignedOut() {
+      signedInAs = null;
+      if (channel) { sb.removeChannel(channel); channel = null; }
+      document.getElementById('user-email').textContent = '';
+      document.getElementById('btn-signout').classList.add('hidden');
+      setSync('Offline', 'idle');
+      showLogin('Signed out. Enter your email for a new sign-in link.');
+    }
+
+    async function onSignedIn(session) {
+      if (signedInAs === session.user.id) return;   // getSession and the auth event both fire
+      signedInAs = session.user.id;
+      document.getElementById('user-email').textContent = session.user.email || '';
+      document.getElementById('btn-signout').classList.remove('hidden');
+      showLogin('Loading shared plan…', false);
+
+      const { data: me, error } = await sb.from('members').select('user_id').eq('user_id', session.user.id);
+      if (error || !me || !me.length) {
+        showLogin('This account is signed in but not on the planner\'s member list. Ask the owner to add you.', false);
+        setSync('No access', 'bad');
+        return;
+      }
+      if (await loadShared()) { hideLogin(); subscribeLive(); }
+    }
+
+    async function loadShared() {
+      const [c, s, o] = await Promise.all([
+        sb.from('characters').select('id,name,level'),
+        sb.from('slots').select('char_id,slot,equipped_item,enchant'),
+        sb.from('owned').select('char_id,item_id')
+      ]);
+      const err = c.error || s.error || o.error;
+      if (err) { showLogin('Could not load the shared plan: ' + err.message, false); setSync('Error', 'bad'); return false; }
+
+      state.equipped = clone(DEFAULT_EQUIPPED);
+      state.enchants = clone(DEFAULT_ENCHANTS);
+      state.ownedByChar = { priest: {}, warrior: {} };
+      c.data.forEach(applyCharacterRow);
+      s.data.forEach(applySlotRow);
+      o.data.forEach(r => applyOwnedRow(r, true));
+      renderAll();
+      return true;
+    }
+
+    function applyCharacterRow(r) {
+      if (!CHARACTERS[r.id]) return;   // characters this page doesn't know yet (Sprint 2 adds "add character")
+      state.names[r.id] = r.name;
+      state.levels[r.id] = r.level;
+    }
+
+    function applySlotRow(r) {
+      if (!CHARACTERS[r.char_id] || !SLOTS[r.slot]) return;
+      if (r.equipped_item !== null) state.equipped[r.char_id][r.slot] = r.equipped_item;
+      if (r.enchant !== null) state.enchants[r.char_id][r.slot] = r.enchant;
+    }
+
+    function applyOwnedRow(r, isOwned) {
+      if (!r || !r.char_id || !r.item_id) return;
+      (state.ownedByChar[r.char_id] ||= {})[r.item_id] = isOwned;
+    }
+
+    function subscribeLive() {
+      if (channel) sb.removeChannel(channel);
+      let pending = null;
+      const rerender = () => { clearTimeout(pending); pending = setTimeout(renderAll, 60); };
+      channel = sb.channel('planner')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { if (p.new && p.new.id) applyCharacterRow(p.new); rerender(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'slots' }, p => { if (p.new && p.new.slot) applySlotRow(p.new); rerender(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'owned' }, p => {
+          if (p.eventType === 'DELETE') applyOwnedRow(p.old, false); else applyOwnedRow(p.new, true);
+          rerender();
+        })
+        .subscribe(status => {
+          if (status === 'SUBSCRIBED') setSync('● Live', 'ok');
+          else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { setSync('Reconnecting', 'warn'); }
+          else if (status === 'CLOSED') setSync('Offline', 'idle');
+        });
+    }
+
+    function writeFailed(error) {
+      console.error(error);
+      setSync('Save failed', 'bad');
+      showToast('Could not save that change: ' + (error.message || 'unknown error') + '. Reloading the shared plan.');
+      loadShared();
+    }
+
+    async function writeSlot(charId, slot) {
+      if (!sb || !signedInAs) return;
+      const { error } = await sb.from('slots').upsert({
+        char_id: charId, slot,
+        equipped_item: state.equipped[charId][slot] ?? '',
+        enchant: state.enchants[charId][slot] ?? 'none',
+        updated_at: new Date().toISOString()
+      });
+      if (error) writeFailed(error);
+    }
+
+    async function writeCharacter(charId) {
+      if (!sb || !signedInAs) return;
+      const name = (state.names[charId] || '').trim().slice(0, 40) || CHARACTERS[charId].defaultName;
+      const { error } = await sb.from('characters')
+        .update({ name, level: state.levels[charId], updated_at: new Date().toISOString() })
+        .eq('id', charId);
+      if (error) writeFailed(error);
+    }
+
+    async function writeOwned(charId, itemId, isOwned) {
+      if (!sb || !signedInAs) return;
+      const { error } = isOwned
+        ? await sb.from('owned').upsert({ char_id: charId, item_id: itemId }, { ignoreDuplicates: true })
+        : await sb.from('owned').delete().match({ char_id: charId, item_id: itemId });
+      if (error) writeFailed(error);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function exportSave() {
+      const json = JSON.stringify(state, null, 2);
+      // Copy via textarea + execCommand for iframe compatibility
+      const ta = document.createElement('textarea');
+      ta.value = json;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+
+      // Also trigger JSON file download
+      try {
+        const blob = new Blob([json], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `wow-forever-19-twink-save.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {}
+
+      showToast('Save copied to clipboard & downloaded (.json)!');
+    }
+
+    /* =========================================================================
+       4. PATCH 1.60.1+ STAT ENGINE
+       ========================================================================= */
+
+    function calculateStats(charId) {
+      const char = CHARACTERS[charId];
+      const eq = state.equipped[charId];
+      const en = state.enchants[charId];
+
+      const totals = {
+        stam: char.baseStats.stam,
+        int: char.baseStats.int,
+        str: char.baseStats.str,
+        agi: char.baseStats.agi,
+        spi: char.baseStats.spi,
+        armor: char.baseStats.armor,
+        heal: 0, sp: 0, mp5: 0, bonusHp: 0, bonusMana: 0,
+        crit: char.baseStats.crit
+      };
+
+      // Active Buffs (Patch 1.60.1 +25% Consumable Boost)
+      if (state.buffs.campChair) totals.crit += 2.0;
+      if (state.buffs.fort) totals.stam += 8; // PW: Fortitude Rank 2
+      if (state.buffs.rumsey) totals.stam += 19; // Rumsey Rum Black Label (15 * 1.25 = 18.75 -> 19)
+      if (state.buffs.elixirFort) totals.bonusHp += 34; // Elixir of Minor Fortitude (27 * 1.25 = 33.75 -> 34)
+
+      const mhItem = ITEMS[eq.mainhand];
+      const is2H = !!(mhItem && mhItem.isTwoHand);
+
+      let ilvlSum = 0;
+      let ilvlCount = 0;
+      let gs = 0;
+
+      Object.keys(SLOTS).forEach(slotKey => {
+        if (slotKey === 'offhand' && is2H) return;
+        const item = ITEMS[eq[slotKey]];
+        if (item) {
+          if (slotKey !== 'shirt' && slotKey !== 'tabard') {
+            ilvlSum += (item.ilvl || 18);
+            ilvlCount++;
+            gs += Math.round((item.ilvl || 18) * (item.quality === 'rare' ? 0.55 : 0.4));
+          }
+          if (item.stats) {
+            Object.entries(item.stats).forEach(([k, v]) => {
+              if (totals[k] !== undefined) totals[k] += v;
+            });
+          }
+        }
+
+        const enchId = en[slotKey] || 'none';
+        const ench = (ENCHANTS[slotKey] || []).find(e => e.id === enchId);
+        if (ench && ench.stats) {
+          if (ench.stats.hp) totals.bonusHp += ench.stats.hp;
+          if (ench.stats.mana) totals.bonusMana += ench.stats.mana;
+          Object.entries(ench.stats).forEach(([k, v]) => {
+            if (k !== 'hp' && k !== 'mana' && totals[k] !== undefined) totals[k] += v;
+          });
+        }
+      });
+
+      // Patch 1.60.1 Stamina Scaling: 10 HP per Stam up to 20, 15 HP per Stam above 20
+      const stamHp = totals.stam <= 20 ? totals.stam * 10 : (200 + (totals.stam - 20) * 15);
+      let totalHp = char.baseStats.hp + stamHp + totals.bonusHp;
+      if (char.isTauren) totalHp = Math.round(totalHp * 1.05);
+
+      const totalMana = char.usesMana ? (char.baseStats.mana + totals.int * 15 + totals.bonusMana) : 0;
+      totals.armor += totals.agi * 2;
+      totals.crit = +(totals.crit + (char.usesMana ? totals.int * 0.06 : totals.agi * 0.12)).toFixed(1);
+
+      const avgIlvl = ilvlCount ? Math.round(ilvlSum / ilvlCount) : 18;
+      return { ...totals, totalHp, totalMana, is2H, avgIlvl, gs };
+    }
+
+    /* =========================================================================
+       5. FLOATING WOW TOOLTIP
+       ========================================================================= */
+
+    const tooltipEl = document.getElementById('wow-tooltip');
+
+    function showTooltip(event, itemId, slotKeyForEnchant = null) {
+      const item = ITEMS[itemId];
+      if (!item) return;
+
+      let enchantLine = '';
+      if (slotKeyForEnchant) {
+        const enchId = state.enchants[state.char][slotKeyForEnchant];
+        const ench = (ENCHANTS[slotKeyForEnchant] || []).find(e => e.id === enchId);
+        if (ench && ench.id !== 'none') {
+          enchantLine = `<div class="text-wowEnchant mt-1">${ench.name}</div>`;
+        }
+      }
+
+      const lines = [];
+      if (item.stats.armor) lines.push(`<div class="text-white">${item.stats.armor} Armor</div>`);
+      if (item.stats.stam) lines.push(`<div class="text-white">+${item.stats.stam} Stamina</div>`);
+      if (item.stats.int) lines.push(`<div class="text-white">+${item.stats.int} Intellect</div>`);
+      if (item.stats.str) lines.push(`<div class="text-white">+${item.stats.str} Strength</div>`);
+      if (item.stats.agi) lines.push(`<div class="text-white">+${item.stats.agi} Agility</div>`);
+      if (item.stats.spi) lines.push(`<div class="text-white">+${item.stats.spi} Spirit</div>`);
+      if (item.stats.heal) lines.push(`<div class="text-wowEnchant">Equip: Increases healing done by spells by up to ${item.stats.heal}.</div>`);
+      if (item.stats.sp) lines.push(`<div class="text-wowEnchant">Equip: Increases damage done by spells by up to ${item.stats.sp}.</div>`);
+      if (item.stats.mp5) lines.push(`<div class="text-wowEnchant">Equip: Restores ${item.stats.mp5} mana per 5 sec.</div>`);
+      if (item.equipText) lines.push(`<div class="text-wowEnchant">${item.equipText}</div>`);
+      if (item.useText) lines.push(`<div class="text-wowEnchant">${item.useText}</div>`);
+
+      const xpBadge = item.xpRisk === 'safe'
+        ? `<span class="text-emerald-400 font-semibold">0-XP Safe</span>`
+        : item.xpRisk === 'caution'
+          ? `<span class="text-amber-400 font-semibold">Pre-19 Quest / Exploration</span>`
+          : `<span class="text-rose-400 font-semibold">High XP Risk</span>`;
+
+      tooltipEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-sm q-${item.quality}">${item.name}</span>
+          <span class="text-[10px] text-amber-300/80">iLvl ${item.ilvl || 18}</span>
+        </div>
+        <div class="text-slate-300 text-[11px]">${item.binding}</div>
+        <div class="flex justify-between text-slate-300 text-[11px] mb-1">
+          <span>${SLOTS[item.slot]?.label || item.slot}</span>
+          <span>${item.armorType}</span>
+        </div>
+        <div class="space-y-0.5">${lines.join('')}</div>
+        ${enchantLine}
+        <div class="text-slate-300 mt-1.5 text-[11px]">Requires Level ${item.reqLevel}</div>
+        <div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[11px]">
+          <div class="text-wowgoldlight font-medium">Source: ${item.sourceDetail}</div>
+          <div class="mt-0.5">${xpBadge} — <span class="text-slate-300">${item.xpNote}</span></div>
+        </div>
+      `;
+
+      tooltipEl.style.display = 'block';
+      moveTooltip(event);
+    }
+
+    function moveTooltip(event) {
+      if (tooltipEl.style.display === 'none') return;
+      const pad = 14;
+      const rect = tooltipEl.getBoundingClientRect();
+      let left = event.clientX + pad;
+      let top = event.clientY + pad;
+      if (left + rect.width > window.innerWidth - 10) left = event.clientX - rect.width - pad;
+      if (top + rect.height > window.innerHeight - 10) top = window.innerHeight - rect.height - 10;
+      tooltipEl.style.left = Math.max(8, left) + 'px';
+      tooltipEl.style.top = Math.max(8, top) + 'px';
+    }
+
+    function hideTooltip() {
+      tooltipEl.style.display = 'none';
+    }
+
+    /* =========================================================================
+       6. RENDER: AUTHENTIC CHARACTER PAPERDOLL, INSPECTOR & LIVE STATS
+       ========================================================================= */
+
+    function renderSlotButton(slotKey, isDisabledBy2H = false) {   // gitleaks:allow (parameter name)
+      const itemId = state.equipped[state.char][slotKey];
+      const item = ITEMS[itemId];
+      const enchId = state.enchants[state.char][slotKey] || 'none';
+      const isSelected = state.selectedSlot === slotKey;
+      const isObtained = itemId && !!state.obtained[itemId];
+
+      const rarityClass = item ? `rarity-${item.quality}` : '';
+      const selectedClass = isSelected ? 'slot-selected' : '';
+      const disabledClass = isDisabledBy2H ? 'opacity-40' : '';
+
+      return `
+        <button
+          type="button"
+          class="wow-slot ${rarityClass} ${selectedClass} ${disabledClass}"
+          onclick="selectSlot('${slotKey}')"
+          onmouseenter="${item ? `showTooltip(event, '${itemId}', '${slotKey}')` : ''}"
+          onmousemove="moveTooltip(event)"
+          onmouseleave="hideTooltip()"
+          title="${SLOTS[slotKey].label}"
+        >
+          ${getSlotSVG(slotKey, !!item, item?.quality)}
+          ${enchId !== 'none' ? '<span class="enchant-pip" title="Enchanted"></span>' : ''}
+          ${isObtained ? '<span class="obtained-pip" title="Obtained">✓</span>' : ''}
+        </button>
+      `;
+    }
+
+    function renderPaperdoll() {
+      const char = CHARACTERS[state.char];
+      const stats = calculateStats(state.char);
+
+      // Medallion
+      document.getElementById('char-medallion').innerHTML = state.char === 'priest'
+        ? `<svg class="w-8 h-8 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M8 10h8"/></svg>`
+        : `<svg class="w-8 h-8 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l6-4m-6 0l6 4"/></svg>`;
+
+      // Name & Level
+      const nameInput = document.getElementById('char-name-input');
+      if (document.activeElement !== nameInput) nameInput.value = state.names[state.char];   // don't clobber typing on live updates
+      document.getElementById('btn-level-toggle').textContent = `Lvl ${state.levels[state.char]}`;
+      document.getElementById('char-subheader').textContent = `Level ${state.levels[state.char]} ${char.raceClass}`;
+
+      // Atmospheric Backdrop SVG (Tirisfal Glades vs Mulgore)
+      document.getElementById('stage-backdrop').innerHTML = state.char === 'priest'
+        ? `<svg class="w-full h-full object-cover" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+             <defs><radialGradient id="g1" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#2c3548"/><stop offset="100%" stop-color="#0b0c10"/></radialGradient></defs>
+             <rect width="400" height="500" fill="url(#g1)"/>
+             <circle cx="200" cy="110" r="55" fill="#94a3b8" opacity="0.12"/>
+             <path d="M0 390 Q100 350 200 385 T400 370 L400 500 L0 500 Z" fill="#090a0e"/>
+             <rect x="75" y="310" width="24" height="55" rx="8" fill="#181b24"/>
+             <rect x="305" y="325" width="20" height="45" rx="6" fill="#181b24"/>
+           </svg>`
+        : `<svg class="w-full h-full object-cover" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
+             <defs><radialGradient id="g2" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#452c1e"/><stop offset="100%" stop-color="#0d0b09"/></radialGradient></defs>
+             <rect width="400" height="500" fill="url(#g2)"/>
+             <path d="M0 370 L90 300 L170 300 L220 365 L310 320 L400 360 L400 500 L0 500 Z" fill="#120e0b"/>
+           </svg>`;
+
+      // Resource Bars
+      document.getElementById('center-bars').innerHTML = `
+        <div class="w-full h-4 bg-black/80 rounded border border-stone-700 overflow-hidden relative">
+          <div class="h-full bg-gradient-to-r from-emerald-700 to-emerald-500 w-full"></div>
+          <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">HP ${stats.totalHp.toLocaleString()}</div>
+        </div>
+        <div class="w-full h-4 bg-black/80 rounded border border-stone-700 overflow-hidden relative">
+          <div class="h-full ${char.usesMana ? 'bg-gradient-to-r from-blue-700 to-sky-500' : 'bg-gradient-to-r from-rose-800 to-red-600'} w-full"></div>
+          <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">${char.usesMana ? `Mana ${stats.totalMana.toLocaleString()}` : 'Rage 100'}</div>
+        </div>
+      `;
+
+      // Center Stylized Silhouette
+      document.getElementById('center-model').innerHTML = state.char === 'priest'
+        ? `<svg class="w-28 h-40 text-slate-300/80 drop-shadow-[0_0_18px_rgba(56,189,248,0.25)]" viewBox="0 0 120 180" fill="none" stroke="currentColor" stroke-width="2">
+             <circle cx="60" cy="34" r="14" fill="rgba(148,163,184,0.15)"/>
+             <path d="M36 62 Q60 48 84 62 L92 108 L76 112 L78 166 L42 166 L44 112 L28 108 Z" fill="rgba(56,189,248,0.1)"/>
+             <path d="M60 52 L60 164 M44 76 L76 76" stroke-opacity="0.45"/>
+           </svg>`
+        : `<svg class="w-32 h-40 text-amber-200/80 drop-shadow-[0_0_18px_rgba(245,158,11,0.25)]" viewBox="0 0 140 180" fill="none" stroke="currentColor" stroke-width="2.2">
+             <path d="M40 30 Q26 16 44 16 M100 30 Q114 16 96 16" stroke="#c8a258"/>
+             <circle cx="70" cy="36" r="15" fill="rgba(245,158,11,0.15)"/>
+             <path d="M30 62 Q70 46 110 62 L116 114 L94 118 L92 168 L48 168 L46 118 L24 114 Z" fill="rgba(245,158,11,0.1)"/>
+           </svg>`;
+
+      // GS / iLvl Readout
+      document.getElementById('gs-ilvl-readout').innerHTML = `
+        <div>GS <span class="text-white font-bold">${stats.gs}</span></div>
+        <div>iLvl <span class="text-white font-bold">${stats.avgIlvl}</span></div>
+      `;
+
+      // Exact 19 Slots
+      const leftKeys = ['head', 'neck', 'shoulder', 'back', 'chest', 'shirt', 'tabard', 'wrist'];
+      const rightKeys = ['hands', 'waist', 'legs', 'feet', 'finger1', 'finger2', 'trinket1', 'trinket2'];
+      const weaponKeys = ['mainhand', 'offhand', 'ranged'];
+
+      document.getElementById('col-left-slots').innerHTML = leftKeys.map(k => renderSlotButton(k)).join('');
+      document.getElementById('col-right-slots').innerHTML = rightKeys.map(k => renderSlotButton(k)).join('');
+      document.getElementById('row-weapon-slots').innerHTML = weaponKeys.map(k => renderSlotButton(k, k === 'offhand' && stats.is2H)).join('');
+
+      renderSlotInspector();
+      renderLiveStats(stats);
+    }
+
+    function renderSlotInspector() {
+      const slotKey = state.selectedSlot;
+      const slot = SLOTS[slotKey];
+      const currentItemId = state.equipped[state.char][slotKey];
+      const currentItem = ITEMS[currentItemId];
+      const currentEnch = state.enchants[state.char][slotKey] || 'none';
+      const isObtained = currentItemId && !!state.obtained[currentItemId];
+
+      document.getElementById('inspector-title').textContent = `${slot.label} — ${state.names[state.char]}`;
+      document.getElementById('inspector-obtained-wrap').innerHTML = currentItem ? `
+        <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-slatecard px-2.5 py-1 rounded-lg border border-wowborder cursor-pointer">
+          <input type="checkbox" ${isObtained ? 'checked' : ''} onchange="toggleObtained('${currentItemId}')" class="accent-amber-500" />
+          <span>Looted</span>
+        </label>
+      ` : '';
+
+      const enchantOptions = (ENCHANTS[slotKey] || []).map(e =>
+        `<option value="${e.id}" ${e.id === currentEnch ? 'selected' : ''}>${e.name}</option>`
+      ).join('');
+
+      const candidates = Object.values(ITEMS).filter(item => {
+        const slotMatch = item.slot === slotKey ||
+          ((slotKey === 'finger1' || slotKey === 'finger2') && (item.slot === 'finger1' || item.slot === 'finger2')) ||
+          ((slotKey === 'trinket1' || slotKey === 'trinket2') && (item.slot === 'trinket1' || item.slot === 'trinket2'));
+        return slotMatch && item.classes.includes(state.char);
+      });
+
+      const cards = candidates.map(item => {
+        const isEq = item.id === currentItemId;
+        const deltas = [];
+        if (!isEq) {
+          const dStam = (item.stats.stam || 0) - (currentItem?.stats?.stam || 0);
+          const dInt = (item.stats.int || 0) - (currentItem?.stats?.int || 0);
+          const dHeal = (item.stats.heal || 0) - (currentItem?.stats?.heal || 0);
+          const dStr = (item.stats.str || 0) - (currentItem?.stats?.str || 0);
+          if (dStam) deltas.push(`<span class="${dStam > 0 ? 'text-emerald-400' : 'text-rose-400'}">${dStam > 0 ? '+' : ''}${dStam} Stam</span>`);
+          if (dInt && state.char === 'priest') deltas.push(`<span class="${dInt > 0 ? 'text-sky-400' : 'text-rose-400'}">${dInt > 0 ? '+' : ''}${dInt} Int</span>`);
+          if (dHeal && state.char === 'priest') deltas.push(`<span class="${dHeal > 0 ? 'text-emerald-400' : 'text-rose-400'}">${dHeal > 0 ? '+' : ''}${dHeal} Heal</span>`);
+          if (dStr && state.char === 'warrior') deltas.push(`<span class="${dStr > 0 ? 'text-amber-400' : 'text-rose-400'}">${dStr > 0 ? '+' : ''}${dStr} Str</span>`);
+        }
+
+        const xpTag = item.xpRisk === 'safe'
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800">0-XP Safe</span>'
+          : item.xpRisk === 'caution'
+            ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800">Pre-19 Quest</span>'
+            : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-950 text-rose-300 border border-rose-800">High XP Risk</span>';
+
+        return `
+          <div
+            onclick="equipItem('${slotKey}', '${item.id}')"
+            onmouseenter="showTooltip(event, '${item.id}')"
+            onmousemove="moveTooltip(event)"
+            onmouseleave="hideTooltip()"
+            class="p-2.5 rounded-xl border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-slatecard border-wowborder hover:border-wowgold/70'}"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm truncate q-${item.quality}">${item.name}</div>
+                <div class="text-[11px] text-slate-400 truncate">${item.sourceDetail}</div>
+              </div>
+              ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-obsidian text-slate-300 border border-wowborder shrink-0">Equip</span>'}
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-slate-800/80 text-[11px]">
+              <div class="flex items-center gap-2 flex-wrap">${xpTag} ${deltas.join(' · ')}</div>
+              <span class="text-slate-400">Req ${item.reqLevel}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('inspector-body').innerHTML = `
+        <div class="bg-obsidian border border-wowborder rounded-xl p-3 space-y-1.5">
+          <label class="block text-[10px] font-bold uppercase tracking-wider text-wowEnchant">Slot Enchant (Patch 1.60.1+)</label>
+          <select onchange="setEnchant('${slotKey}', this.value)" class="w-full bg-slatecard border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-wowgold">
+            ${enchantOptions}
+          </select>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Curated BiS &amp; Alternatives (1-Click Equip)</div>
+          ${cards || '<div class="text-xs text-slate-400">No alternatives listed for this slot.</div>'}
+        </div>
+      `;
+    }
+
+    function renderLiveStats(stats) {
+      const char = CHARACTERS[state.char];
+      document.getElementById('live-stats-panel').innerHTML = `
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-obsidian border border-emerald-900/60 rounded-lg p-2 text-center">
+            <div class="text-[10px] uppercase text-emerald-400 font-bold">Total Health</div>
+            <div class="text-lg font-extrabold text-white">${stats.totalHp.toLocaleString()}</div>
+            <div class="text-[10px] text-slate-400">${char.isTauren ? '+5% Endurance' : '15 HP/Stam >20'}</div>
+          </div>
+          <div class="bg-obsidian border border-sky-900/60 rounded-lg p-2 text-center">
+            <div class="text-[10px] uppercase ${char.usesMana ? 'text-sky-400' : 'text-amber-400'} font-bold">${char.usesMana ? 'Total Mana' : 'Armor'}</div>
+            <div class="text-lg font-extrabold text-white">${char.usesMana ? stats.totalMana.toLocaleString() : stats.armor.toLocaleString()}</div>
+            <div class="text-[10px] text-slate-400">${char.usesMana ? `${stats.int} Int` : 'Mitigation'}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs pt-1">
+          <div class="flex justify-between"><span class="text-slate-400">Stamina</span><span class="font-bold text-emerald-300">${stats.stam}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Intellect</span><span class="font-bold text-sky-300">${stats.int}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Strength</span><span class="font-bold text-amber-300">${stats.str}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Spirit</span><span class="font-bold text-slate-200">${stats.spi}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">+Healing</span><span class="font-bold text-wowEnchant">+${stats.heal}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">+Spell Pwr</span><span class="font-bold text-purple-300">+${stats.sp}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Armor</span><span class="font-bold text-slate-200">${stats.armor}</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Crit %</span><span class="font-bold text-amber-300">${stats.crit}%</span></div>
+        </div>
+      `;
+
+      document.getElementById('buff-toggles').innerHTML = `
+        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
+          <span class="text-slate-200">Skinning Camp Chair (+2% Crit)</span>
+          <input type="checkbox" ${state.buffs.campChair ? 'checked' : ''} onchange="toggleBuff('campChair')" class="accent-amber-500" />
+        </label>
+        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
+          <span class="text-slate-200">Power Word: Fortitude (+8 Stam)</span>
+          <input type="checkbox" ${state.buffs.fort ? 'checked' : ''} onchange="toggleBuff('fort')" class="accent-amber-500" />
+        </label>
+        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
+          <span class="text-slate-200">Rumsey Rum Black Label (+19 Stam)</span>
+          <input type="checkbox" ${state.buffs.rumsey ? 'checked' : ''} onchange="toggleBuff('rumsey')" class="accent-amber-500" />
+        </label>
+        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
+          <span class="text-slate-200">Elixir of Minor Fortitude (+34 HP)</span>
+          <input type="checkbox" ${state.buffs.elixirFort ? 'checked' : ''} onchange="toggleBuff('elixirFort')" class="accent-amber-500" />
+        </label>
+        ${state.char === 'priest' ? `
+          <div class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">Tailoring 85+ BoP Pristine</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-semibold">Active</span>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    /* =========================================================================
+       7. RENDER: DUNGEON RUNNER & CHECKLIST
+       ========================================================================= */
+
+    function renderDungeonRunner() {
+      ['priest', 'warrior', 'duo'].forEach(m => {
+        const btn = document.getElementById(`btn-dmode-${m}`);
+        btn.className = state.dungeonMode === m
+          ? 'px-2.5 py-1 rounded text-xs font-semibold bg-wowgold text-obsidian transition'
+          : 'px-2.5 py-1 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+      });
+
+      document.getElementById('dungeon-pills').innerHTML = Object.values(DUNGEONS).map(d => `
+        <button onclick="selectDungeon('${d.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${d.id === state.dungeon ? 'bg-amber-500/20 border-wowgold text-amber-200' : 'bg-slatecard border-wowborder text-slate-300 hover:border-slate-500'}">
+          ${d.name} <span class="opacity-70 ml-1">(${d.bracket})</span>
+        </button>
+      `).join('');
+
+      const d = DUNGEONS[state.dungeon];
+      const bossCards = d.bosses.map(boss => {
+        const items = boss.items.map(id => ITEMS[id]).filter(item => {
+          if (!item) return false;
+          if (state.dungeonMode === 'duo') return true;
+          return item.classes.includes(state.dungeonMode);
+        });
+        if (!items.length) return '';
+
+        const rows = items.map(item => {
+          const got = !!state.obtained[item.id];
+          const badge = item.classes.length === 2
+            ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-950 text-purple-200 border border-purple-700">BOTH</span>'
+            : item.classes[0] === 'priest'
+              ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-950 text-sky-200 border border-sky-700">PRIEST</span>'
+              : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-950 text-amber-200 border border-amber-700">WARRIOR</span>';
+
+          return `
+            <div
+              onmouseenter="showTooltip(event, '${item.id}')"
+              onmousemove="moveTooltip(event)"
+              onmouseleave="hideTooltip()"
+              class="flex items-center justify-between gap-2 p-2 rounded-lg bg-obsidian/80 border border-slate-800 hover:border-wowgold/60 transition"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" class="accent-amber-500 w-4 h-4 cursor-pointer shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${item.name}</div>
+                  <div class="text-[10px] text-slate-400">${SLOTS[item.slot]?.label} • Req ${item.reqLevel}</div>
+                </div>
+              </div>
+              ${badge}
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-slatepanel border border-wowborder rounded-xl p-4 space-y-2">
+            <h3 class="font-serif text-sm font-bold text-wowgold">${boss.name}</h3>
+            <div class="space-y-1.5">${rows}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('dungeon-content').innerHTML = `
+        <div class="bg-gradient-to-r from-slatepanel to-slatecard border border-wowgold/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-serif text-base font-bold text-white">${d.name}</h3>
+              <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">${d.priority}</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${d.protocol}</p>
+          </div>
+          <div class="shrink-0 bg-obsidian border border-emerald-700/60 rounded-xl px-4 py-2 text-center">
+            <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Min Carry (0-XP)</div>
+            <div class="text-sm font-extrabold text-white">${d.minCarry}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${bossCards || '<div class="col-span-2 text-center py-8 text-slate-400 text-xs">No targeted drops for this filter. Try Duo View!</div>'}
+        </div>
+      `;
+    }
+
+    function renderChecklist() {
+      const search = (document.getElementById('filter-search').value || '').toLowerCase();
+      const sourceFilter = document.getElementById('filter-source').value;
+      const xpFilter = document.getElementById('filter-xprisk').value;
+      const scope = document.getElementById('filter-scope').value;
+
+      let pool = [];
+      if (scope === 'equipped') {
+        const ids = [...new Set(Object.values(state.equipped[state.char]))];
+        pool = ids.map(id => ITEMS[id]).filter(Boolean);
+      } else if (scope === 'all_char') {
+        pool = Object.values(ITEMS).filter(i => i.classes.includes(state.char));
+      } else {
+        pool = Object.values(ITEMS);
+      }
+
+      const total = pool.length;
+      const gotCount = pool.filter(i => state.obtained[i.id]).length;
+      const pct = total ? Math.round((gotCount / total) * 100) : 0;
+      document.getElementById('checklist-progress-text').textContent = `${gotCount} / ${total} Obtained (${pct}%)`;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+
+      const filtered = pool.filter(item => {
+        if (sourceFilter !== 'all' && item.sourceType !== sourceFilter) return false;
+        if (xpFilter !== 'all' && item.xpRisk !== xpFilter) return false;
+        if (search) {
+          const hay = `${item.name} ${item.sourceDetail} ${SLOTS[item.slot]?.label} ${item.sourceType}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('checklist-tbody').innerHTML = filtered.map(item => {
+        const got = !!state.obtained[item.id];
+        const xpBadge = item.xpRisk === 'safe'
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-800">0-XP Safe</span>'
+          : item.xpRisk === 'caution'
+            ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-950 text-amber-300 border border-amber-800">Pre-19 Quest</span>'
+            : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-950 text-rose-300 border border-rose-800">High XP Risk</span>';
+
+        return `
+          <tr onmouseenter="showTooltip(event, '${item.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()" class="hover:bg-slatecard/80 transition">
+            <td class="py-2 px-3 text-center">
+              <input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" class="accent-amber-500 w-4 h-4 cursor-pointer" />
+            </td>
+            <td class="py-2 px-3">
+              <div class="font-bold q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${item.name}</div>
+              <div class="text-[10px] text-slate-400">${SLOTS[item.slot]?.label} • Req ${item.reqLevel}</div>
+            </td>
+            <td class="py-2 px-3 text-slate-300">${item.classes.length === 2 ? 'Both' : item.classes[0] === 'priest' ? 'Priest' : 'Warrior'}</td>
+            <td class="py-2 px-3">
+              <div class="text-slate-200">${item.sourceDetail}</div>
+              <div class="text-[10px] text-slate-400">${item.sourceType}</div>
+            </td>
+            <td class="py-2 px-3">${xpBadge}</td>
+          </tr>
+        `;
+      }).join('') || `<tr><td colspan="5" class="py-8 text-center text-slate-400">No items match your filters.</td></tr>`;
+    }
+
+    /* =========================================================================
+       8. CONTROLLERS
+       ========================================================================= */
+
+    // Local-only view changes
+    function switchCharacter(c) { state.char = c; saveLocal(); updateHeaderUI(); renderAll(); }
+    function switchView(v) { state.view = v; saveLocal(); updateHeaderUI(); renderAll(); }
+    function selectSlot(s) { state.selectedSlot = s; saveLocal(); renderPaperdoll(); }
+    function toggleBuff(b) { state.buffs[b] = !state.buffs[b]; saveLocal(); renderPaperdoll(); }
+    function selectDungeon(d) { state.dungeon = d; saveLocal(); renderDungeonRunner(); }
+    function setDungeonMode(m) { state.dungeonMode = m; saveLocal(); renderDungeonRunner(); }
+
+    // Shared changes: update the screen at once, then save; the other player sees it live.
+    function equipItem(s, id) { const c = state.char; state.equipped[c][s] = id; renderPaperdoll(); renderChecklist(); writeSlot(c, s); }
+    function setEnchant(s, id) { const c = state.char; state.enchants[c][s] = id; renderPaperdoll(); writeSlot(c, s); }
+    function toggleObtained(id) { const c = state.char; const now = !state.obtained[id]; state.obtained[id] = now; renderAll(); writeOwned(c, id, now); }
+    let nameTimer = null;
+    function updateCharName(val) {
+      const c = state.char;
+      state.names[c] = val;
+      renderSlotInspector();
+      clearTimeout(nameTimer);
+      nameTimer = setTimeout(() => writeCharacter(c), 600);
+    }
+    function toggleCharLevel() { const c = state.char; state.levels[c] = state.levels[c] === 18 ? 19 : 18; renderPaperdoll(); writeCharacter(c); }
+
+    function promptReset() {
+      document.getElementById('btn-reset-confirm').classList.add('hidden');
+      document.getElementById('reset-inline-confirm').classList.remove('hidden');
+      document.getElementById('reset-inline-confirm').classList.add('flex');
+    }
+    function cancelReset() {
+      document.getElementById('reset-inline-confirm').classList.add('hidden');
+      document.getElementById('reset-inline-confirm').classList.remove('flex');
+      document.getElementById('btn-reset-confirm').classList.remove('hidden');
+    }
+    async function confirmReset() {
+      const c = state.char;
+      cancelReset();
+      state.ownedByChar[c] = {};
+      renderAll();
+      if (!sb || !signedInAs) return;
+      const { error } = await sb.from('owned').delete().eq('char_id', c);
+      if (error) writeFailed(error);
+    }
+
+    function updateHeaderUI() {
+      const pBtn = document.getElementById('btn-char-priest');
+      const wBtn = document.getElementById('btn-char-warrior');
+      pBtn.className = state.char === 'priest'
+        ? 'px-3 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-500/50 transition'
+        : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition';
+      wBtn.className = state.char === 'warrior'
+        ? 'px-3 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/50 transition'
+        : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition';
+
+      ['paperdoll', 'dungeon', 'checklist'].forEach(v => {
+        const tab = document.getElementById(`tab-${v}`);
+        const sec = document.getElementById(`view-${v}`);
+        if (state.view === v) {
+          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-wowgold text-obsidian shadow transition';
+          sec.classList.remove('hidden');
+        } else {
+          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-300 hover:bg-slatecard hover:text-white transition';
+          sec.classList.add('hidden');
+        }
+      });
+    }
+
+    function renderAll() {
+      renderPaperdoll();
+      renderDungeonRunner();
+      renderChecklist();
+    }
+
+    loadLocal();
+    updateHeaderUI();
+    renderAll();
+    initBackend();
+  </script>
+</body>
+</html>
