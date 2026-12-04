@@ -1,0 +1,163 @@
+{
+  "schema": 1,
+  "what": "Post-launch Forever hotfixes that matter to a level 10-19 twink. Only claims confirmed against Blizzard's hotfix log, client data, or both. Gemini's audit leads that failed or could not be checked are not here.",
+  "generated": "2026-12-04",
+  "client_build": "1.60.1.71139",
+  "hotfix_log": "https://worldofwarcraft.blizzard.com/en-us/news/24315281",
+  "hotfix_log_read": "2026-12-04",
+  "hotfix_log_newest_entry": "2026-12-03",
+  "source_types": {
+    "blizzard": "Blizzard's WoW: Forever hotfix log (URL above), read on hotfix_log_read",
+    "client": "Forever client data (wago wowf) at client_build, via scripts/wowq.py"
+  },
+  "facts": [
+    {
+      "id": "stamina-hp",
+      "topic": "stat-rule",
+      "hotfix_date": "2026-12-01",
+      "fact": "Each point of Stamina above 20 gives 15 health (was 10). The first 20 points still give 10 each.",
+      "rule": { "hp_per_stamina_first_20": 10, "hp_per_stamina_above_20": 15 },
+      "scope": "Everywhere, not PvP only (listed under Classes and repeated under Player versus Player)",
+      "sources": ["blizzard"],
+      "planner_use": "computeStats stamHp formula"
+    },
+    {
+      "id": "consumable-health",
+      "topic": "stat-rule",
+      "hotfix_date": "2026-12-01",
+      "fact": "Health from bandages, food and healing potions (including rejuvenation and discolored potions) up 25%.",
+      "rule": { "health_from_bandages_food_healing_potions_mult": 1.25 },
+      "scope": "Health restored by these items only. The entry does not cover Stamina buffs, Well Fed buffs, elixirs or alcohol",
+      "sources": ["blizzard"],
+      "planner_use": "Consumable notes. Does not justify scaling Stamina or max-health buffs (FUTURE_WORK P-10)"
+    },
+    {
+      "id": "drink-mana",
+      "topic": "stat-rule",
+      "hotfix_date": "2026-12-01",
+      "fact": "Mana gained from drinks up 25%.",
+      "rule": { "mana_from_drinks_mult": 1.25 },
+      "sources": ["blizzard"],
+      "planner_use": "Consumable notes"
+    },
+    {
+      "id": "dungeon-kill-xp",
+      "topic": "xp",
+      "hotfix_date": "2026-11-09",
+      "fact": "Experience from all enemy kills in dungeons up 50%.",
+      "sources": ["blizzard"],
+      "planner_use": "Dungeon XP risk notes"
+    },
+    {
+      "id": "dungeon-trivial-xp",
+      "topic": "xp",
+      "hotfix_date": "2026-11-13",
+      "fact": "Killing enemies in dungeons gives zero experience to every party member if the enemy is trivial to the level of one or more party members.",
+      "caveat": "Blizzard gives no level gap. Third-party sites say 'more than 12 levels above the enemy'; that number is unconfirmed, so no carry level is derived here",
+      "sources": ["blizzard"],
+      "planner_use": "Dungeon carry notes (minCarry values are unconfirmed, FUTURE_WORK P-10)"
+    },
+    {
+      "id": "dungeon-reset-cap",
+      "topic": "dungeons",
+      "hotfix_date": "2026-11-20",
+      "fact": "A player can reset and enter each dungeon at most 5 times per hour (was 10).",
+      "sources": ["blizzard"],
+      "planner_use": "Farming-run planning"
+    },
+    {
+      "id": "wsg-start-room-mount",
+      "topic": "warsong-gulch",
+      "hotfix_date": "2026-11-17",
+      "fact": "Players can no longer mount up in the Warsong Gulch starting rooms.",
+      "sources": ["blizzard"],
+      "planner_use": "Bracket notes"
+    },
+    {
+      "id": "wsg-alliance-roof",
+      "topic": "warsong-gulch",
+      "hotfix_date": "2026-11-09",
+      "fact": "Removed an invisible wall that was wrongly blocking the roof of the Alliance base in Warsong Gulch.",
+      "sources": ["blizzard"],
+      "planner_use": "Bracket notes"
+    },
+    {
+      "id": "woolen-bags",
+      "topic": "recipe",
+      "hotfix_date": "2026-11-11",
+      "fact": "Green Woolen Bag and Red Woolen Bag each need 5 Bolts of Woolen Cloth (was 4) and hold 10 slots.",
+      "items": [
+        { "name": "Green Woolen Bag", "item_id": 4241, "recipe_spell_id": 3758, "slots": 10, "bolts": 5, "tailoring_yellow": 100 },
+        { "name": "Red Woolen Bag", "item_id": 5763, "slots": 10, "bolts": 5 }
+      ],
+      "sources": ["blizzard", "client"],
+      "planner_use": "Profession recipes usable at 19"
+    },
+    {
+      "id": "clam-food",
+      "topic": "recipe",
+      "hotfix_date": "2026-11-23",
+      "fact": "Boiled Clams, Clam Chowder, Goblin Deviled Clams, Giant Clam Scorcho, Undermine Clam Chowder and Clam Linguine now give their intended Well Fed bonuses and sit in the Stamina Food category.",
+      "items": [
+        { "name": "Clam Chowder", "item_id": 5526, "req_level": 5, "well_fed": "Stamina" }
+      ],
+      "sources": ["blizzard", "client"],
+      "planner_use": "Consumables (Stamina food for a 19)"
+    },
+    {
+      "id": "murloc-fin-soup",
+      "topic": "recipe",
+      "hotfix_date": "2026-11-23",
+      "fact": "Murloc Fin Soup's recovery and Well Fed amounts raised to the next food tier.",
+      "items": [
+        { "name": "Murloc Fin Soup", "item_id": 3663, "recipe_spell_id": 3372, "cooking_yellow": 130 }
+      ],
+      "sources": ["blizzard"],
+      "planner_use": "Consumables"
+    },
+    {
+      "id": "tanning-rack",
+      "topic": "recipe",
+      "hotfix_date": "2026-11-06",
+      "fact": "Tanning Rack needs Leatherworking 125 (was 140); its skill-ups were lowered by 15 to match.",
+      "items": [
+        { "name": "Tanning Rack", "recipe_spell_id": 1263031, "leatherworking": 125 }
+      ],
+      "sources": ["blizzard", "client"],
+      "planner_use": "Profession recipes usable at 19"
+    },
+    {
+      "id": "arcane-salvager",
+      "topic": "recipe",
+      "hotfix_date": "2026-11-10",
+      "fact": "Arcane Salvager is made with the Runed Golden Rod (was Runed Truesilver Rod), and its disenchanting bonus now works for lower-level enchanters.",
+      "items": [
+        { "name": "Arcane Salvager", "recipe_spell_id": 1263056, "enchanting": 140, "tool": "Runed Golden Rod" }
+      ],
+      "sources": ["blizzard", "client"],
+      "planner_use": "Profession recipes usable at 19"
+    },
+    {
+      "id": "lesser-spirit-enchants",
+      "topic": "enchant",
+      "hotfix_date": "2026-11-10",
+      "fact": "Enchant Boots - Lesser Spirit and Enchant Bracer - Lesser Spirit now give Spirit as stated (were giving Resist All).",
+      "items": [
+        { "name": "Enchant Boots - Lesser Spirit", "item_id": 273512, "stats": { "spi": 4 } },
+        { "name": "Enchant Bracer - Lesser Spirit", "item_id": 273476 }
+      ],
+      "caveat": "Client data checked for the boots scroll only (+4 Spirit)",
+      "sources": ["blizzard", "client"],
+      "planner_use": "Enchant list"
+    },
+    {
+      "id": "crafted-armor-vendor-price",
+      "topic": "items",
+      "hotfix_date": "2026-11-10",
+      "fact": "Vendors pay less for some crafted Leatherworking, Tailoring and Blacksmithing armor.",
+      "caveat": "Blizzard lists no items",
+      "sources": ["blizzard"],
+      "planner_use": "None yet (sell price only)"
+    }
+  ]
+}
