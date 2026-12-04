@@ -451,14 +451,16 @@
 
   <!-- Login Overlay (shown until a member is signed in) -->
   <div id="login-overlay" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="login-form" class="w-full max-w-sm bg-slatepanel border border-wowgold rounded-xl p-5 space-y-3 shadow-2xl" onsubmit="event.preventDefault(); sendLoginLink();">
+    <form id="login-form" class="w-full max-w-sm bg-slatepanel border border-wowgold rounded-xl p-5 space-y-3 shadow-2xl" onsubmit="event.preventDefault(); signIn();">
       <h3 class="font-serif text-base font-bold text-wowgold">Twink Planner: sign in</h3>
       <p id="login-msg" class="text-xs text-slate-300">Connecting…</p>
       <div id="login-fields" class="hidden space-y-3">
         <input id="login-email" type="email" required autocomplete="email" placeholder="you@example.com"
           class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-wowgold" />
-        <button type="submit" class="w-full px-3.5 py-2 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400 transition">Email me a sign-in link</button>
-        <p class="text-[10px] text-slate-500">Invite-only. If your email isn't on the list, no link is sent.</p>
+        <input id="login-password" type="password" required autocomplete="current-password" placeholder="Password"
+          class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-wowgold" />
+        <button type="submit" class="w-full px-3.5 py-2 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400 transition">Sign in</button>
+        <p class="text-[10px] text-slate-500">Invite-only. Accounts are created by the group owner; there is no sign-up.</p>
       </div>
     </form>
   </div>
@@ -1185,8 +1187,8 @@
     /* ---------------- Supabase: config, auth, load, live updates, writes ---------------- */
     // The publishable key is designed to be public. The security boundary is Row Level
     // Security in the database (supabase/schema.sql): only listed members can read or write.
-    const SUPABASE_URL = 'PASTE_PROJECT_URL';
-    const SUPABASE_KEY = 'PASTE_PUBLISHABLE_KEY';
+    const SUPABASE_URL = 'https://curatyqdntmzoqsgumuk.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_CAzM6T_BrlGFhB9eGOKRzQ_Fi3WA_Iq';   // publishable, not a secret: RLS is the boundary. gitleaks:allow
     const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     let sb = null;
@@ -1228,21 +1230,25 @@
       });
       const { data } = await sb.auth.getSession();
       if (data.session) onSignedIn(data.session);
-      else showLogin('Enter your email and we will send you a sign-in link.');
+      else showLogin('Sign in with the email and password the group owner gave you.');
     }
 
-    async function sendLoginLink() {
+    // Email + password, accounts created by the owner in the Supabase dashboard.
+    // (Supabase's built-in mailer only emails the org's own team, so magic links
+    // can't reach friends; this path sends no email at all.)
+    async function signIn() {
       const email = document.getElementById('login-email').value.trim();
-      if (!email) return;
-      showLogin('Sending…', false);
-      const { error } = await sb.auth.signInWithOtp({
-        email,
-        options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname }
-      });
-      // Same message either way, so the page doesn't reveal who is on the list.
-      showLogin(error && error.status === 429
-        ? 'Too many emails just now. Wait a few minutes and try again.'
-        : 'If that email is on the list, a sign-in link is on its way. Open it on this device.', !!error);
+      const pwField = document.getElementById('login-password');
+      const password = pwField.value;
+      if (!email || !password) return;
+      showLogin('Signing in…', false);
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      pwField.value = '';
+      if (!error) return;   // onAuthStateChange takes it from here
+      // One message for wrong email or wrong password, so the page doesn't reveal who has an account.
+      showLogin(error.status === 429
+        ? 'Too many attempts. Wait a few minutes and try again.'
+        : 'That email and password did not match. Try again.');
     }
 
     async function signOut() { if (sb) await sb.auth.signOut(); }
@@ -1253,7 +1259,7 @@
       document.getElementById('user-email').textContent = '';
       document.getElementById('btn-signout').classList.add('hidden');
       setSync('Offline', 'idle');
-      showLogin('Signed out. Enter your email for a new sign-in link.');
+      showLogin('Signed out. Sign in again with your email and password.');
     }
 
     async function onSignedIn(session) {
