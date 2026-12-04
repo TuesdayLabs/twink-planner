@@ -451,17 +451,14 @@
 
   <!-- Login Overlay (shown until a member is signed in) -->
   <div id="login-overlay" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <form id="login-form" class="w-full max-w-sm bg-slatepanel border border-wowgold rounded-xl p-5 space-y-3 shadow-2xl" onsubmit="event.preventDefault(); signIn();">
+    <form id="login-form" class="w-full max-w-sm bg-slatepanel border border-wowgold rounded-xl p-5 space-y-3 shadow-2xl" onsubmit="event.preventDefault(); signInDiscord();">
       <h3 class="font-serif text-base font-bold text-wowgold">Twink Planner: sign in</h3>
       <p id="login-msg" class="text-xs text-slate-300">Connecting…</p>
       <div id="login-fields" class="hidden space-y-3">
-        <input id="login-email" type="email" required autocomplete="email" placeholder="you@example.com"
-          class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-wowgold" />
-        <input id="login-password" type="password" required autocomplete="current-password" placeholder="Password"
-          class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-wowgold" />
-        <button type="submit" class="w-full px-3.5 py-2 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400 transition">Sign in</button>
-        <p class="text-[10px] text-slate-500">Invite-only. Accounts are created by the group owner; there is no sign-up.</p>
+        <button type="submit" class="w-full px-3.5 py-2 rounded-lg text-xs font-bold bg-[#5865F2] text-white hover:bg-[#4752c4] transition">Sign in with Discord</button>
+        <p class="text-[10px] text-slate-500">Anyone can sign in, but only people the group owner has added can see or change anything.</p>
       </div>
+      <button type="button" id="login-signout" onclick="signOut()" class="hidden text-[11px] text-slate-400 underline hover:text-slate-200">Sign out</button>
     </form>
   </div>
 
@@ -1230,25 +1227,24 @@
       });
       const { data } = await sb.auth.getSession();
       if (data.session) onSignedIn(data.session);
-      else showLogin('Sign in with the email and password the group owner gave you.');
+      else showLogin('Sign in with your Discord account.');
     }
 
-    // Email + password, accounts created by the owner in the Supabase dashboard.
-    // (Supabase's built-in mailer only emails the org's own team, so magic links
-    // can't reach friends; this path sends no email at all.)
-    async function signIn() {
-      const email = document.getElementById('login-email').value.trim();
-      const pwField = document.getElementById('login-password');
-      const password = pwField.value;
-      if (!email || !password) return;
-      showLogin('Signing in…', false);
-      const { error } = await sb.auth.signInWithPassword({ email, password });
-      pwField.value = '';
-      if (!error) return;   // onAuthStateChange takes it from here
-      // One message for wrong email or wrong password, so the page doesn't reveal who has an account.
-      showLogin(error.status === 429
-        ? 'Too many attempts. Wait a few minutes and try again.'
-        : 'That email and password did not match. Try again.');
+    // Discord OAuth. Anyone can create an account this way; the members table
+    // (RLS) is the only gate, so a non-member signs in and sees nothing.
+    // No email is ever sent (Supabase's built-in mailer only reaches the org's team).
+    async function signInDiscord() {
+      showLogin('Opening Discord…', false);
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'discord',
+        options: { redirectTo: location.origin + location.pathname }
+      });
+      if (error) showLogin('Could not start Discord sign-in: ' + error.message);
+    }
+
+    function displayNameOf(user) {
+      const m = user.user_metadata || {};
+      return (m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || m.user_name || 'Discord user';
     }
 
     async function signOut() { if (sb) await sb.auth.signOut(); }
@@ -1258,20 +1254,24 @@
       if (channel) { sb.removeChannel(channel); channel = null; }
       document.getElementById('user-email').textContent = '';
       document.getElementById('btn-signout').classList.add('hidden');
+      document.getElementById('login-signout').classList.add('hidden');
       setSync('Offline', 'idle');
-      showLogin('Signed out. Sign in again with your email and password.');
+      showLogin('Signed out. Sign in again with Discord.');
     }
 
     async function onSignedIn(session) {
       if (signedInAs === session.user.id) return;   // getSession and the auth event both fire
       signedInAs = session.user.id;
-      document.getElementById('user-email').textContent = session.user.email || '';
+      const who = displayNameOf(session.user);
+      document.getElementById('user-email').textContent = who;
       document.getElementById('btn-signout').classList.remove('hidden');
+      document.getElementById('login-signout').classList.remove('hidden');
       showLogin('Loading shared plan…', false);
 
       const { data: me, error } = await sb.from('members').select('user_id').eq('user_id', session.user.id);
       if (error || !me || !me.length) {
-        showLogin('This account is signed in but not on the planner\'s member list. Ask the owner to add you.', false);
+        showLogin('Signed in as ' + who + ', but you are not on the planner\'s member list yet. '
+          + 'Ask the group owner to add "' + who + '", then reload this page.', false);
         setSync('No access', 'bad');
         return;
       }
