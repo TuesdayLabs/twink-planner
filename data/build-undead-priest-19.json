@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "what": "The owner's Undead priest 19 twink (FUTURE_WORK P-23, seed for P-13): gear per slot with have or need, and the dungeon route for the drops still needed. Hand-written. Each fact carries its label: client = wowq client data for client_build; blizzard = an official post; loot_log = a fan site's drop rate, sample size not recorded; fan_addon = the ForeverDungeonJournal addon's tables, read locally (one fan source, a few facts only, never copied wholesale); owner = the owner said so.",
+  "generated": "2026-12-04",
+  "client_build": "1.60.1.71139",
+  "character": {
+    "race": "Undead", "faction": "Horde", "class": "priest", "spec": "disc",
+    "level": 18, "level_progress": "about 25% (owner, 2026-12-04)",
+    "carry": "a level-60 friend runs the dungeons with him (owner)"
+  },
+  "xp_rules": [
+    { "rule": "With the level 60 in the party, dungeon kills give no XP (enemies are trivial to a party member)", "label": "blizzard", "date": "2026-11-13", "note": "Owner to confirm on the first pull" },
+    { "rule": "Quests and zone discovery still give XP", "label": "blizzard" },
+    { "rule": "Every XP point earned at 18 is free: it only brings 19 closer. From 19 on, every point counts toward 20, and nothing locks XP. So do every trip that crosses unexplored zones (discovery XP) while still 18", "label": "reasoning" },
+    { "rule": "5 instance resets per hour per dungeon", "label": "blizzard", "date": "2026-11-20" }
+  ],
+  "slots": [
+    { "slot": "neck", "item": "Sorcerer Collar", "item_id": 273457, "have": true, "source": "Shadowfang Keep drop" },
+    { "slot": "chest", "item": "Bloody Apron", "item_id": 6226, "have": true, "note": "Kept over Rotmender's Garb for the Stamina (owner, 2026-12-04)" },
+    { "slot": "feet", "item": "Rotmender's Treads", "item_id": 271214, "have": false, "req_level": 19, "req_label": "client", "source": "Rath'mael, Ruins of Lordaeron", "chance": "33%", "chance_label": "loot_log", "route_step": 1, "note": "Requires level 19: loot it at 18, wear it at 19" },
+    { "slot": "weapon", "item": "Living Root", "item_id": 6631, "have": false, "req_level": 18, "req_label": "client", "source": "Verdan the Everliving, Wailing Caverns", "chance": "31%", "chance_label": "loot_log", "route_step": 2, "alternative": "Kris of Orgrimmar (quest, costs XP) + Skum's Bucket (Skum, Wailing Caverns, same run)" },
+    { "slot": "legs", "item": "Ogre Loincloth", "item_id": 273289, "have": false, "req_level": 17, "req_label": "client", "stats": "+18 healing, +6 spell damage, +6 Sta, +4 Str", "stats_label": "client", "source": "Rhahk'Zor, Deadmines (first boss)", "chance": "50%", "chance_label": "loot_log", "route_step": 3 },
+    { "slot": "shoulder", "item": "Double-Stitched Woolen Shoulders", "item_id": 4314, "have": null, "source": "Tailoring", "open": "Does this character have Tailoring?" },
+    { "slot": "hands", "item": "Pristine Gloves", "have": null, "source": "Tailoring", "open": "Does this character have Tailoring?" },
+    { "slot": "waist", "item": "Pristine Sash", "have": null, "source": "Tailoring", "open": "Does this character have Tailoring?" },
+    { "slot": "wrist", "item": "Mindthrust Bracers", "have": false, "source": "Auction house" },
+    { "slot": "back", "item": "Battle Healer's Cloak", "item_id": 20427, "have": false, "source": "Warsong Outriders, Honored", "open": "Whether Mark of Honor turn-ins give XP (R-31)" },
+    { "slot": "ring", "item": "Advisor's Ring", "have": false, "source": "Warsong Outriders, Honored" },
+    { "slot": "ring", "item": "Black Pearl Ring", "have": false, "source": "Auction house" }
+  ],
+  "route": [
+    {
+      "step": 1, "dungeon": "Ruins of Lordaeron", "where": "Tirisfal Glades, near home", "gf_band": "15-22",
+      "targets": ["Rotmender's Treads (Rath'mael)"],
+      "why_this_order": "Closest to Undercity and no new zones to cross, so it can be farmed at any time",
+      "boss_order": ["The Baron", "Witherfang", "Viktor the Vile", "The Abandoned", "Bjork", "Rath'mael"],
+      "boss_order_label": "fan_addon (journal list order; assumed to be the path, unconfirmed)",
+      "quests": [
+        { "name": "The Wrath of Rath'mael", "giver": "Deathguard Kristof, Brill", "xp": 0, "reward": "Undercity +150; choose Forsaken Greataxe or Gnarled Necromancer's Staff (+10 Spi, worse than Living Root)", "label": "fan_addon", "advice": "Free if the 0 XP is right: check the XP line in the quest window before accepting" },
+        { "name": "The New Plague (and the other Ruins quests)", "xp": "8,320 and up", "label": "fan_addon", "advice": "Skip, unless you want the XP to reach 19" }
+      ]
+    },
+    {
+      "step": 2, "dungeon": "Wailing Caverns", "where": "The Barrens (zeppelin from Undercity to Orgrimmar)", "gf_band": "15-24",
+      "targets": ["Living Root (Verdan the Everliving)", "Skum's Bucket (Skum), the off-hand for the Kris option"],
+      "why_this_order": "Verdan sits near the end, so each attempt is close to a full clear; with a 60 that is quick",
+      "bosses": ["Lord Cobrahn", "Lady Anacondra", "Kresh", "Lord Pythas", "Skum", "Lord Serpentis", "Verdan the Everliving", "Mutanus the Devourer"],
+      "bosses_label": "fan_addon (journal list, not the path order)",
+      "quests": [ { "name": "Wailing Caverns quests", "xp": "3,915 to 7,685 each", "label": "fan_addon", "advice": "Skip, unless you want the XP to reach 19" } ]
+    },
+    {
+      "step": 3, "dungeon": "Deadmines", "where": "Westfall: zeppelin to Grom'gol, then north through Duskwood", "gf_band": "17-26",
+      "targets": ["Ogre Loincloth (Rhahk'Zor)"],
+      "why_this_order": "The long trip crosses unexplored zones, so its discovery XP should land while you are still 18. Rhahk'Zor is the first boss: kill him, leave, reset (5 per hour)",
+      "boss_order": ["Rhahk'Zor", "Miner Johnson (rare)", "Sneed's Shredder", "Sneed", "Gilnid", "Mr. Smite", "Captain Greenskin", "Edwin VanCleef", "Cookie"],
+      "boss_order_label": "fan_addon"
+    },
+    {
+      "step": 4, "dungeon": null, "action": "Reach 19 last: turn in Arugal Must Die (about 9k XP at 18, owner) or another quest, after the trips that give discovery XP"
+    }
+  ]
+}
