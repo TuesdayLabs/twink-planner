@@ -1,6 +1,6 @@
 // P-49: tier labels and goals per slot. A hand table maps client item sets to Tier 0 (Lightforge, set 188) and
 // Tier 0.5 (Soulforge, set 1673, four spec versions); a Main's slot shows its tier path with what is worn, looted
-// or planned and the next step; Gear lists what's left (the plan is the goal, worn comes from the last import);
+// or planned and the next step; Gear lists what's left (the goal from P-52, else the plan; worn from the last import);
 // the addon export carries each target's tier and the worn client id.
 import { test, expect } from '@playwright/test';
 import { openPlanner, SCENARIOS, OWNER, FRIEND, openView, pickCharacter, writes } from './helpers.mjs';
@@ -71,22 +71,27 @@ test('goals: worn Tier 0 makes Tier 0.5 next; Gear lists what is left; the expor
   await expect(step(page, 'T0.5').locator('[data-next]')).toHaveCount(1);
   await expect(page.locator('#slot-worn .tier-chip')).toHaveText('Tier 0');
 
-  // What's left: chest (wearing Tier 0) and head (nothing worn); the belt matches; hands were never imported.
+  // What's left measures against the goal since P-52 (goals-60.json; the plan where a slot has no goal): chest
+  // (wearing Tier 0, goal Soulforge Chestguards), head (nothing worn) and waist (wearing the planned Lightforge
+  // Belt, goal Soulforge Waistguard); hands were never imported, and slots never imported don't count as left.
   const left = page.locator('#goals-left');
-  await expect(left).toContainText("What's left: 2 of 4 planned slots not worn yet");
+  await expect(left).toContainText(/What's left: 3 of \d+ goal slots not worn yet/);
   await left.locator('summary').click();
-  await expect(left.locator('[data-goal-slot]')).toHaveCount(2);
+  await expect(left.locator('[data-goal-slot]')).toHaveCount(3);
   await expect(left.locator('[data-goal-slot="chest"]')).toContainText('Lightforge Breastplate');
   await expect(left.locator('[data-goal-slot="chest"]')).toContainText('Soulforge Chestguards');
+  await expect(left.locator('[data-goal-slot="chest"] [data-plan-note]')).toHaveCount(0);   // goal = plan
+  await expect(left.locator('[data-goal-slot="waist"]')).toContainText('Soulforge Waistguard');
+  await expect(left.locator('[data-goal-slot="waist"] [data-plan-note]')).toHaveText('plan: Lightforge Belt');
   await left.locator('[data-goal-slot="head"]').click();
   await expect(page.locator('#inspector-title')).toContainText('Head');
   await expect(left).toHaveAttribute('open', '');   // stays open across the re-render
 
   const t = await page.evaluate(() => Object.fromEntries(addonExport().builds.find(b => b.id === 'c-prot01').targets.map(x => [x.slot, x])));
-  expect(t.chest).toMatchObject({ item: 226992, tier: 'T0.5', worn: 16726 });
-  expect(t.waist).toMatchObject({ item: 16723, tier: 'T0', worn: 16723 });
-  expect(t.head).toMatchObject({ tier: 'T0.5', worn: 0 });
-  expect(t.hands).toMatchObject({ tier: 'T0.5', worn: null });
+  expect(t.chest).toMatchObject({ item: 226992, tier: 'T0.5', worn: 16726, plan: 226992, goal: true });
+  expect(t.waist).toMatchObject({ item: 226986, tier: 'T0.5', worn: 16723, plan: 16723, goal: true });
+  expect(t.head).toMatchObject({ item: 226989, tier: 'T0.5', worn: 0, plan: 226976 });
+  expect(t.hands).toMatchObject({ worn: null, plan: 226975, goal: true });
   expect(errors).toEqual([]);
 });
 

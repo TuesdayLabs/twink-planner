@@ -149,6 +149,16 @@
     .worn-mark.worn-diff { background: #0b0c10; outline: 1px solid #f59e0b; }
     .worn-mark.worn-none { background: #1e293b; color: #94a3b8; }
     .worn-mark img { width: 18px; height: 18px; }
+    .goal-pip {
+      position: absolute;
+      top: -5px;
+      right: -4px;
+      font-size: 11px;
+      line-height: 1;
+      color: #f59e0b;
+      text-shadow: 0 0 2px #000, 0 0 2px #000;
+      pointer-events: none;
+    }
 
     /* Authentic WoW Floating Tooltip */
     #wow-tooltip {
@@ -1962,6 +1972,63 @@
         .finally(() => renderAll());
     }
 
+    /* ---------------- Goals per slot for a Main (P-52) ----------------
+       docs/data/goals-60.json (schema goals/1, built by the WoW repo's scripts/build-goals.py): per class, spec and
+       slot, the best level-60 items client data proves obtainable without a raid (tier pieces, crafted, reputation,
+       confirmed or corroborated facts), best first, by our rough stat weights. A Main's goal for a slot is the top
+       entry for its spec and faction; finger and trinket share one list, so the top two fill the pair, and a plan pick
+       that is one of the two keeps its side. No goal for the off-hand when the main-hand goal is two-handed. The plan
+       pick stays the plan: the goal is offered beside it wherever the two differ. */
+    let GOALS = null, goalsLoad = null;     // GOALS: the file once loaded; goalsLoad: its promise (resolves either way)
+    function loadGoals() {
+      return goalsLoad ||= fetchData('goals-60.json').then(j => {
+        if (!j || j.schema !== 'goals/1' || !j.classes) throw new Error('goals-60.json: unexpected schema ' + (j && j.schema));
+        GOALS = j;
+      }).catch(e => { console.warn('Goal data did not load; a Main\'s goal is its plan pick.', e); GOALS = { failed: true }; });
+    }
+    function needGoals(cid) {
+      if (goalsLoad || modeOf(cid) !== 'main') return;
+      loadGoals().then(() => renderAll());
+    }
+    const charFaction = cid => { const ch = CHARACTERS[cid]; return (ch && RACES[ch.race] && RACES[ch.race].faction) || null; };
+    // The client id a plan entry (pick key or client id) stands for, or null for an unverified draft pick.
+    function planClientId(key) {
+      if (!key) return null;
+      const it = getItem(key);
+      if (it && it.genId != null) return it.genId;
+      return /^\d+$/.test(String(key)) ? Number(key) : null;
+    }
+    // This spec's lists for the character's faction, or null (not a Main, no spec, or no data).
+    function goalLists(cid) {
+      const ch = CHARACTERS[cid];
+      if (!ch || modeOf(cid) !== 'main' || !GOALS || !GOALS.classes || !ch.spec) return null;
+      const bySlot = (GOALS.classes[ch.class] || {})[ch.spec];
+      if (!bySlot) return null;
+      const fac = charFaction(cid), out = {};
+      for (const [slot, list] of Object.entries(bySlot)) out[slot] = list.filter(e => !e.faction || e.faction === fac);
+      return out;
+    }
+    // { slot: { entry, rank, of, item } } for every slot with a goal. item is the client item (null if not loaded).
+    function goalsFor(cid) {
+      const lists = goalLists(cid);
+      if (!lists) return {};
+      const eq = state.equipped[cid] || {}, out = {};
+      const put = (slot, list, i) => { if (list[i]) out[slot] = { entry: list[i], rank: i + 1, of: list.length, item: getItem(list[i].id) }; };
+      for (const slot of Object.keys(SLOTS)) if (!PAIR[slot] && lists[slot]) put(slot, lists[slot], 0);
+      if (out.mainhand && out.mainhand.entry.two_hand) delete out.offhand;
+      for (const [a, b, key] of [['finger1', 'finger2', 'finger'], ['trinket1', 'trinket2', 'trinket']]) {
+        const list = lists[key] || [];
+        const pa = planClientId(eq[a]), pb = planClientId(eq[b]);
+        const swap = list[1] && pa !== (list[0] && list[0].id) && (pa === list[1].id || pb === list[0].id);
+        put(a, list, swap ? 1 : 0);
+        put(b, list, swap ? 0 : 1);
+      }
+      return out;
+    }
+    // The item key a goal is stored under when planned (our pick key for a client copy of a pick).
+    const goalKey = g => (g.item ? itemKey(g.item) : String(g.entry.id));
+    const goalIsPlan = (cid, slot, g) => !!g && planClientId((state.equipped[cid] || {})[slot]) === g.entry.id;
+
     // A10 is a twink rule. For a Main, or a twink above the bracket, no-requirement BoP gear from high content is
     // in reach: all of it at 60, and up to 5 item levels over the character's level in between. A14's
     // unknown-source epics stay out.
@@ -2515,15 +2582,22 @@
       };
       const builds = sortedCharIds().map(id => {
         const ch = CHARACTERS[id], eq = state.equipped[id] || {}, owned = state.ownedByChar[id] || {};
-        const targets = Object.keys(SLOTS).filter(s => eq[s]).map(slot => {
-          const key = String(eq[slot]), it = getItem(key), t = { slot, pick: key, name: it ? it.name : key, have: !!owned[key] };
-          const gid = clientId(key);
+        // P-52: a Main's target is its pre-raid goal where there is one (goal: true), else the plan pick; every Main
+        // target also carries plan, the plan pick's client id or null (nothing planned, or an unverified draft pick).
+        const main = modeOf(id) === 'main', goals = main ? goalsFor(id) : {};
+        const targets = Object.keys(SLOTS).filter(s => eq[s] || goals[s]).map(slot => {
+          const g = goals[slot];
+          const key = g ? goalKey(g) : String(eq[slot]), it = getItem(key), t = { slot, pick: key, name: it ? it.name : g ? g.entry.name : key, have: !!owned[key] };
+          const gid = g ? g.entry.id : clientId(key);
           if (gid != null) t.item = gid; else t.unverified = true;
-          if (it && it.sourceDetail) t.source = it.sourceDetail;
+          if (g) t.source = g.entry.source;
+          else if (it && it.sourceDetail) t.source = it.sourceDetail;
           // P-49: the pick's tier ("T0", "T0.5" or null) and what the last import said is worn in the slot, as a
           // client id: 0 for nothing worn, null when never imported or the item can't be resolved.
-          t.tier = tierOf(it);
+          t.tier = g ? (g.entry.tier || tierOf(it)) : tierOf(it);
           t.worn = wornId(id, slot);
+          if (main) t.plan = eq[slot] ? planClientId(eq[slot]) : null;
+          if (g) t.goal = true;
           return t;
         });
         const looted = [...new Set(Object.keys(owned).filter(k => owned[k]).map(clientId).filter(n => n != null))].sort((a, b) => a - b);
@@ -2542,8 +2616,10 @@
         client_build: (INV_META && INV_META.client_build) || null, builds,
       };
     }
-    function exportForAddon() {
+    async function exportForAddon() {
       if (!INV || !INV.size) { showToast('Item data has not loaded yet: try again in a moment.'); return; }
+      // A Main's targets are its goals (P-52): load the goal list first if no Main has been opened yet.
+      if (sortedCharIds().some(id => modeOf(id) === 'main')) await loadGoals();
       const json = JSON.stringify(addonExport(), null, 2);
       try {
         const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
@@ -2972,6 +3048,12 @@
       return ws.same ? '; wearing it' : !ws.w ? '; nothing worn' : `; wearing ${ws.item ? esc(ws.item.name) : 'an item not in our data'}`;
     }
     function toggleWorn() { showWorn = !showWorn; renderPaperdoll(); }
+    // P-52: a Main's slot whose pre-raid goal differs from the plan pick gets a small gold mark.
+    function goalMark(cid, slot) {
+      const g = goalsFor(cid)[slot];
+      if (!g || goalIsPlan(cid, slot, g)) return '';
+      return `<span class="goal-pip" data-goal-diff="${slot}" title="Pre-raid goal: ${esc(g.entry.name)}">◆</span>`;
+    }
     // One click: make the worn item this slot's pick (with Undo).
     function useWorn(slot) {
       const cid = state.char, ws = wornState(cid, slot);
@@ -2997,7 +3079,7 @@
           onmouseenter="${item ? `showTooltip(event, '${item.id}', '${slotKey}')` : ''}"
           onmousemove="moveTooltip(event)"
           onmouseleave="hideTooltip()"
-          aria-label="${SLOTS[slotKey].label}${item ? ': ' + esc(item.name) : ' (empty)'}${wornLabel(state.char, slotKey)}"
+          aria-label="${SLOTS[slotKey].label}${item ? ': ' + esc(item.name) : ' (empty)'}${wornLabel(state.char, slotKey)}${goalMark(state.char, slotKey) ? '; goal differs' : ''}"
           title="${SLOTS[slotKey].label}"
           data-slot="${slotKey}"
         >
@@ -3005,6 +3087,7 @@
           ${ench ? '<span class="enchant-pip" title="Enchanted"></span>' : ''}
           ${isObtained ? '<span class="obtained-pip" title="Obtained">✓</span>' : ''}
           ${wornMark(state.char, slotKey)}
+          ${goalMark(state.char, slotKey)}
         </button>
       `;
     }
@@ -3012,25 +3095,32 @@
     // P-49, P-27's Main version: for a Main (or a Levelling character) the planned item is the slot's goal; list the
     // slots whose goal the last Import from game didn't find worn. Each row opens its slot.
     let goalsOpen = false;
+    // P-52: a Main's target per slot is its pre-raid goal where goals-60.json has one, else the plan pick.
     function goalsLeft(cid) {
-      const eq = state.equipped[cid] || {};
-      const planned = Object.keys(SLOTS).filter(s => eq[s]);
-      const left = planned.map(s => [s, wornState(cid, s)]).filter(([, ws]) => ws && !ws.same);
-      const rows = left.map(([s, ws]) => {
-        const goal = getItem(eq[s]);
+      const eq = state.equipped[cid] || {}, goals = goalsFor(cid), useGoals = Object.keys(goals).length > 0;
+      const target = s => (goals[s] ? goalKey(goals[s]) : eq[s] || '');
+      const slots = Object.keys(SLOTS).filter(s => target(s));
+      const wornIs = (w, key) => !!w && (w === key || (planClientId(w) != null && planClientId(w) === planClientId(key)));
+      const left = slots.map(s => [s, (state.worn[cid] || {})[s]]).filter(([s, w]) => w != null
+        && !wornIs(w, target(s)) && !(PAIR[s] && wornIs(w, target(PAIR[s]))));
+      const rows = left.map(([s, w]) => {
+        const goal = getItem(target(s)), wi = w ? getItem(w) : null, plan = getItem(eq[s]);
+        const planNote = goals[s] && plan && !goalIsPlan(cid, s, goals[s]) ? `<span class="text-[10px] text-slate-500" data-plan-note>plan: ${esc(plan.name)}</span>` : '';
         return `<li><button type="button" data-goal-slot="${s}" onclick="selectSlot('${s}')"
           class="w-full text-left flex flex-wrap items-center gap-x-2 gap-y-0.5 p-1.5 rounded-lg border border-slate-800 hover:border-wowgold/60">
           <span class="font-semibold text-slate-200 w-20 shrink-0">${SLOTS[s].label}</span>
-          <span class="text-slate-400">${ws.item ? esc(ws.item.name) : ws.w ? 'item ' + esc(ws.w) : 'nothing'}</span>
+          <span class="text-slate-400">${wi ? esc(wi.name) : w ? 'item ' + esc(w) : 'nothing'}</span>
           <span class="text-slate-500" aria-hidden="true">→</span>
-          ${goal ? `${itemIcon(goal, 18)}<span class="q-${goal.quality}">${esc(goal.name)}</span>${tierChip(goal)}` : esc(eq[s])}
+          ${goal ? `${itemIcon(goal, 18)}<span class="q-${goal.quality}">${esc(goal.name)}</span>${tierChip(goal)}` : esc(target(s))}
+          ${planNote}
         </button></li>`;
       }).join('');
+      const noun = useGoals ? 'goal' : 'planned';
       return `<details id="goals-left" class="panel mt-2 p-3 text-xs" ${goalsOpen ? 'open' : ''} ontoggle="goalsOpen = this.open">
         <summary class="cursor-pointer font-semibold text-slate-200">What's left: ${left.length
-          ? `${left.length} of ${planned.length} planned slots not worn yet` : planned.length ? 'every planned slot is worn' : 'nothing planned yet'}</summary>
+          ? `${left.length} of ${slots.length} ${noun} slots not worn yet` : slots.length ? `every ${noun} slot is worn` : 'nothing planned yet'}</summary>
         ${rows ? `<ul class="mt-2 space-y-1">${rows}</ul>` : ''}
-        <p class="mt-2 text-[10px] text-slate-500">The plan is the goal; worn is from your last Import from game.</p>
+        <p class="mt-2 text-[10px] text-slate-500">${useGoals ? 'The goal is the pre-raid list\'s best for your spec where it has one, else the plan' : 'The plan is the goal'}; worn is from your last Import from game.</p>
       </details>`;
     }
 
@@ -3139,6 +3229,7 @@
 
     function renderPaperdoll() {
       const char = CHARACTERS[state.char];
+      if (char) needGoals(state.char);
       const stats = char ? calculateStats(state.char) : null;
       renderGearCharbar(stats || { filled: 0 });
       const frame = document.querySelector('#view-paperdoll > .grid');
@@ -3307,6 +3398,31 @@
           <p class="text-[10px] text-slate-500">Where each piece drops, and the quest steps and gold from Tier 0 to Tier 0.5, aren't in the game's data: unknown until facts land.</p>
         </div>`;
       })();
+      // P-52: a Main's goal for the slot (top of goals-60.json for its spec and faction), offered beside the plan pick.
+      const goalBox = modeOf(cid) !== 'main' ? '' : (() => {
+        if (!GOALS) return '';
+        if (GOALS.failed) return '<p id="slot-goal" class="text-[11px] text-slate-500">The goal list didn\'t load: the plan pick is the goal.</p>';
+        if (!ch.spec) return '<p id="slot-goal" class="text-[11px] text-slate-500">Set a spec in Gear to see this slot\'s pre-raid goal.</p>';
+        const g = goalsFor(cid)[slotKey];
+        if (!g) return '';
+        const it = g.item, e = g.entry, same = goalIsPlan(cid, slotKey, g), sp = specOf(ch.class, ch.spec);
+        const planned = getItem((state.equipped[cid] || {})[slotKey]);
+        const owned = state.ownedByChar[cid] || {}, worn = (state.worn[cid] || {})[slotKey], key = goalKey(g);
+        const status = [worn != null && planClientId(worn) === e.id ? 'wearing it' : '', owned[key] ? 'looted' : '', same ? 'in the plan' : ''].filter(Boolean);
+        const facts = [...status, `#${g.rank} of ${g.of} for ${esc(sp ? sp.name : ch.spec)}`, 'Req ' + e.reqLevel, 'iLvl ' + e.ilvl].join(' · ');
+        return `<div id="slot-goal" class="bg-obsidian border ${same ? 'border-wowborder' : 'border-amber-700/70'} rounded-xl p-3 space-y-1.5 text-xs" data-goal="${e.id}" data-same="${same}">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pre-raid goal</div>
+          <div class="flex items-center gap-2">
+            ${it ? itemIcon(it, 24) : ''}
+            <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5 min-w-0">${it ? tierChip(it) : ''}<span class="truncate ${it ? 'q-' + it.quality : ''}">${esc(e.name)}</span></span>
+              <span class="block text-[10px] text-slate-500">${facts}</span>
+              <span class="block text-[10px] text-slate-500 truncate" title="${esc(e.source)}">${esc(e.source)}</span></span>
+            ${!same && canEdit(cid) ? `<button type="button" id="btn-plan-goal" onclick="equipItem('${slotKey}', '${esc(key)}')" class="shrink-0 px-2 py-1 rounded text-[11px] font-semibold border border-wowgold/70 text-amber-200 hover:bg-wowgold hover:text-obsidian">Plan it</button>` : ''}
+          </div>
+          ${same ? '' : `<p class="text-[11px] text-amber-200/90" data-goal-vs-plan>${planned ? `Differs from the plan (${esc(planned.name)}). The plan stays until you change it; the addon export carries both.` : 'Nothing planned here yet.'}</p>`}
+          <p class="text-[10px] text-slate-500">Best of what the game's data shows you can get without a raid, by our rough stat weights; dungeon drops join once sourced.</p>
+        </div>`;
+      })();
       const picks = !twink ? [] : Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey))
         .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
       // What the lists are ranked for: the spec, a main/off-spec switch when both are set, or the class.
@@ -3353,6 +3469,7 @@
       document.getElementById('inspector-body').innerHTML = `
         ${currentItem ? '' : '<div class="text-xs text-slate-400">Nothing equipped here yet. Pick one of ours below, or any item from the full list.</div>'}
         ${wornLine}
+        ${goalBox}
         ${tierBox}
         <div class="bg-obsidian border border-wowborder rounded-xl p-3 space-y-1.5">
           <label for="enchant-select" class="block text-[10px] font-bold uppercase tracking-wider text-wowEnchant">${enchFrom}</label>
