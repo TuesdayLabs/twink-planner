@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "what": "The owner's Undead paladin at 60, Protection, Main (FUTURE_WORK P-52, owner 2026-12-05: \"planning on tier 0.0 gear and upgrading to 0.5 when able\"). Hand-written from docs/data/goals-60.json (scripts/build-goals.py), Horde side. The eight tier slots carry two targets each: Lightforge (Tier 0) first, then Soulforge's Protection version (Tier 0.5, the pieces with Defense). Other slots take the best item client data proves obtainable without a raid (crafted or reputation). Dungeon drops are not here yet: no level-60 drop has a sourced fact (P-52 option A, next). Where tier pieces come from, and the Tier 0.5 steps, are not in client data (P-54). Labels: client = wowq client data for client_build; reasoning = ours.",
+  "generated": "2026-12-05",
+  "client_build": "1.60.1.71309",
+  "character": {
+    "race": "Undead", "faction": "Horde", "class": "paladin", "spec": "protection", "mode": "main",
+    "level": 60, "professions": "Mining + Blacksmithing (characters/paladin.md)"
+  },
+  "slots": [
+    { "slot": "head", "item": "Lightforge Helm", "item_id": 16727, "have": false, "source": "Tier 0 set piece", "note": "Tier 0 first" },
+    { "slot": "head", "item": "Soulforge Faceguard", "item_id": 226989, "have": false, "source": "Tier 0.5 set piece (Protection version)", "note": "Upgrade when able" },
+    { "slot": "shoulder", "item": "Lightforge Spaulders", "item_id": 16729, "have": false, "source": "Tier 0 set piece", "note": "Tier 0 first" },
+    { "slot": "shoulder", "item": "Soulforge Pauldrons", "item_id": 226987, "have": false, "source": "Tier 0.5 set piece (Protection version)", "note": "Upgrade when able" },
+    { "slot": "chest", "item": "Lightforge Breastplate", "item_id": 16726, "have": false, "source": "Tier 0 set piece", "note": "Tier 0 first" },
+    { "slot": "chest", "item": "Soulforge Chestguards", "item_id": 226992, "have": false, "source": "Tier 0.5 set piece (Protection version)", "note": "Upgrade when able" },
+    { "slot": "wrist", "item": "Lightforge Bracers", "item_id": 16722, "have": false, "source": "Tier 0 set piece", "note": "Tier 0 first" },
+    { "slot": "wrist", "item": "Soulforge Wristguards", "item_id": 226985, "have": false, "source": "Tier 0.5 set piece (Protection version)", "note": "Upgrade when able" },
+    { "slot": "hands", "item": "Lightforge Gauntlets", "item_id": 16724, "have": false, "source": "Tier 0 set piece", "note": "Tier 0 first" },
+    { "slot": "hands", "item": "Soulforge Handguards", "item_id": 226990, "have": false, "source": "Tier 0.5 set piece (Protection version)", "note": "Upgrade when able. Justice Handguards (Blacksmithing) rank a little higher by our rough weights" },
+    { "slot": "waist", "item": "Lightforge Belt", "item_id": 16723, "have": false, "source": "Tier 0 set piece", "note": "Tier 0 first" },
+    { "slot": "waist", "item": "Soulforge Waistguard", "item_id": 226986, "have": false, "source": "Tier 0.5 set piece (Protection version)", "note": "Upgrade when able" },
+    { "slot": "legs", "item": "Lightforge Legplates", "item_id": 16728, "have": false, "source": "Tier 0 set piece", "note": "Tier 0 first" },
+    { "slot": "legs", "item": "Soulforge Legguards", "item_id": 226988, "have": false, "source": "Tier 0.5 set piece (Protection version)", "note": "Upgrade when able" },
+    { "slot": "feet", "item": "Lightforge Boots", "item_id": 16725, "have": false, "source": "Tier 0 set piece", "note": "Tier 0 first" },
+    { "slot": "feet", "item": "Soulforge Sabatons", "item_id": 226991, "have": false, "source": "Tier 0.5 set piece (Protection version)", "note": "Upgrade when able. Depleted Thorium Sabatons (Blacksmithing) rank a little higher by our rough weights" },
+    { "slot": "neck", "item": "Darkspear Warding Pendant", "item_id": 272072, "have": false, "source": "Reputation: Honored with Darkspear Raiders" },
+    { "slot": "back", "item": "Shifting Cloak", "item_id": 18511, "have": false, "source": "Crafted: Leatherworking (BoE, so the Auction House too)" },
+    { "slot": "ring", "item": "Warden's Signet of Vigilance", "item_id": 275984, "have": false, "source": "Reputation: Exalted with The Watchers", "note": "At Revered: Watcher's Signet of Vigilance (275980), the same ring at item level 60" },
+    { "slot": "trinket1", "item": "Darkspear Voodoo Seal", "item_id": 272061, "have": false, "source": "Reputation: Friendly with Darkspear Raiders" },
+    { "slot": "weapon", "item": "Sageblade", "item_id": 22383, "have": false, "source": "Crafted: Blacksmithing (your profession)" },
+    { "slot": "off-hand", "item": "Evergreen Shield", "item_id": 279262, "have": false, "source": "Crafted: Blacksmithing (your profession)" }
+  ]
+}
