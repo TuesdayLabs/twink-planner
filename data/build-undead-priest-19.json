@@ -31,29 +31,41 @@
   "route": [
     {
       "step": 1, "dungeon": "Ruins of Lordaeron", "where": "Tirisfal Glades, near home", "gf_band": "15-22",
-      "targets": ["Rotmender's Treads (Rath'mael)"],
+      "approved": "owner, 2026-12-04",
+      "entrance": { "zone": "Tirisfal Glades", "uimap": 1420, "x": 63.4, "y": 67.4, "note": "In the Lordaeron ruins above Undercity", "label": "fan_addon" },
+      "targets": ["Rotmender's Treads (Rath'mael, the last boss)"],
       "why_this_order": "Closest to Undercity and no new zones to cross, so it can be farmed at any time",
-      "boss_order": ["The Baron", "Witherfang", "Viktor the Vile", "The Abandoned", "Bjork", "Rath'mael"],
-      "boss_order_label": "fan_addon (journal list order; assumed to be the path, unconfirmed)",
+      "boss_order": ["Witherfang", "The Abandoned", "The Butcher (the addon calls him The Baron)", "Lordaeron Captain (rare; only the Horde can kill him)", "Viktor the Vile", "Bjork", "Rath'mael"],
+      "boss_order_label": "client (DungeonEncounter.OrderIndex, map 2999; the intended order, not proof of the path)",
+      "path_inside": "Unknown: no local source maps the halls or the pulls. With a level 60 carrying, the pulls don't matter; note the path on the first run and we add it here",
+      "rare_and_spawns": [
+        "Lordaeron Captain: rare, drops Haunting Blade and Phantom Armor, neither useful to a priest (fan_addon)",
+        "Crest of Lordaeron (starts a quest, 8,320 XP): random spawn in a tower, a side room near The Butcher, or near Bjork. Leave it unless you want XP (fan_addon)"
+      ],
       "quests": [
-        { "name": "The Wrath of Rath'mael", "giver": "Deathguard Kristof, Brill", "xp": 0, "reward": "Undercity +150; choose Forsaken Greataxe or Gnarled Necromancer's Staff (+10 Spi, worse than Living Root)", "label": "fan_addon", "advice": "Free if the 0 XP is right: check the XP line in the quest window before accepting" },
-        { "name": "The New Plague (and the other Ruins quests)", "xp": "8,320 and up", "label": "fan_addon", "advice": "Skip, unless you want the XP to reach 19" }
-      ]
+        { "name": "The Wrath of Rath'mael", "giver": "Deathguard Kristof, Brill", "xp": 0, "reward": "Undercity +150; choose Forsaken Greataxe or Gnarled Necromancer's Staff (+10 Spi, worse than Living Root)", "label": "fan_addon", "advice": "Take it: free reputation if the 0 XP is right. Check the XP line in the quest window before accepting" },
+        { "name": "Unending Torment (from the Abominable Head, dropped by The Butcher)", "xp": "5,300", "reward": "Grave Shroud (+3 Sta +3 Str), Slain Baron's Signet (+3 Sta +1 Def) or Monstrous Cleaver", "label": "fan_addon; rewards client", "advice": "Skip: nothing for a healer" },
+        { "name": "A Frightened Request", "xp": "7,040", "reward": "Tabitha's Cuffs (+4 Sta +3 SP), the free fallback for wrists", "label": "fan_addon; reward client", "advice": "Only if Mindthrust Bracers stay out of reach" },
+        { "name": "The New Plague", "xp": "8,320", "reward": "Blight Gloves (+5 SP), worse than Pristine Gloves (+11 healing)", "label": "fan_addon; reward client", "advice": "Skip" },
+        { "name": "Light's Justice", "xp": "7,040", "reward": "The Stitcher or Spare Part Bindings (leather)", "label": "fan_addon", "advice": "Skip" }
+      ],
+      "xp_caveat": "The addon stores two XP numbers per quest (a display value and a lower 'live fallback'); the quest window is the truth"
     },
     {
       "step": 2, "dungeon": "Wailing Caverns", "where": "The Barrens (zeppelin from Undercity to Orgrimmar)", "gf_band": "15-24",
       "targets": ["Living Root (Verdan the Everliving)", "Skum's Bucket (Skum), the off-hand for the Kris option"],
       "why_this_order": "Verdan sits near the end, so each attempt is close to a full clear; with a 60 that is quick",
-      "bosses": ["Lord Cobrahn", "Lady Anacondra", "Kresh", "Lord Pythas", "Skum", "Lord Serpentis", "Verdan the Everliving", "Mutanus the Devourer"],
-      "bosses_label": "fan_addon (journal list, not the path order)",
+      "boss_order": ["Lady Anacondra", "Lord Cobrahn", "Kresh", "Lord Pythas", "Skum", "Lord Serpentis", "Verdan the Everliving", "Mutanus the Devourer"],
+      "boss_order_label": "client (DungeonEncounter.OrderIndex, map 43)",
       "quests": [ { "name": "Wailing Caverns quests", "xp": "3,915 to 7,685 each", "label": "fan_addon", "advice": "Skip, unless you want the XP to reach 19" } ]
     },
     {
       "step": 3, "dungeon": "Deadmines", "where": "Westfall: zeppelin to Grom'gol, then north through Duskwood", "gf_band": "17-26",
       "targets": ["Ogre Loincloth (Rhahk'Zor)"],
       "why_this_order": "The long trip crosses unexplored zones, so its discovery XP should land while you are still 18. Rhahk'Zor is the first boss: kill him, leave, reset (5 per hour)",
-      "boss_order": ["Rhahk'Zor", "Miner Johnson (rare)", "Sneed's Shredder", "Sneed", "Gilnid", "Mr. Smite", "Captain Greenskin", "Edwin VanCleef", "Cookie"],
-      "boss_order_label": "fan_addon"
+      "entrance": { "zone": "Westfall", "uimap": 1436, "x": 42.5, "y": 71.7, "note": "Moonbrook", "label": "fan_addon" },
+      "boss_order": ["Rhahk'Zor", "Sneed", "Miner Johnson (rare)", "Gilnid", "Captain Greenskin", "Mr. Smite", "Cookie", "Edwin VanCleef"],
+      "boss_order_label": "client (DungeonEncounter.OrderIndex, map 36)"
     },
     {
       "step": 4, "dungeon": null, "action": "Reach 19 last: turn in Arugal Must Die (about 9k XP at 18, owner) or another quest, after the trips that give discovery XP"

@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "what": "Our verdicts on twink gear picks we were pointed to by published Forever guides (fan leads [F]). Item facts in 'client' are Forever client data via scripts/wowq.py. Only our own verdicts and checks are stored, with a credit link to the guide: the guide's own per-build and faction layout stays out (Forever Twinking's Terms, read 2026-12-04, forbid copying its lists). Quest rewards are options with an XP cost, never excluded (owner, 2026-12-04). Faction eligibility is FUTURE_WORK P-15.",
+  "class": "priest",
+  "bracket": 19,
+  "generated": "2026-12-04",
+  "trimmed": "2026-12-04",
+  "client_build": "1.60.1.71139",
+  "guides": {
+    "ft-priest-19": {
+      "site": "Forever Twinking",
+      "url": "https://forevertwinking.com/guides/priest-19-gear",
+      "guide_updated": "2026-12-03",
+      "guide_build": "1.60.1.71139",
+      "read": "2026-12-04"
+    }
+  },
+  "verdicts": {
+    "agrees": "On our kit too",
+    "new": "Not on our kit; client-checked; a real option",
+    "disputed": "Guide pick we think is wrong or worse for this build; reason in note",
+    "missing_from_guide": "On our kit, absent from the guide"
+  },
+  "picks": [
+    {"slot": "head", "item": "Lucky Fishing Hat", "item_id": 19972, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "neck", "item": "Sorcerer Collar", "item_id": 273457, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "neck", "item": "Scholarly Pendant", "item_id": 277203, "verdict": "new", "client": {"req_level": 0, "binding": "BoP", "quality": "uncommon", "stats": {"sta": 3, "spi": 2}}, "note": "Client data shows no healing; wowq misses equip-effect healing on some items, so check a live tooltip", "lead_from": "ft-priest-19"},
+    {"slot": "shoulder", "item": "Ghostly Mantle", "item_id": 3324, "verdict": "new", "client": {"req_level": 0, "binding": "BoP", "quality": "uncommon", "stats": {"spi": 6, "healing": 6, "spell_damage": 2}}, "note": "More healing than Double-Stitched Woolen Shoulders (+4 healing +4 Sta) but no Stamina. Quest and its XP unknown (R-42)", "lead_from": "ft-priest-19"},
+    {"slot": "shoulder", "item": "Chestnut Mantle", "item_id": 17695, "verdict": "new", "client": {"req_level": 0, "binding": "BoP", "quality": "rare", "stats": {"spell_power": 8, "sta": 4}}, "lead_from": "ft-priest-19"},
+    {"slot": "shoulder", "item": "Double-Stitched Woolen Shoulders", "item_id": 4314, "verdict": "agrees", "note": "Our healer pick (Tailoring); the guide lists it for Alliance Shadow only", "lead_from": "ft-priest-19"},
+    {"slot": "back", "item": "Battle Healer's Cloak", "item_id": 20427, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "back", "item": "Feyscale Cloak", "item_id": 6632, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "chest", "item": "Rotmender's Garb", "item_id": 286978, "verdict": "agrees", "note": "Our alternative; we prefer Bloody Apron for the Stamina", "lead_from": "ft-priest-19"},
+    {"slot": "chest", "item": "Filigreed Pristine Gown", "item_id": 253901, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "chest", "item": "Bloody Apron", "item_id": 6226, "verdict": "missing_from_guide", "note": "+13 healing +10 Sta; exists in game (the owner has one). Absent from the guide and its planner", "lead_from": null},
+    {"slot": "wrist", "item": "Mindthrust Bracers", "item_id": 1974, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "wrist", "item": "Tabitha's Cuffs", "item_id": 251486, "verdict": "agrees", "note": "Green; we list it as the free option", "lead_from": "ft-priest-19"},
+    {"slot": "hands", "item": "Pristine Gloves", "item_id": 253913, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "waist", "item": "Pristine Sash", "item_id": 253925, "verdict": "agrees", "note": "The guide gives it to Horde healers only for Shadow; we pick it for healers", "lead_from": "ft-priest-19"},
+    {"slot": "waist", "item": "Rotmender's Sash", "item_id": 286980, "verdict": "disputed", "client": {"req_level": 17, "binding": "BoE", "quality": "rare", "stats": {"sta": 6, "int": 6}}, "note": "No healing; Pristine Sash gives +11 healing +5 Sta +4 Int. The guide gives no reason for its faction split", "lead_from": "ft-priest-19"},
+    {"slot": "legs", "item": "Ogre Loincloth", "item_id": 273289, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "feet", "item": "Rotmender's Treads", "item_id": 271214, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "finger", "item": "Black Pearl Ring", "item_id": 6332, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "finger", "item": "Advisor's Ring", "item_id": 20426, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "finger", "item": "Seal of Sylvanas", "item_id": 6414, "verdict": "disputed", "client": {"req_level": 0, "binding": "BoP", "quality": "rare", "stats": {"sta": 8, "attack_power": 6}}, "note": "Attack power is wasted on a healer; only the +8 Sta counts. Quest reward (Arugal Must Die, about 9k XP at 18)", "lead_from": "ft-priest-19"},
+    {"slot": "finger", "item": "Deep Fathom Ring", "item_id": 6463, "verdict": "new", "client": {"req_level": 19, "binding": "BoP", "quality": "rare", "stats": {"spi": 5, "sta": 3, "spell_penetration": 1}}, "note": "About even with Black Pearl Ring (+6 Spi +2 Sta +2 Int). Classic source is Blackfathom Deeps", "lead_from": "ft-priest-19"},
+    {"slot": "trinket", "item": "Lookie's Spyglass", "item_id": 273298, "verdict": "new", "client": {"req_level": 18, "binding": "BoP", "quality": "rare", "stats": {"spi": 1}, "use": "Longsight: look far into the distance"}, "note": "Scouting utility, not stats. Same Deadmines run as Ogre Loincloth", "lead_from": "ft-priest-19"},
+    {"slot": "trinket", "item": "Greater Insignia of the Horde", "item_id": 274444, "verdict": "new", "client": {"req_level": 0, "binding": "BoP", "quality": "rare", "use": "PvP trinket: removes all movement-impairing and loss-of-control effects"}, "note": "No level gate, so a 19 can use it (answers FUTURE_WORK R-31 item 4). Vendor and cost not checked", "lead_from": "ft-priest-19"},
+    {"slot": "main_hand", "item": "Living Root", "item_id": 6631, "verdict": "agrees", "lead_from": "ft-priest-19"},
+    {"slot": "ranged", "item": "Gravestone Scepter", "item_id": 7001, "verdict": "new", "client": {"req_level": 0, "binding": "BoP", "quality": "rare", "stats": {"spi": 3, "shadow_damage": 6}, "wand_dps": 29.0}, "note": "We had dropped it only for quest XP (quest level about 27); restored as an option. Whether a 19 can pick up the quest is unchecked (R-42)", "lead_from": "ft-priest-19"}
+  ]
+}

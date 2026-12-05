@@ -15,7 +15,7 @@ The generator is not built yet; when it is, it copies the files across.
 |---|---|---|
 | `dungeons.json` | Written by hand; the generator takes it over with the same field names | Client data (Group Finder level bands) |
 | `hotfixes.json` | Written by hand | Blizzard's hotfix posts |
-| `guide-picks.json` | Written by hand | Published fan guides, labelled per item |
+| `guide-picks.json` | Written by hand | Our verdicts on items a published fan guide pointed us to, with client checks and a credit link. Not the guide's list or layout (its Terms) |
 | `build-undead-priest-19.json` | Written by hand (P-23; seed for P-13's build) | The owner's priest twink: gear per slot, dungeon route. Labelled per fact, including `fan_addon` (ForeverDungeonJournal tables read locally, a few facts only) |
 | Items, sources, recipes, enchants, consumables, professions | Generator, not built yet | Client data, plus loot logs for drops and quests |
 
