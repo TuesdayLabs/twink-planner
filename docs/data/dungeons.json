@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "client_build": "1.60.1.71309",
+  "hotfix_build": "1.60.1.71309",
+  "source": "client",
+  "generator": "scripts/build-inventory.py",
+  "generated": "2026-12-04",
+  "what": "Group Finder level bands for the dungeons and battlegrounds a 10-19 twink uses (GroupFinderActivity MinLevel and MaxLevelSuggestion), plus Shadowfang Keep and Blackfathom Deeps from the earlier hand-written list (in_bracket false). Bosses in client order (DungeonEncounter.OrderIndex). 'zones' are the Quests & Zones bands that start at or below 19.",
+  "note": "The band is who the Group Finder suggests the dungeon to, not a hard entry limit (research/horde-leveling.md). Fan 'recommended' ranges can differ.",
+  "dungeons": [
+    {
+      "id": "wsg",
+      "name": "Warsong Gulch",
+      "gf_activity": 919,
+      "min": 10,
+      "max": 19,
+      "kind": "battleground",
+      "in_bracket": true,
+      "map_id": 489
+    },
+    {
+      "id": "rfc",
+      "name": "Ragefire Chasm",
+      "gf_activity": 798,
+      "min": 13,
+      "max": 18,
+      "faction": "Horde only (PlayerCondition 923)",
+      "kind": "dungeon",
+      "in_bracket": true,
+      "map_id": 389,
+      "bosses": [
+        "Oggleflint",
+        "Taragaman the Hungerer",
+        "Jergosh the Invoker",
+        "Bazzalan"
+      ]
+    },
+    {
+      "id": "hot",
+      "name": "Hall of Thanes",
+      "gf_activity": 1984,
+      "min": 13,
+      "max": 20,
+      "kind": "dungeon",
+      "in_bracket": true,
+      "map_id": 3065,
+      "bosses": [
+        "Faldrim Anvilmar",
+        "Infurnus",
+        "Plunder",
+        "Durgen Dirgehammer"
+      ]
+    },
+    {
+      "id": "wc",
+      "name": "Wailing Caverns",
+      "gf_activity": 796,
+      "min": 15,
+      "max": 24,
+      "kind": "dungeon",
+      "in_bracket": true,
+      "map_id": 43,
+      "bosses": [
+        "Lady Anacondra",
+        "Lord Cobrahn",
+        "Kresh",
+        "Lord Pythas",
+        "Skum",
+        "Lord Serpentis",
+        "Verdan the Everliving",
+        "Mutanus the Devourer"
+      ]
+    },
+    {
+      "id": "rol",
+      "name": "Ruins of Lordaeron",
+      "gf_activity": 1982,
+      "min": 15,
+      "max": 22,
+      "kind": "dungeon",
+      "in_bracket": true,
+      "map_id": 2999,
+      "bosses": [
+        "Witherfang",
+        "The Abandoned",
+        "The Butcher",
+        "Lordaeron Captain",
+        "Viktor the Vile",
+        "Bjork",
+        "Rath'mael"
+      ]
+    },
+    {
+      "id": "dm",
+      "name": "Deadmines",
+      "gf_activity": 799,
+      "min": 17,
+      "max": 26,
+      "kind": "dungeon",
+      "in_bracket": true,
+      "map_id": 36,
+      "bosses": [
+        "Rhahk'Zor",
+        "Sneed",
+        "Miner Johnson",
+        "Gilnid",
+        "Captain Greenskin",
+        "Mr. Smite",
+        "Cookie",
+        "Edwin VanCleef"
+      ]
+    },
+    {
+      "id": "sfk",
+      "name": "Shadowfang Keep",
+      "gf_activity": 800,
+      "min": 20,
+      "max": 30,
+      "kind": "dungeon",
+      "in_bracket": false,
+      "map_id": 33,
+      "bosses": [
+        "Rethilgore",
+        "Razorclaw the Butcher",
+        "Baron Silverlaine",
+        "Commander Springvale",
+        "Odo the Blindwatcher",
+        "Fenrus the Devourer",
+        "Wolf Master Nandos",
+        "Archmage Arugal"
+      ]
+    },
+    {
+      "id": "bfd",
+      "name": "Blackfathom Deeps",
+      "gf_activity": 801,
+      "min": 24,
+      "max": 32,
+      "kind": "dungeon",
+      "in_bracket": false,
+      "map_id": 48,
+      "bosses": [
+        "Ghamoo-ra",
+        "Lady Sarevess",
+        "Geilhast",
+        "Lorgus Jett",
+        "Old Serra'kis",
+        "Twilight Lord Kelris",
+        "Aku'mai"
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "elwynn_forest",
+      "name": "Elwynn Forest",
+      "gf_activity": 853,
+      "min": 1,
+      "max": 14
+    },
+    {
+      "id": "dun_morogh",
+      "name": "Dun Morogh",
+      "gf_activity": 856,
+      "min": 1,
+      "max": 14
+    },
+    {
+      "id": "tirisfal_glades",
+      "name": "Tirisfal Glades",
+      "gf_activity": 871,
+      "min": 1,
+      "max": 14
+    },
+    {
+      "id": "durotar",
+      "name": "Durotar",
+      "gf_activity": 874,
+      "min": 1,
+      "max": 14
+    },
+    {
+      "id": "mulgore",
+      "name": "Mulgore",
+      "gf_activity": 875,
+      "min": 1,
+      "max": 14
+    },
+    {
+      "id": "teldrassil",
+      "name": "Teldrassil",
+      "gf_activity": 885,
+      "min": 1,
+      "max": 14
+    },
+    {
+      "id": "zephras_isle",
+      "name": "Zephras Isle",
+      "gf_activity": 1990,
+      "min": 1,
+      "max": 14
+    },
+    {
+      "id": "westfall",
+      "name": "Westfall",
+      "gf_activity": 854,
+      "min": 8,
+      "max": 24
+    },
+    {
+      "id": "loch_modan",
+      "name": "Loch Modan",
+      "gf_activity": 857,
+      "min": 8,
+      "max": 24
+    },
+    {
+      "id": "silverpine_forest",
+      "name": "Silverpine Forest",
+      "gf_activity": 872,
+      "min": 8,
+      "max": 24
+    },
+    {
+      "id": "the_barrens",
+      "name": "The Barrens",
+      "gf_activity": 876,
+      "min": 8,
+      "max": 30
+    },
+    {
+      "id": "darkshore",
+      "name": "Darkshore",
+      "gf_activity": 886,
+      "min": 8,
+      "max": 24
+    },
+    {
+      "id": "redridge_mountains",
+      "name": "Redridge Mountains",
+      "gf_activity": 862,
+      "min": 13,
+      "max": 30
+    },
+    {
+      "id": "stonetalon_mountains",
+      "name": "Stonetalon Mountains",
+      "gf_activity": 877,
+      "min": 13,
+      "max": 32
+    },
+    {
+      "id": "duskwood",
+      "name": "Duskwood",
+      "gf_activity": 855,
+      "min": 18,
+      "max": 34
+    },
+    {
+      "id": "wetlands",
+      "name": "Wetlands",
+      "gf_activity": 858,
+      "min": 18,
+      "max": 34
+    },
+    {
+      "id": "hillsbrad_foothills",
+      "name": "Hillsbrad Foothills",
+      "gf_activity": 867,
+      "min": 18,
+      "max": 34
+    },
+    {
+      "id": "ashenvale",
+      "name": "Ashenvale",
+      "gf_activity": 887,
+      "min": 18,
+      "max": 34
+    }
+  ]
+}

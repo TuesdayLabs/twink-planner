@@ -1,23 +1,35 @@
 # Planner data
 
-**Last verified:** 2026-12-04 on live client build 1.60.1.71139.
+**Last verified:** 2026-12-04 on live client build 1.60.1.71309 (generated files and A2, A6, A10-A13);
+other rows on 71139.
 
-The JSON in this folder is what the planner knows about items, dungeons and rules. Each file states its
-`client_build`, `generated` date and `source`. Platform checks (auth, RLS, hosting) are in the top-level README under
-"What we've verified"; this file covers the game data.
+The planner's game data: items, enchants, dungeons and rules. Each file states its `client_build`, `generated` date
+and `source`. Platform checks (auth, RLS, hosting) are in the top-level README under "What we've verified"; this
+file covers the game data.
 
-GitHub Pages serves only `docs/`, so the page reads copies under `docs/data/`. This folder is the source of record.
-The generator is not built yet; when it is, it copies the files across.
+**Two folders, one copy of each file.** GitHub Pages serves only `docs/`, so the generated files live in
+`docs/data/` and nowhere else: `scripts/build-inventory.py` in the WoW repo writes them there from local client data
+(FUTURE_WORK P-4 (a)). Hand-written files stay in this folder (`data/`). The page reads `docs/data/`.
+
+Rebuild after a new client build (Git Bash or PowerShell, normal user, any directory):
+`py -I C:/Users/blink/Documents/WoW/scripts/wowq.py status --check`, then `wowq.py sync` if it says so, then
+`py -I C:/Users/blink/Documents/WoW/scripts/build-inventory.py`. A rerun with nothing new changes no file (not even
+the date), so `git diff docs/data/` is the patch log. `--check` writes nothing and exits 1 if a file would change.
 
 ## Files
 
 | File | Made by | Source |
 |---|---|---|
-| `dungeons.json` | Written by hand; the generator takes it over with the same field names | Client data (Group Finder level bands) |
+| `../docs/data/items.json` | Generator | Wearable items, required level <= 19, common and up, every class: stats and armor computed, `usable` (each class's level from which it can wear it), `effects` (Use/Equip spells), icon name, set, faction evidence, plus a `classes` block (skill gates) and a `stat_keys` legend |
+| `../docs/data/enchants.json` | Generator | Enchants a level-19 item can carry, each with its sources (recipe or item) and target slots |
+| `../docs/data/consumables.json` | Generator | Potions, elixirs, scrolls, food, bandages, item enhancements, explosives, devices; required level <= 19 |
+| `../docs/data/recipes.json` | Generator | Recipes that make any of the above: profession, skill-up thresholds, reagents, tools, the pattern items that teach them |
+| `../docs/data/dungeons.json` | Generator (took over this folder's hand-written `dungeons.json`, same field names, 2026-12-04) | Group Finder bands for dungeons and battlegrounds with min <= 19, plus SFK and BFD (`in_bracket: false`), boss order, faction gate; also Forever zone bands (`zones`) |
+| `../docs/data/manifest.json` | Generator | Build, date and counts, for the page's "item data as of" stamp (P-6 (6)) |
 | `hotfixes.json` | Written by hand | Blizzard's hotfix posts |
 | `guide-picks.json` | Written by hand | Our verdicts on items a published fan guide pointed us to, with client checks and a credit link. Not the guide's list or layout (its Terms) |
 | `build-undead-priest-19.json` | Written by hand (P-23; seed for P-13's build) | The owner's priest twink: gear per slot, dungeon route. Labelled per fact, including `fan_addon` (ForeverDungeonJournal tables read locally, a few facts only) |
-| Items, sources, recipes, enchants, consumables, professions | Generator, not built yet | Client data, plus loot logs for drops and quests |
+| Sources (drops, quests, vendors), weapon damage, missing Equip lines | Not built yet: P-4 (b), through P-14's fact overlay | Tooltips, owner checks, corroborated fan facts |
 
 ## Labels
 
@@ -42,14 +54,18 @@ The ones that could change a decision come first. Status is one of: verified by 
 | # | Assumption | Decision it drives | How checked | Status |
 |---|---|---|---|---|
 | A1 | The loot-log site shows Forever drops, not Classic's | Whether its drop data can be used at all | Not yet: compare 2-3 items whose drops changed in Forever | unverified |
-| A2 | Stats and armor computed from client data match tooltips | Client data as the base for item stats | 2 armor items and the stats on a few items matched; needs a spread across slots and armor types | verified by test on a few items, spread unverified |
+| A2 | Stats and armor computed from client data match tooltips | Client data as the base for item stats | 2026-12-04 on 71309: 12 items against warcraftdb tooltips, every value matched (armor on a cloth robe, mail legs, mail helm; about 20 stats over 9 stat codes, bows, a gun, wands, off-hands, a trinket, a main hand). It found one bug, fixed: bows used the chest budget column, about 4x too high (`wowq_core.rpp_column`). Not yet checked: leather, plate, shields | verified by test across slots; leather, plate and shields unchecked |
 | A3 | Spell power and healing "Equip:" lines are often missing from client data | Taking those lines from tooltips | Missing on 4 items (one with no row even in server hotfixes), present on 2 | verified by test, scale unknown |
 | A4 | Weapon damage can't be computed from client data | Taking damage from tooltips | One staff: computed 47-71 vs tooltip 35-53 | verified by test on 1 item |
 | A5 | The item's race mask gives its faction | Faction filter | 5,666 of 5,671 wearable items at level 19 or below allow every race | **false**: faction has to come from the quest or vendor side |
-| A6 | Icons can be named from client data | Item icons | Client data has an icon file ID for 30,396 of 32,011 items; turning an ID into a file name needs a community file list | ID verified by test, name unverified |
+| A6 | Icons can be named from client data | Item icons | The client's own `ManifestInterfaceData` turns the file ID into a name (no community list needed); items whose `Item` row has no icon use their appearance's default icon. 21 of 4,543 items have none. Names matched the expected icons on 5 items (Bloody Apron `inv_chest_cloth_24`) | verified by test |
 | A7 | "Usable at 19" can be derived per class | Class filter | Weapon and armor skills with level gates are in client data (polearms at 20, mail for hunters and shamans at 40) | verified by test |
 | A8 | Group Finder bands are the dungeon level ranges | Dungeon list and level ranges | Client data, unchanged from beta to live | verified by test |
 | A9 | Profession skill tops out at 150 before level 20 | Which crafted items a twink can make | Trainer gates (skill 50 at level 10, 125 at 20) come from fan sites | docs only |
+| A10 | An item with required level 0 can be worn at 19 | Which items the page offers a twink | True as a rule, but the gate is getting the item: 1,532 items in `items.json` have req 0 at item level above 30, 1,456 of them BoP drops from high content (Icebane Leggings, item level 80). Classic Era 1.15.9 client data has req 0 on the same items, so this isn't a Forever change. The 36 BoE ones (Engineering goggles) really are twink gear. Until sources land (P-4 (b)), the page should not present those BoP items as obtainable | verified by test (client data); obtainability waits for sources |
+| A11 | The stat codes named in `items.json` mean what their key says | Stat totals | 45 (`spell_power`, damage and healing both), 84-89 (school spell damage), 113 (Mining), 127 and 131 (attack power vs Demons, Beasts): one tooltip each on 71309. 20 Forever-only codes (on 53 items) stay `stat_N` until checked. Rating codes (hit, crit, dodge and so on) keep their standard names; how Forever words them is unchecked | verified by test for the named codes |
+| A12 | Shaman dual wield from level 1 | Off-hand weapons for shamans | `SkillRaceClassInfo` gives Dual Wield to shamans with no level gate (warriors and hunters 20, rogues 10). Unusual for a Classic-based game; may need a talent the data doesn't show | unverified: owner, any shaman, check the spellbook |
+| A13 | Use-effect text is complete | Consumable and item tooltips on the page | 187 of 1,223 texts keep a token client data can't fill, flagged `text_incomplete`: food totals (server-side, e.g. Tough Jerky "72 health over 18 sec" vs 21 per tick in client data) and Season-of-Discovery rune formulas. Some rune-engraving items in `consumables.json` may not exist in Forever at all | verified by test (count); rune items' existence unverified |
 
 Redundancy per rebuild: a second source on key fields where one exists, five items spot-checked in game by the owner
 (one minute), and the rebuild diff as the patch log.

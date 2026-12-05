@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "client_build": "1.60.1.71309",
+  "hotfix_build": "1.60.1.71309",
+  "source": "client",
+  "generator": "scripts/build-inventory.py",
+  "generated": "2026-12-04",
+  "what": "Build and date stamp of the generated planner data, with counts.",
+  "files": {
+    "items.json": 4543,
+    "enchants.json": 203,
+    "consumables.json": 583,
+    "recipes.json": 674,
+    "dungeons.json": 8
+  }
+}

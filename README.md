@@ -9,8 +9,18 @@ public too; nothing in it is secret, and Row Level Security is what protects the
 changes go to the live project as migrations, are mirrored in `supabase/schema.sql`, and `supabase/rls-test.sql`
 must pass after each one.
 
-**Status:** Sprint 1 MVP. The item data is an unchecked draft (see the banner on the page). A clean inventory
-generated from the game's own client data replaces it in Sprint 3.
+**Status:** Sprint 1 MVP. The page still shows its hand-written draft item table (see the banner). The clean
+inventory generated from the game's own client data now exists in `docs/data/` (below); switching the page to it
+is the next page change.
+
+## Item data
+
+Generated JSON in **`docs/data/`** (served by Pages at `https://tuesdaylabs.github.io/twink-planner/data/<file>`):
+`items.json`, `enchants.json`, `consumables.json`, `recipes.json`, `dungeons.json` and `manifest.json`. Every file
+carries `client_build` and `generated`. They are written by `scripts/build-inventory.py` in the WoW research repo
+from local client data, never by hand; field meanings, labels, how to rebuild and what has been checked are in
+`data/README.md`. Drops, quests, vendors and weapon damage are not client data and arrive later through the fact
+overlay (`data/facts.jsonl`).
 
 ## How it fits together
 
