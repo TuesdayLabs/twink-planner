@@ -1,6 +1,6 @@
 # Planner data
 
-**Last verified:** 2026-12-04 on live client build 1.60.1.71309 (generated files and A2, A6, A10-A13);
+**Last verified:** 2026-12-04 on live client build 1.60.1.71309 (generated files and A1-A3, A6, A10-A13);
 other rows on 71139.
 
 The planner's game data: items, enchants, dungeons and rules. Each file states its `client_build`, `generated` date
@@ -38,9 +38,12 @@ the date), so `git diff docs/data/` is the patch log. `--check` writes nothing a
 - **Tooltip:** read from a live item tooltip. Used where client data lacks the value (weapon damage, some "Equip:"
   lines such as spell power).
 - **Blizzard:** an official post, dated.
-- **Loot log:** a drop or quest source seen in a fan site's player logs, stored with its sample size (for example
-  3 drops in 17 kills), the date fetched and a link back. It is one source, so the page shows it as less certain.
-  It never overrides client data; a conflict is investigated.
+- **Loot log:** a drop, quest or vendor source seen in a fan site's sniffed server data (warcraftdb, FUTURE_WORK
+  R-45), stored with its sample size for drops (for example 2 drops in 9 kills), the date fetched and a link back.
+  It is one source, so it is shown as less certain, and it never overrides client data. **Local only:** warcraftdb's
+  terms forbid public display (owner 2026-12-04), so loot-log facts stay in the WoW repo's gitignored
+  `cache/warcraftdb/` and never reach this repo or the public page; only a local build (`--local`) reads them.
+  Samples are small (7 to 10 kills on the priest's three targets, 2026-12-04), so a chance is always shown with its n.
 
 ## Fixing a wrong value
 
@@ -54,9 +57,9 @@ The ones that could change a decision come first. Status is one of: verified by 
 
 | # | Assumption | Decision it drives | How checked | Status |
 |---|---|---|---|---|
-| A1 | The loot-log site shows Forever drops, not Classic's | Whether its drop data can be used at all | Not yet: compare 2-3 items whose drops changed in Forever | unverified |
-| A2 | Stats and armor computed from client data match tooltips | Client data as the base for item stats | 2026-12-04 on 71309: 12 items against warcraftdb tooltips, every value matched (armor on a cloth robe, mail legs, mail helm; about 20 stats over 9 stat codes, bows, a gun, wands, off-hands, a trinket, a main hand). It found one bug, fixed: bows used the chest budget column, about 4x too high (`wowq_core.rpp_column`). Not yet checked: leather, plate, shields | verified by test across slots; leather, plate and shields unchecked |
-| A3 | Spell power and healing "Equip:" lines are often missing from client data | Taking those lines from tooltips | Missing on 4 items (one with no row even in server hotfixes), present on 2 | verified by test, scale unknown |
+| A1 | The loot-log site shows Forever drops, not Classic's | Whether its drop data can be used at all | 2026-12-04 (R-45): items that exist only in Forever drop where Forever puts them (Rotmender's Treads from Rath'mael, Ruins of Lordaeron; Ogre Loincloth from Rhahk'Zor), and vendors stand in a Forever-only zone (Zephras Isle). Coverage is thin for drops: of 2,023 in-scope items fetched (all uncommon-and-up wearables), 31 have drop rows and 50 vendor rows, but 1,312 have quest rows | verified by test; drop coverage under 2% |
+| A2 | Stats and armor computed from client data match tooltips | Client data as the base for item stats | 2026-12-04 on 71309: 12 items against warcraftdb tooltips, every value matched (armor on a cloth robe, mail legs, mail helm; about 20 stats over 9 stat codes, bows, a gun, wands, off-hands, a trinket, a main hand). It found one bug, fixed: bows used the chest budget column, about 4x too high (`wowq_core.rpp_column`). **Spread check 2026-12-04 (R-45 step 5, 71309):** `items.json` against 953 warcraftdb tooltips captured in game (the site's own rendered tooltips were left out: they drop resistances). Armor matched on leather 169/169, mail 113/113, plate 23/23, shields 26/26, cloth 222/226; stats 1,665 matched, 3 differed. The misses: three back-slot items whose `items.json` armor is too high (Golem War Cloak 96 vs 24, Crystal Thread Cloak 61 vs 21, Wispy Cloak 10 vs 8; FUTURE_WORK R-46), Cleansed Vilebranch Medallion's attack power (R-46), and Chestnut Mantle, whose capture predates the 71309 hotfix that made it rare (client data right). It also found negative stats one point short (`stat_value`, fixed by A the same day) | verified by test across slots and armor types; back-slot armor open (R-46) |
+| A3 | Spell power and healing "Equip:" lines are often missing from client data | Taking those lines from tooltips | Scale measured 2026-12-04 (R-45 step 5, 71309): of 953 items with an in-game tooltip capture, `items.json` lacks 49 Equip values on about 45 items (about 5%), nearly all spell power on staves, wands and daggers (Celestial Stave +46, Black Crystal Dagger +52, Thane's Hammer +38). The values are in the local warcraftdb facts as leads; publicly they need a second source or a live tooltip | verified by test; about 5% of items |
 | A4 | Weapon damage can't be computed from client data | Taking damage from tooltips | One staff: computed 47-71 vs tooltip 35-53 | verified by test on 1 item |
 | A5 | The item's race mask gives its faction | Faction filter | 5,666 of 5,671 wearable items at level 19 or below allow every race | **false**: faction has to come from the quest or vendor side |
 | A6 | Icons can be named from client data | Item icons | The client's own `ManifestInterfaceData` turns the file ID into a name (no community list needed); items whose `Item` row has no icon use their appearance's default icon. 21 of 4,543 items have none. Names matched the expected icons on 5 items (Bloody Apron `inv_chest_cloth_24`) | verified by test |
