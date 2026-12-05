@@ -145,6 +145,30 @@ test('Items hides no-requirement BoP gear from high content unless asked', async
   await expect(page.locator('#items-list')).toContainText('Icebane Leggings');
 });
 
+test('level-1 epics with no known source: labelled in Items, kept out of the slot picker (A14)', async ({ page }) => {
+  await openPlanner(page, withMage);
+  await page.waitForFunction(() => INV && INV.size > 1000);
+  // The rule catches the Molten Core copies and nothing that has a source, a skill or a real level requirement.
+  const caught = await page.evaluate(() => [...INV.values()].filter(it => it.unreachable === 'unknown')
+    .map(it => ({ q: it.quality, req: it.reqLevel, src: it.sources.length, skill: !!it.skill, id: it.genId,
+      cosmetic: it.slots.some(s => s === 'shirt' || s === 'tabard') })));
+  expect(caught.length).toBeGreaterThan(50);
+  for (const c of caught) expect(c).toMatchObject({ q: 'epic', src: 0, skill: false, cosmetic: false });
+  expect(caught.every(c => c.req <= 1)).toBe(true);
+  await openView(page, 'items');
+  await page.locator('#items-class').selectOption('');
+  await page.locator('#items-q').fill('Choker of Enlightenment');
+  await expect(page.locator('#items-list')).toContainText('No items match');
+  await page.locator('#items-obtainable').uncheck();
+  await expect(page.locator('#items-list')).toContainText('Choker of Enlightenment');
+  await expect(page.locator('#items-list')).toContainText('Source unknown');
+  await openView(page, 'paperdoll');
+  await page.getByRole('button', { name: /^Neck: / }).click();
+  await page.locator('#slot-q').fill('Choker');
+  await expect(page.locator('#slot-all-list')).not.toContainText('Choker of Enlightenment');
+  await expect(page.locator('#slot-all-list')).not.toContainText('Choker of the Fire Lord');
+});
+
 test('the slot picker lists every client item that fits, and equips one', async ({ page }) => {
   await openPlanner(page, withMage);
   await page.waitForFunction(() => INV && INV.size > 1000);

@@ -598,7 +598,7 @@
         </div>
         <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
           <input id="items-obtainable" type="checkbox" checked onchange="itemsShown = 50; renderItems()" class="accent-amber-500" />
-          Hide items a twink can't get (no level requirement but from high-level content)
+          Hide items a twink can't get (high-level drops with no level requirement, and level-1 epics with no known source)
         </label>
       </div>
       <div id="items-list" class="panel divide-y divide-slate-800/70 overflow-hidden"></div>
@@ -1485,8 +1485,23 @@
     // Sources come from the fact overlay (data/facts.jsonl), each with its own label.
     const sourceText = sources => sources.map(s => [s.dungeon, s.npc, s.quest && 'Quest: ' + s.quest].filter(Boolean).join(' — ') +
       (s.rare_spawn ? ' (rare spawn)' : '') || SOURCE_KIND[s.kind] || 'Source').join('; ');
+    // Why the page treats a client item as out of a twink's reach, or null. Either way it stays in the Items
+    // list behind the "hide" checkbox, and drops out of the slot picker; a source in the fact overlay lifts it.
+    function unreachableWhy(g, sources) {
+      if (sources.length || g.skill) return null;
+      // A10: many BoP drops from high content have no level requirement (0, sometimes 1); a twink can't get
+      // them. BoE ones can come from the auction house, so they stay.
+      if (g.bind === 'BoP' && g.req <= 1 && g.ilvl > 30) return 'high';
+      // A14: Forever added level-1 epic copies of Molten Core's loot (item level 30-40, ids 288823-289303,
+      // hotfix 1.60.1.71309) with no known drop, vendor or quest. Rule, not id range, so new ones are caught.
+      // Shirts and tabards carry no stats, so they can't skew a pick (and some are real rewards).
+      if (g.quality === 'epic' && g.req <= 1 && !g.slots.some(s => s === 'shirt' || s === 'tabard')) return 'unknown';
+      return null;
+    }
+    const UNKNOWN_SOURCE = 'Source unknown: a level-1 epic new in Forever with no known drop, vendor or quest. Left out of picks until a source turns up.';
     function fromClient(g) {
       const sources = g.sources || [];
+      const why = unreachableWhy(g, sources);
       return {
         id: String(g.id), genId: g.id, name: g.name, quality: g.quality, ilvl: g.ilvl, reqLevel: g.req,
         slot: g.slots[0], slots: g.slots, inv: g.inv, isTwoHand: g.inv === 'two-hand',
@@ -1494,11 +1509,9 @@
         stats: normStats(g.stats), usable: g.usable, icon: g.icon, effects: g.effects || [],
         dmg: g.dmg || null, speed: g.speed || null, unique: !!g.unique, skill: g.skill || null,
         sources, labels: g.labels || {}, generated: true,
-        // A10: many BoP drops from high content have no level requirement (0, sometimes 1); a twink can't get
-        // them. BoE ones can come from the auction house, so they stay.
-        obtainable: !(g.bind === 'BoP' && g.req <= 1 && g.ilvl > 30 && !sources.length && !g.skill),
+        obtainable: !why, unreachable: why,
         sourceType: sources.length ? (SOURCE_KIND[sources[0].kind] || 'Source') : '',
-        sourceDetail: sources.length ? sourceText(sources) : 'Not in our data yet',
+        sourceDetail: sources.length ? sourceText(sources) : why === 'unknown' ? UNKNOWN_SOURCE : 'Not in our data yet',
         xpRisk: null, xpNote: '',
       };
     }
@@ -3012,6 +3025,7 @@
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-sm font-bold truncate q-${it.quality}">${esc(it.name)}</span>
               ${pick ? '<span class="chip text-wowgold border-wowgold/50">Our pick</span>' : ''}
+              ${!pick && it.unreachable === 'unknown' ? '<span class="chip text-amber-300 border-amber-400/50">Source unknown</span>' : ''}
             </div>
             <div class="text-[11px] text-slate-400 truncate">${esc(slotLabel(it))} · ${esc(it.armorType)} · iLvl ${it.ilvl} · Req ${it.reqLevel}${it.bind ? ' · ' + esc(it.bind) : ''}</div>
             <div class="text-[11px] text-slate-300 truncate">${esc(statSummary(it))}</div>
