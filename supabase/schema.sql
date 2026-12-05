@@ -158,6 +158,8 @@ create table if not exists public.characters (
 -- Added as columns so re-running this file reaches the live table.
 alter table public.characters add column if not exists spec    text check (spec    ~ '^[a-z_]{2,24}$');
 alter table public.characters add column if not exists offspec text check (offspec ~ '^[a-z_]{2,24}$');
+-- Twink or Main (P-48, 2026-12-05). Null means "infer from level": 19 or below is a twink.
+alter table public.characters add column if not exists mode text check (mode in ('twink', 'main'));
 
 create table if not exists public.slots (
   char_id        text not null references public.characters (id) on delete cascade,
@@ -170,6 +172,9 @@ create table if not exists public.slots (
   updated_by     uuid default auth.uid(),
   primary key (char_id, slot)
 );
+-- equipped_item is the plan (the target pick). worn_item is what the game said was worn at the last
+-- Import from game (P-3, 2026-12-05): an item key, '' when the slot was empty, null when never imported.
+alter table public.slots add column if not exists worn_item text check (char_length(worn_item) <= 64);
 
 create table if not exists public.owned (
   char_id    text not null references public.characters (id) on delete cascade,
@@ -336,7 +341,7 @@ grant select, insert, delete on public.join_requests to authenticated;
 grant select, insert, delete on public.characters to authenticated;
 -- Column-level UPDATE: id and owner_id are not in the list, so nobody can move or steal a build.
 revoke update on public.characters from authenticated;
-grant update (name, class, race, profile, level, spec, offspec, updated_at, updated_by) on public.characters to authenticated;
+grant update (name, class, race, profile, level, spec, offspec, mode, updated_at, updated_by) on public.characters to authenticated;
 grant select, insert, update, delete on public.slots, public.owned to authenticated;
 grant select, insert, delete on public.build_editors to authenticated;
 

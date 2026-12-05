@@ -49,7 +49,7 @@ test('New character: a paladin with Protection and a Holy off-spec saves both', 
   await page.locator('#newchar-overlay').getByRole('button', { name: 'Create character' }).click();
   await expect.poll(async () => (await writes(page)).find(w => w.table === 'characters' && w.op === 'insert')?.payload)
     .toMatchObject({ name: 'Shield Wallace', class: 'paladin', level: 60, spec: 'protection', offspec: 'holy' });
-  await expect(page.locator('#char-subheader')).toHaveText('Level 60 Undead Paladin · Protection');
+  await expect(page.locator('#char-subheader')).toHaveText('Level 60 Undead Paladin · Main · Protection');
 });
 
 test('a character with no spec saves null, and Home shows the spec on cards', async ({ page }) => {
@@ -69,7 +69,7 @@ test('a character with no spec saves null, and Home shows the spec on cards', as
 test('level 60 Protection: level 20-60 items load, Soulforge ranks the tank version first', async ({ page }) => {
   await openPlanner(page, withPaladins);
   await openChest(page, 'c-prot01');
-  await expect(page.locator('#char-subheader')).toHaveText('Level 60 Undead Paladin · Protection');
+  await expect(page.locator('#char-subheader')).toHaveText('Level 60 Undead Paladin · Main · Protection');
   await page.waitForFunction(() => INV60 === 'done');
   // The twinks' hand-picked kit stays out of a level-60 character's slot.
   await expect(page.locator('#no-picks-60')).toBeVisible();
@@ -95,14 +95,15 @@ test('a level-19 twink does not get Soulforge or the level 20-60 file', async ({
   expect(await page.evaluate(() => INV60)).toBe('idle');
 });
 
-test('the gear header edits the spec; read-only characters cannot; the 18/19 toggle leaves a 60 alone', async ({ page }) => {
+test('the gear header edits the spec; read-only characters cannot; a 60 has no 18/19 toggle',async ({ page }) => {
   await openPlanner(page, withPaladins);
   await openChest(page, 'c-pal02');
   await expect(page.locator('#char-spec')).toBeDisabled();            // Friend's character
   await expect(page.locator('#slot-rank-for')).toContainText('Ranked by class');
   await pickCharacter(page, 'c-prot01');
-  await expect(page.locator('#btn-level-toggle')).toBeDisabled();
-  await expect(page.locator('#btn-level-toggle')).toHaveText('Lvl 60');
+  // A 60 reads as a Main (P-48): no 18/19 switch, its level is typed in.
+  await expect(page.locator('#btn-level-toggle')).toBeHidden();
+  await expect(page.locator('#char-level-input')).toHaveValue('60');
   await page.locator('#char-spec').selectOption('retribution');
   await expect.poll(async () => (await writes(page)).filter(w => w.table === 'characters' && w.op === 'update').pop()?.payload)
     .toMatchObject({ spec: 'retribution', offspec: 'holy' });

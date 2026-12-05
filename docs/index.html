@@ -129,6 +129,27 @@
       border: 1px solid #0b0c10;
     }
 
+    /* Worn vs plan (P-3): what the last import said is worn, in the slot's lower-left corner */
+    .worn-mark {
+      position: absolute;
+      bottom: -5px;
+      left: -5px;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 900;
+      border: 1px solid #0b0c10;
+      overflow: hidden;
+    }
+    .worn-mark.worn-same { background: #047857; color: #ecfdf5; border-radius: 9999px; }
+    .worn-mark.worn-diff { background: #0b0c10; outline: 1px solid #f59e0b; }
+    .worn-mark.worn-none { background: #1e293b; color: #94a3b8; }
+    .worn-mark img { width: 18px; height: 18px; }
+
     /* Authentic WoW Floating Tooltip */
     #wow-tooltip {
       position: fixed;
@@ -382,11 +403,22 @@
               >
                 Lvl 19
               </button>
+              <!-- A Main's level is typed in (P-48) -->
+              <input id="char-level-input" type="number" min="1" max="60" inputmode="numeric" aria-label="Level"
+                onchange="setCharLevel(this.value)"
+                class="hidden w-14 px-1.5 py-0.5 rounded bg-black/60 border border-wowbronze text-[11px] font-bold text-wowgoldlight focus:outline-none focus:border-wowgold" />
             </div>
             <div id="char-subheader" class="text-center text-xs font-semibold text-wowgoldlight tracking-wide mt-0.5">
               Level 19 Undead Priest
             </div>
             <div id="char-spec-row" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-wowgoldlight">
+              <span class="inline-flex items-center gap-1.5" title="Twink: kitted for a level bracket, our picks first. Main: levelling to 60, every item ranked for the spec.">
+                <label for="char-mode">Plan as</label>
+                <select id="char-mode" onchange="setMode(this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold">
+                  <option value="twink">Twink</option>
+                  <option value="main">Main</option>
+                </select>
+              </span>
               <span class="inline-flex items-center gap-1.5">
                 <label for="char-spec">Spec</label>
                 <select id="char-spec" onchange="setSpec('spec', this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
@@ -851,6 +883,8 @@
         // Spec ids are checked like the database's own check; a stale id just shows "No spec".
         spec: /^[a-z_]{2,24}$/.test(r.spec || '') ? r.spec : null,
         offspec: /^[a-z_]{2,24}$/.test(r.offspec || '') ? r.offspec : null,
+        // P-48: 'twink' or 'main'; null infers it from the level (modeOf).
+        mode: r.mode === 'twink' || r.mode === 'main' ? r.mode : null,
         defaultName: seed.name || 'New character',
         raceClass: `${race ? RACES[race].name + ' ' : ''}${CLASSES[cls].name}`,
         baseStats: base || NO_BASE, baseKnown: !!base,
@@ -864,11 +898,12 @@
       state.equipped[r.id] ||= clone(DEFAULT_EQUIPPED[r.id] || {});
       state.enchants[r.id] ||= clone(DEFAULT_ENCHANTS[r.id] || {});
       state.ownedByChar[r.id] ||= {};
+      state.worn[r.id] ||= {};
       if ('owner_id' in r) group.owners[r.id] = r.owner_id;
     }
     function removeCharacter(id) {
       delete CHARACTERS[id];
-      ['names', 'levels', 'equipped', 'enchants', 'ownedByChar'].forEach(k => delete state[k][id]);
+      ['names', 'levels', 'equipped', 'enchants', 'ownedByChar', 'worn'].forEach(k => delete state[k][id]);
       delete group.owners[id];
       if (state.char === id) state.char = defaultCharId();
     }
@@ -881,8 +916,11 @@
     function defaultCharId() { return sortedCharIds()[0] || null; }
     const charName = id => state.names[id] || 'Character';
     const classOf = id => CHARACTERS[id] ? CHARACTERS[id].class : null;
-    // Twinks plan for the level-19 bracket, so a level-18 character still sees its level-19 gear.
-    const planLevel = id => Math.max(19, state.levels[id] || 19);
+    // P-48: a character is a Twink (kitted for a bracket) or a Main (levelling, then endgame). Set in Gear;
+    // until then 19 or below reads as a twink, as the page always assumed.
+    const modeOf = id => (CHARACTERS[id] && CHARACTERS[id].mode) || ((state.levels[id] || 19) <= 19 ? 'twink' : 'main');
+    // Twinks plan for the level-19 bracket, so a level-18 twink still sees its level-19 gear; a Main plans at its level.
+    const planLevel = id => modeOf(id) === 'main' ? Math.max(1, state.levels[id] || 1) : Math.max(19, state.levels[id] || 19);
 
     // The hand-typed first draft. Shown only if docs/data/enchants.json fails to load; also names a saved
     // pick that the game's data doesn't have (see resolveEnchant).
@@ -1863,13 +1901,15 @@
         .finally(() => renderAll());
     }
 
-    // A10 is a twink rule. Above the bracket, no-requirement BoP gear from high content is in reach: all of it at
-    // 60, and up to 5 item levels over the character's level in between. A14's unknown-source epics stay out.
+    // A10 is a twink rule. For a Main, or a twink above the bracket, no-requirement BoP gear from high content is
+    // in reach: all of it at 60, and up to 5 item levels over the character's level in between. A14's
+    // unknown-source epics stay out.
     function reachableFor(item, cid) {
       if (item.obtainable) return true;
       if (item.unreachable !== 'high') return false;
       const lvl = planLevel(cid);
-      return lvl >= 60 || (lvl > 19 && (item.ilvl || 0) <= lvl + 5);
+      if (modeOf(cid) === 'twink' && lvl <= 19) return false;
+      return lvl >= 60 || (item.ilvl || 0) <= lvl + 5;
     }
 
     /* Icons: Blizzard's own icon server (render.worldofwarcraft.com), the one its armory uses. Names come from
@@ -1903,6 +1943,7 @@
       equipped: {},
       enchants: {},
       ownedByChar: {},
+      worn: {},            // P-3: per character, slot -> what the last Import from game said was worn
       // Owned items are tracked per character; the UI shows the active character's.
       get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
     };
@@ -2140,8 +2181,8 @@
 
     async function loadShared() {
       const [c, s, o] = await Promise.all([
-        sb.from('characters').select('id,name,class,race,profile,level,spec,offspec,owner_id'),
-        sb.from('slots').select('char_id,slot,equipped_item,enchant'),
+        sb.from('characters').select('id,name,class,race,profile,level,spec,offspec,mode,owner_id'),
+        sb.from('slots').select('char_id,slot,equipped_item,enchant,worn_item'),
         sb.from('owned').select('char_id,item_id')
       ]);
       const err = c.error || s.error || o.error;
@@ -2151,7 +2192,7 @@
       // Rebuild every build from the database: a character deleted elsewhere disappears here too.
       const keep = state.char;
       Object.keys(CHARACTERS).forEach(removeCharacter);
-      state.equipped = {}; state.enchants = {}; state.ownedByChar = {};
+      state.equipped = {}; state.enchants = {}; state.ownedByChar = {}; state.worn = {};
       c.data.forEach(applyCharacterRow);
       s.data.forEach(applySlotRow);
       o.data.forEach(r => applyOwnedRow(r, true));
@@ -2174,6 +2215,7 @@
       state.equipped[r.char_id] ||= {}; state.enchants[r.char_id] ||= {};
       if (r.equipped_item !== null) state.equipped[r.char_id][r.slot] = r.equipped_item;
       if (r.enchant !== null) state.enchants[r.char_id][r.slot] = r.enchant;
+      if (r.worn_item != null) (state.worn[r.char_id] ||= {})[r.slot] = String(r.worn_item).slice(0, 64);
     }
 
     function applyOwnedRow(r, isOwned) {
@@ -2241,6 +2283,24 @@
       const { error } = await sb.from('characters')
         .update({ spec: ch.spec, offspec: ch.offspec, updated_at: new Date().toISOString() })
         .eq('id', charId);
+      if (error) writeFailed(error);
+    }
+
+    async function writeMode(charId) {
+      if (!sb || !signedInAs) return;
+      const { error } = await sb.from('characters')
+        .update({ mode: CHARACTERS[charId].mode, updated_at: new Date().toISOString() })
+        .eq('id', charId);
+      if (error) writeFailed(error);
+    }
+
+    // P-3: what the game said was worn, for the given slots, in one upsert. Only worn_item is sent, so the
+    // plan and enchant on an existing row stay as they are.
+    async function writeWorn(charId, slots) {
+      if (!sb || !signedInAs || !slots.length) return;
+      const now = new Date().toISOString();
+      const { error } = await sb.from('slots').upsert(slots.map(slot =>
+        ({ char_id: charId, slot, worn_item: state.worn[charId][slot] ?? null, updated_at: now })));
       if (error) writeFailed(error);
     }
 
@@ -2401,8 +2461,8 @@
         const level = state.levels[id] || null;
         return {
           id, name: charName(id), class: ch.class, race: ch.race, level,
-          // Twink or Main: P-48's per-character mode once it lands; until then, as the page infers it (19 or below).
-          mode: ch.mode === 'twink' || ch.mode === 'main' ? ch.mode : ((level || 19) <= 19 ? 'twink' : 'main'),
+          // Twink or Main (P-48): the character's setting, else inferred from the level (19 or below).
+          mode: modeOf(id),
           spec: ch.spec, spec_name: sp ? sp.name : null, offspec: ch.offspec,
           mine: !!signedInAs && group.owners[id] === signedInAs, targets, looted,
         };
@@ -2485,6 +2545,7 @@
         cid, game: { name: String(gc.name || ''), level: Number(gc.level) || null, raceName: String(gc.raceName || ''), className: String(gc.className || gameClass) },
         classOk: gameClass === ch.class, at: String(p.exportedAt || p.snapshotAt || ''),
         bankSeen: !!(p.bank && p.bank.at), worn, fresh, picks, foundN: found.size,
+        setLevel: modeOf(cid) === 'main',
       };
     }
     function openImport() {
@@ -2517,7 +2578,11 @@
         return;
       }
       const lvl = state.levels[d.cid];
-      const levelNote = g.level && lvl && g.level !== lvl ? `<p class="text-[11px] text-amber-300/90">The game says level ${g.level}; the planner has ${name} at ${lvl}. Levels aren't changed by an import.</p>` : '';
+      // P-48: a Main's level follows the game (ticked); a twink's stays unless ticked, since its bracket is a choice.
+      const levelNote = g.level >= 1 && g.level <= 60 && lvl && g.level !== lvl
+        ? `<label class="flex items-center gap-2 text-[11px] text-amber-300/90 cursor-pointer">
+            <input id="import-level" type="checkbox" ${d.setLevel ? 'checked' : ''} onchange="importDraft.setLevel = this.checked" class="accent-amber-500" />
+            The game says level ${g.level}; the planner has ${name} at ${lvl}. Set the planner to ${g.level}.</label>` : '';
       const shown = d.fresh.slice(0, 12);
       const fresh = d.fresh.length
         ? `<ul class="space-y-1">${shown.map(it => `<li class="flex items-center gap-2 text-xs">${itemIcon(it, 20)}<span class="truncate q-${it.quality}">${esc(it.name)}</span>${d.picks.has(it.id) ? '<span class="chip text-amber-200">pick</span>' : ''}</li>`).join('')}</ul>
@@ -2551,16 +2616,31 @@
       const owned = (state.ownedByChar[cid] ||= {}), eq = (state.equipped[cid] ||= {});
       const marked = d.fresh.map(it => it.id).filter(id => !owned[id]);
       const slots = d.worn.filter(w => w.use && w.item && !w.same).map(w => ({ slot: w.slot, prev: eq[w.slot] || '', next: w.item.id }));
+      // P-3: what is worn, for every slot: the item's key, its client id when our data lacks it, '' when empty.
+      const worn = (state.worn[cid] ||= {});
+      const wornNext = Object.fromEntries(Object.keys(SLOTS).map(s => [s, '']));
+      d.worn.forEach(w => { wornNext[w.slot] = w.item ? w.item.id : (w.clientId ? String(w.clientId) : ''); });
+      const wornPrev = { ...worn };
+      const wornChanged = Object.keys(wornNext).filter(s => worn[s] !== wornNext[s]);
+      const lvlPrev = state.levels[cid], lvlNext = d.setLevel && d.game.level >= 1 && d.game.level <= 60 ? d.game.level : lvlPrev;
       marked.forEach(id => { owned[id] = true; writeOwned(cid, id, true); });
       slots.forEach(s => { eq[s.slot] = s.next; writeSlot(cid, s.slot); });
+      wornChanged.forEach(s => { worn[s] = wornNext[s]; });
+      writeWorn(cid, wornChanged);
+      if (lvlNext !== lvlPrev) { state.levels[cid] = lvlNext; writeCharacter(cid); }
       closeImport(); renderAll();
       const undo = () => {
         if (!canEdit(cid)) return;
         marked.forEach(id => { if (owned[id]) { owned[id] = false; writeOwned(cid, id, false); } });
         slots.forEach(s => { if (eq[s.slot] === s.next) { eq[s.slot] = s.prev; writeSlot(cid, s.slot); } });
+        const back = wornChanged.filter(s => worn[s] === wornNext[s]);
+        back.forEach(s => { if (s in wornPrev) worn[s] = wornPrev[s]; else delete worn[s]; });
+        writeWorn(cid, back);
+        if (lvlNext !== lvlPrev && state.levels[cid] === lvlNext) { state.levels[cid] = lvlPrev; writeCharacter(cid); }
         renderAll(); showToast('Import undone.');
       };
-      showToast(`Imported: ${marked.length} item${marked.length === 1 ? '' : 's'} marked acquired, ${slots.length} slot${slots.length === 1 ? '' : 's'} set from worn gear.`, (marked.length || slots.length) ? undo : null);
+      const lvlMsg = lvlNext !== lvlPrev ? `, level set to ${lvlNext}` : '';
+      showToast(`Imported: ${marked.length} item${marked.length === 1 ? '' : 's'} marked acquired, ${slots.length} slot${slots.length === 1 ? '' : 's'} set from worn gear${lvlMsg}.`, undo);
     }
 
     /* =========================================================================
@@ -2797,6 +2877,43 @@
     // Every onclick below is built from ids in our own data (item keys, client ids, slot keys) or ids the database
     // constrains to [a-z0-9_-] (character ids, checked again in applyCharacterRow). Text from people (names) only
     // ever goes through esc() into element content, never into a handler.
+    /* Worn vs plan (P-3). state.worn holds what the last Import from game said each slot wore: an item key,
+       a bare client id our data lacks, or '' for empty. A slot never imported has no entry (unknown). */
+    let showWorn = false;
+    const hasWorn = cid => Object.keys(state.worn[cid] || {}).length > 0;
+    function wornState(cid, slot) {
+      const w = (state.worn[cid] || {})[slot];
+      if (w == null) return null;
+      const eq = state.equipped[cid] || {}, plan = eq[slot] || '';
+      const item = w ? getItem(w) : null;
+      const same = w === plan || (!!w && !!PAIR[slot] && eq[PAIR[slot]] === w);
+      return { w, item, plan, same };
+    }
+    function wornMark(cid, slot) {
+      const ws = showWorn && wornState(cid, slot);
+      if (!ws) return '';
+      if (ws.same) return `<span class="worn-mark worn-same" data-worn="same" title="Wearing the planned item">=</span>`;
+      if (!ws.w) return `<span class="worn-mark worn-none" data-worn="none" title="Nothing worn here">–</span>`;
+      return `<span class="worn-mark worn-diff" data-worn="diff" title="Wearing ${ws.item ? esc(ws.item.name) : 'item ' + esc(ws.w)}">${ws.item ? iconImg(ws.item.icon, 18) : '?'}</span>`;
+    }
+    function wornLabel(cid, slot) {
+      const ws = showWorn && wornState(cid, slot);
+      if (!ws) return '';
+      return ws.same ? '; wearing it' : !ws.w ? '; nothing worn' : `; wearing ${ws.item ? esc(ws.item.name) : 'an item not in our data'}`;
+    }
+    function toggleWorn() { showWorn = !showWorn; renderPaperdoll(); }
+    // One click: make the worn item this slot's pick (with Undo).
+    function useWorn(slot) {
+      const cid = state.char, ws = wornState(cid, slot);
+      if (!ws || !ws.item || ws.same || !guardEdit(cid)) return;
+      const prev = (state.equipped[cid] || {})[slot] || '', now = ws.item.id;
+      equipItem(slot, now);
+      showToast(`${SLOTS[slot].label}: plan set to ${ws.item.name}, what you wear.`, () => {
+        if (state.char !== cid || (state.equipped[cid] || {})[slot] !== now) return;
+        equipItem(slot, prev);
+      });
+    }
+
     function renderSlotButton(slotKey, isDisabledBy2H = false) {   // gitleaks:allow (parameter name)
       const item = getItem((state.equipped[state.char] || {})[slotKey]);
       const ench = activeEnchant(state.char, slotKey);
@@ -2810,12 +2927,14 @@
           onmouseenter="${item ? `showTooltip(event, '${item.id}', '${slotKey}')` : ''}"
           onmousemove="moveTooltip(event)"
           onmouseleave="hideTooltip()"
-          aria-label="${SLOTS[slotKey].label}${item ? ': ' + esc(item.name) : ' (empty)'}"
+          aria-label="${SLOTS[slotKey].label}${item ? ': ' + esc(item.name) : ' (empty)'}${wornLabel(state.char, slotKey)}"
           title="${SLOTS[slotKey].label}"
+          data-slot="${slotKey}"
         >
           ${item && item.icon ? iconImg(item.icon, 42, 'slot-icon') : getSlotSVG(slotKey, !!item, item?.quality)}
           ${ench ? '<span class="enchant-pip" title="Enchanted"></span>' : ''}
           ${isObtained ? '<span class="obtained-pip" title="Obtained">✓</span>' : ''}
+          ${wornMark(state.char, slotKey)}
         </button>
       `;
     }
@@ -2846,6 +2965,12 @@
           <div class="flex items-center gap-2 flex-wrap">
             <span id="access-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${editable ? 'border-emerald-700 text-emerald-300' : 'border-slate-600 text-slate-400'}">${editable ? 'You can edit' : 'Read-only'}</span>
             <span class="chip">${stats.filled} of 19 slots</span>
+            ${hasWorn(id) ? (() => {
+              const n = Object.keys(SLOTS).filter(s => { const ws = wornState(id, s); return ws && ws.same; }).length;
+              return `<button id="btn-worn" type="button" onclick="toggleWorn()" aria-pressed="${showWorn}"
+                title="Mark each slot with what the last Import from game said you wear"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${showWorn ? 'border-emerald-500 text-emerald-200 bg-emerald-900/40' : 'border-slate-600 text-slate-300 hover:border-emerald-500'}">Worn vs plan · ${n} of 19 match</button>`;
+            })() : ''}
             ${editable ? `<button id="btn-import-game" type="button" onclick="openImport()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wowgold/70 text-amber-200 hover:bg-wowgold hover:text-obsidian">Import from game</button>` : ''}
             ${mine ? `<button id="btn-delete-char" type="button" onclick="deleteCharacter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-300">Delete</button>` : ''}
           </div>
@@ -2872,11 +2997,21 @@
       const lvlBtn = document.getElementById('btn-level-toggle');
       lvlBtn.textContent = `Lvl ${state.levels[state.char]}`;
       // The toggle is the twink's 18/19 switch; at any other level it would move the character to 18 (P-41).
+      // A Main types its level instead (P-48).
+      const mode = modeOf(state.char), isMain = mode === 'main';
       const twinkLevel = [18, 19].includes(state.levels[state.char]);
+      const lvlInput = document.getElementById('char-level-input');
+      lvlBtn.classList.toggle('hidden', isMain);
+      lvlInput.classList.toggle('hidden', !isMain);
+      if (document.activeElement !== lvlInput) lvlInput.value = state.levels[state.char];
+      lvlInput.disabled = !canEdit(state.char);
       lvlBtn.disabled = !twinkLevel;
-      lvlBtn.title = twinkLevel ? 'Toggle Level 18 / 19' : 'Level is set when the character is created';
+      lvlBtn.title = twinkLevel ? 'Toggle Level 18 / 19' : 'Level is set when the character is created (switch to Main to change it)';
       lvlBtn.classList.toggle('opacity-60', !twinkLevel);
-      document.getElementById('char-subheader').textContent = `Level ${state.levels[state.char]} ${char.raceClass}${specOf(char.class, char.spec) ? ' · ' + specOf(char.class, char.spec).name : ''}`;
+      const modeSel = document.getElementById('char-mode');
+      if (document.activeElement !== modeSel) modeSel.value = mode;
+      modeSel.disabled = !canEdit(state.char);
+      document.getElementById('char-subheader').textContent = `Level ${state.levels[state.char]} ${char.raceClass} · ${isMain ? 'Main' : 'Twink'}${specOf(char.class, char.spec) ? ' · ' + specOf(char.class, char.spec).name : ''}`;
       const specOpts = (cur, none) => `<option value="">${none}</option>` + specList(char.class)
         .map(s => `<option value="${esc(s.id)}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
       const specSel = document.getElementById('char-spec'), offSel = document.getElementById('char-offspec');
@@ -2973,8 +3108,18 @@
         ? `Enchant <span class="normal-case font-normal text-slate-500">(client data${ENCH_META.client_build ? ' ' + esc(ENCH_META.client_build) : ''})</span>`
         : 'Enchant (draft list)';
 
-      // Our picks are the level-19 twinks' kit; above the bracket they would only crowd the list (P-41).
-      const twink = planLevel(cid) <= 19;
+      // Our picks are the level-19 twinks' kit; for a Main or above the bracket they would only crowd the list (P-41, P-48).
+      const twink = modeOf(cid) === 'twink' && planLevel(cid) <= 19;
+      // P-3: what the last import said is worn here, with one click to make it the plan.
+      const ws = wornState(cid, slotKey);
+      const wornLine = !ws ? '' : `
+        <div id="slot-worn" class="flex items-center gap-2 p-2 rounded-lg border text-xs ${ws.same ? 'border-emerald-800 bg-emerald-950/30' : 'border-amber-800/70 bg-amber-950/20'}">
+          ${ws.item ? itemIcon(ws.item, 24) : ''}
+          <span class="min-w-0 flex-1"><span class="text-slate-400">Wearing in game:</span>
+            ${ws.item ? `<span class="q-${ws.item.quality}">${esc(ws.item.name)}</span>` : ws.w ? `item ${esc(ws.w)} (not in our item data)` : 'nothing'}
+            <span class="block text-[10px] text-slate-500">${ws.same ? 'Same as the plan.' : 'From your last Import from game.'}</span></span>
+          ${!ws.same && ws.item && canEdit(cid) ? `<button id="btn-use-worn" type="button" onclick="useWorn('${slotKey}')" class="shrink-0 px-2 py-1 rounded text-[11px] font-semibold border border-wowgold/70 text-amber-200 hover:bg-wowgold hover:text-obsidian">Make it the plan</button>` : ''}
+        </div>`;
       const picks = !twink ? [] : Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey))
         .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
       // What the lists are ranked for: the spec, a main/off-spec switch when both are set, or the class.
@@ -3020,6 +3165,7 @@
 
       document.getElementById('inspector-body').innerHTML = `
         ${currentItem ? '' : '<div class="text-xs text-slate-400">Nothing equipped here yet. Pick one of ours below, or any item from the full list.</div>'}
+        ${wornLine}
         <div class="bg-obsidian border border-wowborder rounded-xl p-3 space-y-1.5">
           <label for="enchant-select" class="block text-[10px] font-bold uppercase tracking-wider text-wowEnchant">${enchFrom}</label>
           <select id="enchant-select" onchange="setEnchant('${slotKey}', this.value)" class="w-full bg-slatecard border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-wowgold">
@@ -3031,7 +3177,7 @@
         <div class="space-y-2">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Our picks (click to equip)</div>
           ${cards || (twink ? '<div class="text-xs text-slate-400">No picks for this slot and class yet.</div>'
-            : '<div id="no-picks-60" class="text-xs text-slate-400">Our picks are for level-19 twinks. Use the ranked list below.</div>')}
+            : `<div id="no-picks-60" class="text-xs text-slate-400">${modeOf(cid) === 'main' ? 'Our picks are for level-19 twinks; this is a Main character.' : 'Our picks are for level-19 twinks.'} Use the ranked list below.</div>`)}
         </div>
 
         <div class="space-y-2">
@@ -3825,6 +3971,23 @@
       const c = state.char; if (!guardEdit(c)) return;
       if (![18, 19].includes(state.levels[c])) return;   // only the twink's 18/19 switch (P-41)
       state.levels[c] = state.levels[c] === 18 ? 19 : 18; renderPaperdoll(); writeCharacter(c);
+    }
+    // A Main levels up, so its level is typed in (P-48); a twink keeps the 18/19 switch.
+    function setCharLevel(v) {
+      const c = state.char; if (!guardEdit(c)) { renderPaperdoll(); return; }
+      const lvl = parseInt(v, 10);
+      if (!(lvl >= 1 && lvl <= 60)) { renderPaperdoll(); return; }
+      if (lvl === state.levels[c]) return;
+      state.levels[c] = lvl; renderAll(); writeCharacter(c);
+    }
+    function setMode(v) {
+      const c = state.char; if (!guardEdit(c)) { renderPaperdoll(); return; }
+      if (v !== 'twink' && v !== 'main') return;
+      CHARACTERS[c].mode = v;
+      renderAll(); writeMode(c);
+      showToast(v === 'main'
+        ? `${charName(c)} is a Main: lists rank every item up to level ${planLevel(c)} for the spec.`
+        : `${charName(c)} is a Twink: our bracket picks come first.`);
     }
     function setSpec(which, id) {
       const c = state.char; if (!guardEdit(c)) { renderPaperdoll(); return; }
