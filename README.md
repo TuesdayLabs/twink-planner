@@ -50,7 +50,7 @@ depends on it, and move it up only with evidence.
 | RLS lets members read all builds and only owners and co-editors write; anon gets nothing | The whole security model | **By effect:** `rls-test.sql`, 58/58 |
 | "Grant API access automatically: off" means no table grants | Grants in `schema.sql` | **Wrong, fixed:** Supabase's default privileges still granted ALL. rls-test check 32 caught it; `schema.sql` now revokes all first |
 | The request label is the Discord username (`full_name`), which members can't change | Admins can tell who is asking | **By effect:** first two real sign-ins |
-| Join requests file and show up for the admin | The friend flow | **By effect** for filing; Approve, Reject and Remove in the page are **unverified** |
+| Join requests file and show up for the admin | The friend flow | **By effect** 2026-12-04: filed, shown in Group, Approve let the second account into the planner. Reject and Remove in the page are **unverified** |
 | Live updates reach a second signed-in member | "Shared live planner" | **Unverified:** only one member so far |
 | Removing a member ends their access at once | Kicking someone out | **By effect** in rls-test (database); **unverified** in the page |
 | Pages serves only `docs/` | Nothing else is published | **By effect:** site live 2026-12-04 |
