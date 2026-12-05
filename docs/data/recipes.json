@@ -5,6 +5,7 @@
   "source": "client",
   "generator": "scripts/build-inventory.py",
   "generated": "2026-12-04",
+  "facts_checked": "2026-12-04",
   "what": "Profession recipes that make an item in items.json or consumables.json, or apply an enchant in enchants.json. 'yellow' and 'grey' are the skill-up thresholds; the skill needed to learn a recipe is not in client data (MinSkillLineRank is 1 on every row).",
   "recipes": [
     {"spell":2149,"name":"Handstitched Leather Boots","profession":"Leatherworking","yellow":40,"grey":70,"acquire":1,"item":2302,"count":1,"reagents":[{"item":2318,"count":2,"name":"Light Leather"},{"item":2320,"count":1,"name":"Coarse Thread"}]},

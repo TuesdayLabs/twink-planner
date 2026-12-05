@@ -5,12 +5,18 @@
   "source": "client",
   "generator": "scripts/build-inventory.py",
   "generated": "2026-12-04",
-  "what": "Build and date stamp of the generated planner data, with counts.",
+  "facts_checked": "2026-12-04",
+  "what": "Build and date stamp of the generated planner data, with counts. 'conflicts' counts fact-store values that disagree with client data (client data is shown; each file lists its own).",
   "files": {
     "items.json": 4543,
     "enchants.json": 203,
     "consumables.json": 583,
     "recipes.json": 674,
-    "dungeons.json": 8
+    "dungeons.json": 8,
+    "hotfixes.json": 15
+  },
+  "conflicts": {
+    "items.json": 1,
+    "consumables.json": 0
   }
 }

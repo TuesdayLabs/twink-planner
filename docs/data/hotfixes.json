@@ -1,0 +1,313 @@
+{
+  "schema": 1,
+  "client_build": "1.60.1.71309",
+  "hotfix_build": "1.60.1.71309",
+  "source": "facts",
+  "generator": "scripts/build-inventory.py",
+  "generated": "2026-12-04",
+  "facts_checked": "2026-12-04",
+  "what": "Blizzard hotfixes that change items, recipes or rules the planner uses, newest first, from the fact store (apps/twink-planner/data/facts.jsonl, kind hotfix). 'rule' holds machine-readable values (multipliers, caps); each entry's label carries its Blizzard source.",
+  "hotfixes": [
+    {
+      "id": "stamina-hp",
+      "name": "Stamina health per point",
+      "posted": "2026-12-01",
+      "text": "Each point of Stamina above 20 gives 15 health (was 10). The first 20 points still give 10 each. Applies everywhere, not PvP only.",
+      "rule": {
+        "hp_per_stamina_first_20": 10,
+        "hp_per_stamina_above_20": 15
+      },
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:stamina-hp:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "drink-mana",
+      "name": "Mana from drinks",
+      "posted": "2026-12-01",
+      "text": "Mana gained from drinks up 25%.",
+      "rule": {
+        "mana_from_drinks_mult": 1.25
+      },
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:drink-mana:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "consumable-health",
+      "name": "Health from bandages, food and healing potions",
+      "posted": "2026-12-01",
+      "text": "Health from bandages, food and healing potions up 25%. Does not cover Stamina buffs, Well Fed, elixirs or alcohol.",
+      "rule": {
+        "health_from_bandages_food_healing_potions_mult": 1.25
+      },
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:consumable-health:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "murloc-fin-soup",
+      "name": "Murloc Fin Soup raised a tier",
+      "posted": "2026-11-23",
+      "text": "Murloc Fin Soup's recovery and Well Fed amounts raised to the next food tier.",
+      "items": [
+        3663
+      ],
+      "recipes": [
+        3372
+      ],
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:murloc-fin-soup:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clam-food",
+      "name": "Clam dishes give Stamina Well Fed",
+      "posted": "2026-11-23",
+      "text": "Boiled Clams, Clam Chowder, Goblin Deviled Clams, Giant Clam Scorcho, Undermine Clam Chowder and Clam Linguine give their intended Well Fed bonuses, in the Stamina Food category.",
+      "items": [
+        5526
+      ],
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:clam-food:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dungeon-reset-cap",
+      "name": "Dungeon resets per hour",
+      "posted": "2026-11-20",
+      "text": "Each dungeon can be reset and entered at most 5 times per hour (was 10).",
+      "rule": {
+        "resets_per_hour": 5
+      },
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:dungeon-reset-cap:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wsg-start-room-mount",
+      "name": "No mounting in the Warsong Gulch start rooms",
+      "posted": "2026-11-17",
+      "text": "Players can no longer mount up in the Warsong Gulch starting rooms.",
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:wsg-start-room-mount:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dungeon-trivial-xp",
+      "name": "No dungeon kill XP when an enemy is trivial",
+      "posted": "2026-11-13",
+      "text": "Killing a dungeon enemy gives no experience to anyone in the party if the enemy is trivial to any party member. Blizzard gives no level gap (R-44).",
+      "rule": {
+        "zero_xp_if_trivial_to_any_member": true,
+        "trivial_level_gap": null
+      },
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:dungeon-trivial-xp:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "woolen-bags",
+      "name": "Woolen bags cost 5 bolts",
+      "posted": "2026-11-11",
+      "text": "Green Woolen Bag and Red Woolen Bag each need 5 Bolts of Woolen Cloth (was 4) and hold 10 slots.",
+      "items": [
+        4241,
+        5763
+      ],
+      "recipes": [
+        3758
+      ],
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:woolen-bags:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lesser-spirit-enchants",
+      "name": "Lesser Spirit boot and bracer enchants fixed",
+      "posted": "2026-11-10",
+      "text": "Enchant Boots - Lesser Spirit and Enchant Bracer - Lesser Spirit give Spirit as stated (were giving Resist All).",
+      "items": [
+        273512,
+        273476
+      ],
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:lesser-spirit-enchants:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "crafted-armor-vendor-price",
+      "name": "Lower vendor price for some crafted armor",
+      "posted": "2026-11-10",
+      "text": "Vendors pay less for some crafted Leatherworking, Tailoring and Blacksmithing armor. Blizzard lists no items.",
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:crafted-armor-vendor-price:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "arcane-salvager",
+      "name": "Arcane Salvager uses a Runed Golden Rod",
+      "posted": "2026-11-10",
+      "text": "Arcane Salvager is made with the Runed Golden Rod (was Runed Truesilver Rod), and its disenchanting bonus works for lower-level enchanters.",
+      "recipes": [
+        1263056
+      ],
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:arcane-salvager:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wsg-alliance-roof",
+      "name": "Warsong Gulch Alliance roof wall removed",
+      "posted": "2026-11-09",
+      "text": "An invisible wall wrongly blocking the roof of the Alliance base in Warsong Gulch was removed.",
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:wsg-alliance-roof:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dungeon-kill-xp",
+      "name": "Dungeon kill experience",
+      "posted": "2026-11-09",
+      "text": "Experience from all enemy kills in dungeons up 50%.",
+      "rule": {
+        "dungeon_kill_xp_mult": 1.5
+      },
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:dungeon-kill-xp:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tanning-rack",
+      "name": "Tanning Rack at Leatherworking 125",
+      "posted": "2026-11-06",
+      "text": "Tanning Rack needs Leatherworking 125 (was 140); its skill-ups were lowered by 15 to match.",
+      "recipes": [
+        1263031
+      ],
+      "label": {
+        "status": "confirmed",
+        "checked": "2026-12-04",
+        "fact": "hotfix:tanning-rack:change",
+        "sources": [
+          {
+            "type": "blizzard",
+            "url": "https://worldofwarcraft.blizzard.com/en-us/news/24315281"
+          }
+        ]
+      }
+    }
+  ]
+}

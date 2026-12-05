@@ -5,8 +5,10 @@
   "source": "client",
   "generator": "scripts/build-inventory.py",
   "generated": "2026-12-04",
+  "facts_checked": "2026-12-04",
   "what": "Consumables with required level <= 19 and a Use effect: potions, elixirs, flasks, scrolls, food and drink, item enhancements, bandages, explosives and devices. Values are the client's; Blizzard's 2026-12-01 boost to health and mana restored (data/hotfixes.json) is not applied.",
   "rules": {"junk_names_dropped": 47, "no_use_effect_dropped": 300, "other_without_stat_buff_dropped": 589},
+  "conflicts": [],
   "consumables": [
     {"id":117,"name":"Tough Jerky","quality":"common","req":1,"sub":"Food & Drink","bind":"no bind","stack":20,"use":[{"spell":433,"name":"Food","text":"Restores $o1 health over 18 sec. Must remain seated while eating.","text_incomplete":true,"duration_s":18}],"faction":"unknown","icon":"inv_misc_food_16","src":"client"},
     {"id":118,"name":"Minor Healing Potion","quality":"common","req":1,"sub":"Potions","bind":"no bind","stack":5,"use":[{"spell":439,"name":"Healing Potion","text":"Restores 100 health."}],"faction":"unknown","icon":"inv_potion_49","src":"client"},

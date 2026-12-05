@@ -5,6 +5,7 @@
   "source": "client",
   "generator": "scripts/build-inventory.py",
   "generated": "2026-12-04",
+  "facts_checked": "2026-12-04",
   "what": "Group Finder level bands for the dungeons and battlegrounds a 10-19 twink uses (GroupFinderActivity MinLevel and MaxLevelSuggestion), plus Shadowfang Keep and Blackfathom Deeps from the earlier hand-written list (in_bracket false). Bosses in client order (DungeonEncounter.OrderIndex). 'zones' are the Quests & Zones bands that start at or below 19.",
   "note": "The band is who the Group Finder suggests the dungeon to, not a hard entry limit (research/horde-leveling.md). Fan 'recommended' ranges can differ.",
   "dungeons": [
