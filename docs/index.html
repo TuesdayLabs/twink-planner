@@ -230,6 +230,9 @@
     .panel { background: #13161f; border: 1px solid #2d3344; border-radius: 12px; }
     .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 9999px; font-size: 11px;
             font-weight: 600; border: 1px solid #2d3344; color: #cbd5e1; background: #0b0c10; white-space: nowrap; }
+    /* Tier set label (P-49) */
+    .tier-chip { color: #a5f3fc; border-color: #0e7490; }
+    .tier-chip[data-tier="T0.5"] { color: #f5d0fe; border-color: #a21caf; }
     .pick-btn[aria-pressed="true"] { border-color: #ffd100; background: rgba(255,209,0,0.10); }
     kbd { font: 600 11px Inter, sans-serif; padding: 1px 6px; border-radius: 4px; border: 1px solid #3a4153; color: #94a3b8; }
 
@@ -1889,6 +1892,53 @@
     // fromClient plus the raw client stats the spec weights read, and the item set (spec versions share one).
     const fromClientRaw = g => Object.assign(fromClient(g), { rawStats: g.stats || {}, set: g.set || null });
 
+    /* ---------------- Tier sets (P-49) ----------------
+       A hand table of client ItemSet ids (1.60.1.71309, read 2026-12-05 from the page's own data; wow-ce reads the
+       same ids) to a tier, the set's name and the class it is for. The class comes from the set's name; Forever's
+       own Tier 0.5 sets (1667-1681, 1778) are also limited to that class in client data. Forever made Tier 0.5 four
+       spec versions with no level requirement; Classic's single versions (511-519) are still in client data but how
+       they are obtained is unknown, so the tier path offers one only where no Forever version exists. Where pieces
+       drop and the quest steps and gold to upgrade are not in client data (the server sends quests when viewed):
+       the page says so until facts land, and never uses Classic numbers. */
+    const TIER_NAME = { 'T0': 'Tier 0', 'T0.5': 'Tier 0.5' };
+    const TIER_SETS = {};
+    for (const [tier, classic, rows] of [
+      ['T0', false, [[181, 'mage', "Magister's Regalia"], [182, 'priest', 'Vestments of the Devout'], [183, 'warlock', 'Dreadmist Raiment'],
+        [184, 'rogue', 'Shadowcraft Armor'], [185, 'druid', 'Wildheart Raiment'], [186, 'hunter', 'Beaststalker Armor'],
+        [187, 'shaman', 'The Elements'], [188, 'paladin', 'Lightforge Armor'], [189, 'warrior', 'Battlegear of Valor'],
+        [1672, 'paladin', 'Lightforge Armor']]],   // 1672: a second Lightforge set, no items in 71309
+      ['T0.5', false, [[1667, 'druid', 'Feralheart Raiment'], [1669, 'hunter', 'Beastmaster Armor'], [1671, 'mage', "Sorcerer's Regalia"],
+        [1673, 'paladin', 'Soulforge Armor'], [1675, 'priest', 'Vestments of the Virtuous'], [1676, 'rogue', 'Darkmantle Armor'],
+        [1679, 'shaman', 'The Five Thunders'], [1681, 'warlock', 'Deathmist Raiment'], [1778, 'warrior', 'Battlegear of Heroism']]],
+      ['T0.5', true, [[511, 'warrior', 'Battlegear of Heroism'], [512, 'rogue', 'Darkmantle Armor'], [513, 'druid', 'Feralheart Raiment'],
+        [514, 'priest', 'Vestments of the Virtuous'], [515, 'hunter', 'Beastmaster Armor'], [516, 'paladin', 'Soulforge Armor'],
+        [517, 'mage', "Sorcerer's Regalia"], [518, 'warlock', 'Deathmist Raiment'], [519, 'shaman', 'The Five Thunders']]],
+    ]) for (const [id, cls, name] of rows) TIER_SETS[id] = { tier, cls, name, classic };
+    const tierOf = it => (it && it.set && TIER_SETS[it.set] ? TIER_SETS[it.set].tier : null);
+    function tierChip(it) {
+      const t = tierOf(it);
+      if (!t) return '';
+      const s = TIER_SETS[it.set];
+      return `<span class="chip tier-chip" data-tier="${t}" title="${TIER_NAME[t]}: ${esc(s.name)}${s.classic ? ' (Classic version; how it is obtained in Forever is unknown)' : ''}">${TIER_NAME[t]}</span>`;
+    }
+    // This slot's tier steps for the character's class: Tier 0, then Tier 0.5, each with its versions best first
+    // for the spec. Null when the class has no tier piece for the slot (rings, trinkets, weapons, a cloak).
+    function tierPath(cid, slot) {
+      const ch = CHARACTERS[cid];
+      if (!ch || !INV) return null;
+      const steps = [];
+      for (const tier of ['T0', 'T0.5']) {
+        const of = classic => [...INV.values()].filter(it => {
+          const s = TIER_SETS[it.set];
+          return s && s.tier === tier && s.cls === ch.class && s.classic === classic && fitsSlot(it, slot);
+        });
+        let items = of(false);
+        if (!items.length) items = of(true);
+        if (items.length) steps.push({ tier, items: items.sort((a, b) => rankScore(b, cid) - rankScore(a, cid)) });
+      }
+      return steps.length ? steps : null;
+    }
+
     /* items-60.json (required level 20-60) loads the first time a character above 19 is open, into INV. */
     let INV60 = 'idle';          // idle | loading | done | failed
     function needInv60(cid) {
@@ -2447,6 +2497,12 @@
     // the signed-in member owns, so the addon can tell a character's own build from a friend's of the same class.
     function addonExport() {
       const clientId = key => { const it = getItem(key); return it && it.genId != null ? it.genId : null; };
+      const wornId = (cid, slot) => {
+        const w = (state.worn[cid] || {})[slot];
+        if (w == null) return null;
+        if (w === '') return 0;
+        return clientId(w) ?? (/^\d+$/.test(w) ? Number(w) : null);
+      };
       const builds = sortedCharIds().map(id => {
         const ch = CHARACTERS[id], eq = state.equipped[id] || {}, owned = state.ownedByChar[id] || {};
         const targets = Object.keys(SLOTS).filter(s => eq[s]).map(slot => {
@@ -2454,6 +2510,10 @@
           const gid = clientId(key);
           if (gid != null) t.item = gid; else t.unverified = true;
           if (it && it.sourceDetail) t.source = it.sourceDetail;
+          // P-49: the pick's tier ("T0", "T0.5" or null) and what the last import said is worn in the slot, as a
+          // client id: 0 for nothing worn, null when never imported or the item can't be resolved.
+          t.tier = tierOf(it);
+          t.worn = wornId(id, slot);
           return t;
         });
         const looted = [...new Set(Object.keys(owned).filter(k => owned[k]).map(clientId).filter(n => n != null))].sort((a, b) => a - b);
@@ -2939,6 +2999,31 @@
       `;
     }
 
+    // P-49, P-27's Main version: for a Main the planned item is the slot's goal; list the slots whose goal the last
+    // Import from game didn't find worn. Each row opens its slot.
+    let goalsOpen = false;
+    function goalsLeft(cid) {
+      const eq = state.equipped[cid] || {};
+      const planned = Object.keys(SLOTS).filter(s => eq[s]);
+      const left = planned.map(s => [s, wornState(cid, s)]).filter(([, ws]) => ws && !ws.same);
+      const rows = left.map(([s, ws]) => {
+        const goal = getItem(eq[s]);
+        return `<li><button type="button" data-goal-slot="${s}" onclick="selectSlot('${s}')"
+          class="w-full text-left flex flex-wrap items-center gap-x-2 gap-y-0.5 p-1.5 rounded-lg border border-slate-800 hover:border-wowgold/60">
+          <span class="font-semibold text-slate-200 w-20 shrink-0">${SLOTS[s].label}</span>
+          <span class="text-slate-400">${ws.item ? esc(ws.item.name) : ws.w ? 'item ' + esc(ws.w) : 'nothing'}</span>
+          <span class="text-slate-500" aria-hidden="true">→</span>
+          ${goal ? `${itemIcon(goal, 18)}<span class="q-${goal.quality}">${esc(goal.name)}</span>${tierChip(goal)}` : esc(eq[s])}
+        </button></li>`;
+      }).join('');
+      return `<details id="goals-left" class="panel mt-2 p-3 text-xs" ${goalsOpen ? 'open' : ''} ontoggle="goalsOpen = this.open">
+        <summary class="cursor-pointer font-semibold text-slate-200">What's left: ${left.length
+          ? `${left.length} of ${planned.length} planned slots not worn yet` : planned.length ? 'every planned slot is worn' : 'nothing planned yet'}</summary>
+        ${rows ? `<ul class="mt-2 space-y-1">${rows}</ul>` : ''}
+        <p class="mt-2 text-[10px] text-slate-500">The plan is the goal; worn is from your last Import from game.</p>
+      </details>`;
+    }
+
     function ownerLine(id) {
       const owner = group.owners[id];
       return owner === signedInAs ? 'yours' : 'owned by ' + memberName(owner);
@@ -2975,6 +3060,7 @@
             ${mine ? `<button id="btn-delete-char" type="button" onclick="deleteCharacter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-300">Delete</button>` : ''}
           </div>
         </div>
+        ${modeOf(id) === 'main' && hasWorn(id) ? goalsLeft(id) : ''}
         <p class="mt-2 text-[11px] text-slate-500">Stats and icons come from the game's own data${INV_META && INV_META.client_build ? ' (client ' + esc(INV_META.client_build) + ')' : ''}. Our picks, drop locations and XP notes are a hand-typed draft.
           ${ch.baseKnown ? 'Base stats (no gear) are draft numbers, unverified.' : 'Base stats for this race and class aren\'t known yet, so totals show what gear and buffs add.'}</p>`;
     }
@@ -3116,10 +3202,39 @@
         <div id="slot-worn" class="flex items-center gap-2 p-2 rounded-lg border text-xs ${ws.same ? 'border-emerald-800 bg-emerald-950/30' : 'border-amber-800/70 bg-amber-950/20'}">
           ${ws.item ? itemIcon(ws.item, 24) : ''}
           <span class="min-w-0 flex-1"><span class="text-slate-400">Wearing in game:</span>
-            ${ws.item ? `<span class="q-${ws.item.quality}">${esc(ws.item.name)}</span>` : ws.w ? `item ${esc(ws.w)} (not in our item data)` : 'nothing'}
+            ${ws.item ? `<span class="q-${ws.item.quality}">${esc(ws.item.name)}</span> ${tierChip(ws.item)}` : ws.w ? `item ${esc(ws.w)} (not in our item data)` : 'nothing'}
             <span class="block text-[10px] text-slate-500">${ws.same ? 'Same as the plan.' : 'From your last Import from game.'}</span></span>
           ${!ws.same && ws.item && canEdit(cid) ? `<button id="btn-use-worn" type="button" onclick="useWorn('${slotKey}')" class="shrink-0 px-2 py-1 rounded text-[11px] font-semibold border border-wowgold/70 text-amber-200 hover:bg-wowgold hover:text-obsidian">Make it the plan</button>` : ''}
         </div>`;
+      // P-49: a Main's tier path for the slot (Tier 0, then Tier 0.5), marking what is worn, looted or planned.
+      // The step after the last one reached is "Next".
+      const path = modeOf(cid) === 'main' && planLevel(cid) > 19 ? tierPath(cid, slotKey) : null;
+      const tierBox = !path ? '' : (() => {
+        const plan = (state.equipped[cid] || {})[slotKey], owned = state.ownedByChar[cid] || {}, worn = (state.worn[cid] || {})[slotKey];
+        const shownOf = step => step.items.find(it => it.id === worn) || step.items.find(it => it.id === plan)
+          || step.items.find(it => owned[it.id]) || step.items[0];
+        const shown = path.map(shownOf);
+        let reached = -1;
+        shown.forEach((it, i) => { if (it.id === worn || owned[it.id]) reached = i; });
+        const sp = rankSpec(cid);
+        const rows = path.map((step, i) => {
+          const it = shown[i];
+          const status = [it.id === worn ? 'wearing it' : '', owned[it.id] ? 'looted' : '', it.id === plan ? 'in the plan' : ''].filter(Boolean);
+          const facts = [...status, step.items.length > 1 ? `${step.items.length} versions, ${sp ? 'best for ' + esc(sp.name) : 'ranked by class'}` : '', 'Req ' + it.reqLevel, 'iLvl ' + it.ilvl].filter(Boolean);
+          const canPlan = canEdit(cid) && it.id !== plan && canWear(it, cid, slotKey);
+          return `<div class="flex items-center gap-2" data-tier-step="${step.tier}" data-item="${it.id}" data-status="${status.join(',')}">
+            ${itemIcon(it, 24)}
+            <span class="min-w-0 flex-1"><span class="flex items-center gap-1.5 min-w-0">${tierChip(it)}<span class="truncate q-${it.quality}">${esc(it.name)}</span>${i === reached + 1 ? '<span class="chip text-amber-200 border-amber-600/60" data-next>Next</span>' : ''}</span>
+              <span class="block text-[10px] text-slate-500">${facts.join(' · ')}</span></span>
+            ${canPlan ? `<button type="button" data-tier-plan onclick="equipItem('${slotKey}', '${it.id}')" class="shrink-0 px-2 py-1 rounded text-[11px] font-semibold border border-wowborder text-slate-200 hover:border-wowgold">Plan it</button>` : ''}
+          </div>`;
+        }).join('');
+        return `<div id="tier-path" class="bg-obsidian border border-wowborder rounded-xl p-3 space-y-2 text-xs">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Tier path</div>
+          ${rows}
+          <p class="text-[10px] text-slate-500">Where each piece drops, and the quest steps and gold from Tier 0 to Tier 0.5, aren't in the game's data: unknown until facts land.</p>
+        </div>`;
+      })();
       const picks = !twink ? [] : Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey))
         .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
       // What the lists are ranked for: the spec, a main/off-spec switch when both are set, or the class.
@@ -3166,6 +3281,7 @@
       document.getElementById('inspector-body').innerHTML = `
         ${currentItem ? '' : '<div class="text-xs text-slate-400">Nothing equipped here yet. Pick one of ours below, or any item from the full list.</div>'}
         ${wornLine}
+        ${tierBox}
         <div class="bg-obsidian border border-wowborder rounded-xl p-3 space-y-1.5">
           <label for="enchant-select" class="block text-[10px] font-bold uppercase tracking-wider text-wowEnchant">${enchFrom}</label>
           <select id="enchant-select" onchange="setEnchant('${slotKey}', this.value)" class="w-full bg-slatecard border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-wowgold">
@@ -3222,7 +3338,7 @@
           class="flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-obsidian/70 border-slate-800 hover:border-wowgold/60'}">
           ${itemIcon(it, 32)}
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${it.set ? specChip(it, cid) : ''}</div>
+            <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${tierChip(it)}${it.set ? specChip(it, cid) : ''}</div>
             <div class="text-[11px] text-slate-400 truncate">iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${isEq ? '' : '· ' + (deltaChips(it, current, ch.class) || 'no change on key stats')}</div>
           </div>
           ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : ''}
