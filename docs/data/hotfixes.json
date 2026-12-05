@@ -12,9 +12,9 @@
       "id": "stamina-hp",
       "name": "Stamina health per point",
       "posted": "2026-12-01",
-      "text": "Each point of Stamina above 20 gives 15 health (was 10). The first 20 points still give 10 each. Applies everywhere, not PvP only.",
+      "text": "Each point of Stamina above 20 gives 15 health (was 10). Applies everywhere, not PvP only. Blizzard says nothing about the first 20 points.",
       "rule": {
-        "hp_per_stamina_first_20": 10,
+        "hp_per_stamina_first_20": null,
         "hp_per_stamina_above_20": 15
       },
       "label": {
