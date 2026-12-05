@@ -6,7 +6,7 @@
   "character": {
     "race": "Undead", "faction": "Horde", "class": "priest", "spec": "disc",
     "level": 18, "level_progress": "about 25% (owner, 2026-12-04)",
-    "carry": "a level-60 friend runs the dungeons with him (owner)"
+    "professions": "Tailoring 120 (owner, 2026-12-04)", "carry": "a level-60 friend runs the dungeons with him (owner)"
   },
   "xp_rules": [
     { "rule": "With the level 60 in the party, dungeon kills give no XP (enemies are trivial to a party member)", "label": "blizzard", "date": "2026-11-13", "note": "Owner to confirm on the first pull" },
@@ -20,9 +20,9 @@
     { "slot": "feet", "item": "Rotmender's Treads", "item_id": 271214, "have": false, "req_level": 19, "req_label": "client", "source": "Rath'mael, Ruins of Lordaeron", "chance": "33%", "chance_label": "loot_log", "route_step": 1, "note": "Requires level 19: loot it at 18, wear it at 19" },
     { "slot": "weapon", "item": "Living Root", "item_id": 6631, "have": false, "req_level": 18, "req_label": "client", "source": "Verdan the Everliving, Wailing Caverns", "chance": "31%", "chance_label": "loot_log", "route_step": 2, "alternative": "Kris of Orgrimmar (quest, costs XP) + Skum's Bucket (Skum, Wailing Caverns, same run)" },
     { "slot": "legs", "item": "Ogre Loincloth", "item_id": 273289, "have": false, "req_level": 17, "req_label": "client", "stats": "+18 healing, +6 spell damage, +6 Sta, +4 Str", "stats_label": "client", "source": "Rhahk'Zor, Deadmines (first boss)", "chance": "50%", "chance_label": "loot_log", "route_step": 3 },
-    { "slot": "shoulder", "item": "Double-Stitched Woolen Shoulders", "item_id": 4314, "have": null, "source": "Tailoring", "open": "Does this character have Tailoring?" },
-    { "slot": "hands", "item": "Pristine Gloves", "have": null, "source": "Tailoring", "open": "Does this character have Tailoring?" },
-    { "slot": "waist", "item": "Pristine Sash", "have": null, "source": "Tailoring", "open": "Does this character have Tailoring?" },
+    { "slot": "shoulder", "item": "Double-Stitched Woolen Shoulders", "item_id": 4314, "have": false, "source": "Tailoring: craft it yourself (Tailoring 120, owner 2026-12-04; pattern needed)" },
+    { "slot": "hands", "item": "Pristine Gloves", "have": false, "source": "Tailoring: craft it yourself (Tailoring 120, owner 2026-12-04; pattern needed)" },
+    { "slot": "waist", "item": "Pristine Sash", "have": false, "source": "Tailoring: craft it yourself (Tailoring 120, owner 2026-12-04; pattern needed)" },
     { "slot": "wrist", "item": "Mindthrust Bracers", "have": false, "source": "Auction house" },
     { "slot": "back", "item": "Battle Healer's Cloak", "item_id": 20427, "have": false, "source": "Warsong Outriders, Honored", "open": "Whether Mark of Honor turn-ins give XP (R-31)" },
     { "slot": "ring", "item": "Advisor's Ring", "have": false, "source": "Warsong Outriders, Honored" },
