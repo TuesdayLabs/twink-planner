@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "what": "The owner's Undead priest 19 twink (FUTURE_WORK P-23, seed for P-13): gear per slot with have or need, and the dungeon route for the drops still needed. Hand-written. Each fact carries its label: client = wowq client data for client_build; blizzard = an official post; loot_log = a fan site's drop rate, sample size not recorded; fan_addon = the ForeverDungeonJournal addon's tables, read locally (one fan source, a few facts only, never copied wholesale); owner = the owner said so.",
+  "what": "The owner's Undead priest 19 twink (FUTURE_WORK P-23, seed for P-13): gear per slot with have or need, and the dungeon route for the drops still needed. Hand-written. Each fact carries its label: client = wowq client data for client_build; blizzard = an official post; drop chances are not stored here (removed 2026-12-04, owner: the site was unnamed and the numbers stale; loot logs stay local, FUTURE_WORK R-45/R-46); fan_addon = the ForeverDungeonJournal addon's tables, read locally (one fan source, a few facts only, never copied wholesale); owner = the owner said so.",
   "generated": "2026-12-04",
   "client_build": "1.60.1.71139",
   "character": {
@@ -17,9 +17,9 @@
   "slots": [
     { "slot": "neck", "item": "Sorcerer Collar", "item_id": 273457, "have": true, "source": "Shadowfang Keep drop" },
     { "slot": "chest", "item": "Bloody Apron", "item_id": 6226, "have": true, "note": "Kept over Rotmender's Garb for the Stamina (owner, 2026-12-04)" },
-    { "slot": "feet", "item": "Rotmender's Treads", "item_id": 271214, "have": false, "req_level": 19, "req_label": "client", "source": "Rath'mael, Ruins of Lordaeron", "chance": "33%", "chance_label": "loot_log", "route_step": 1, "note": "Requires level 19: loot it at 18, wear it at 19" },
-    { "slot": "weapon", "item": "Living Root", "item_id": 6631, "have": false, "req_level": 18, "req_label": "client", "source": "Verdan the Everliving, Wailing Caverns", "chance": "31%", "chance_label": "loot_log", "route_step": 2, "alternative": "Kris of Orgrimmar (quest, costs XP) + Skum's Bucket (Skum, Wailing Caverns, same run)" },
-    { "slot": "legs", "item": "Ogre Loincloth", "item_id": 273289, "have": false, "req_level": 17, "req_label": "client", "stats": "+18 healing, +6 spell damage, +6 Sta, +4 Str", "stats_label": "client", "source": "Rhahk'Zor, Deadmines (first boss)", "chance": "50%", "chance_label": "loot_log", "route_step": 3 },
+    { "slot": "feet", "item": "Rotmender's Treads", "item_id": 271214, "have": false, "req_level": 19, "req_label": "client", "source": "Rath'mael, Ruins of Lordaeron", "route_step": 1, "note": "Requires level 19: loot it at 18, wear it at 19" },
+    { "slot": "weapon", "item": "Living Root", "item_id": 6631, "have": false, "req_level": 18, "req_label": "client", "source": "Verdan the Everliving, Wailing Caverns", "route_step": 2, "alternative": "Kris of Orgrimmar (quest, costs XP) + Skum's Bucket (Skum, Wailing Caverns, same run)" },
+    { "slot": "legs", "item": "Ogre Loincloth", "item_id": 273289, "have": false, "req_level": 17, "req_label": "client", "stats": "+18 healing, +6 spell damage, +6 Sta, +4 Str", "stats_label": "client", "source": "Rhahk'Zor, Deadmines (first boss)", "route_step": 3 },
     { "slot": "shoulder", "item": "Double-Stitched Woolen Shoulders", "item_id": 4314, "have": false, "source": "Tailoring: craft it yourself (Tailoring 120, owner 2026-12-04; pattern needed)" },
     { "slot": "hands", "item": "Pristine Gloves", "have": false, "source": "Tailoring: craft it yourself (Tailoring 120, owner 2026-12-04; pattern needed)" },
     { "slot": "waist", "item": "Pristine Sash", "have": false, "source": "Tailoring: craft it yourself (Tailoring 120, owner 2026-12-04; pattern needed)" },
