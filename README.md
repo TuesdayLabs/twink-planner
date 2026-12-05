@@ -1,21 +1,20 @@
 # Twink Planner
 
 A shared, live gear planner for a small group of friends (up to about 10) building WoW: Forever level-19 twinks.
-It's one static page (`site/index.html`) on GitHub Pages, with shared state in Supabase.
+It's one static page (`docs/index.html`) on GitHub Pages, with shared state in Supabase.
 
-**Two repos.** This one (`twink-planner-src`, private) holds everything. The public `twink-planner` repo holds only
-the contents of `site/`, because free GitHub Pages serves only public repos (and Supabase Storage serves HTML as
-plain text, so it can't host the page). Every visitor's browser downloads the page's code anyway, so the public repo
-exposes nothing new. Publish the page with:
-
-    git subtree push --prefix site public main
+**Public by design, one live environment.** Every visitor's browser downloads the page's code, so the repo is
+public too; nothing in it is secret, and Row Level Security is what protects the data. Pages publishes only the
+`docs/` folder (Settings > Pages: `main`, `/docs`); pushing to `main` is deploying. There is no dev copy: schema
+changes go to the live project as migrations, are mirrored in `supabase/schema.sql`, and `supabase/rls-test.sql`
+must pass after each one.
 
 **Status:** Sprint 1 MVP. The item data is an unchecked draft (see the banner on the page). A clean inventory
 generated from the game's own client data replaces it in Sprint 3.
 
 ## How it fits together
 
-- **Page:** `site/index.html`, plain JavaScript with no build step. It loads `supabase-js` v2 from jsDelivr.
+- **Page:** `docs/index.html`, plain JavaScript with no build step. It loads `supabase-js` v2 from jsDelivr.
 - **Shared state** (Supabase Postgres): `characters` (one row per build, with its owner), `slots` (equipped and
   target item and enchant per slot), `owned` (looted items per build) and `build_editors` (co-editors the owner
   added). Live updates use Supabase Realtime `postgres_changes`.
@@ -37,7 +36,7 @@ generated from the game's own client data replaces it in Sprint 3.
   reaches the org's own team).
 - **`supabase/rls-test.sql` checks all of that** with four throwaway users and rolls itself back. Run it after any
   change to `schema.sql`.
-- **The publishable key in `site/index.html` is public by design.** Never put the secret key, the database password
+- **The publishable key in `docs/index.html` is public by design.** Never put the secret key, the database password
   or the Discord client secret in this repo (the client secret lives in the Supabase dashboard and Vaultwarden).
 
 ## Setup (once)
@@ -52,7 +51,7 @@ generated from the game's own client data replaces it in Sprint 3.
    - Sign In / Providers: enable **Discord** with that Client ID and Secret; turn **Email** off.
    - Leave "Allow new users to sign up" **on** (the join-request list is the gate, not sign-up).
    - URL Configuration: set Site URL to `https://tuesdaylabs.github.io/twink-planner/` and add it to Redirect URLs.
-5. Put the Project URL and publishable key into `SUPABASE_URL` and `SUPABASE_KEY` in `site/index.html`.
+5. Put the Project URL and publishable key into `SUPABASE_URL` and `SUPABASE_KEY` in `docs/index.html`.
 6. Sign in on the page with Discord once, then run `supabase/add-members.sql` (local copy, your Discord email) to
    make yourself the admin.
 7. Run `supabase/rls-test.sql`. The red error box must say `RLS TEST PASSED`.
