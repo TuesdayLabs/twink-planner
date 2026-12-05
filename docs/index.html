@@ -415,7 +415,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 class="font-serif text-lg font-bold text-wowgold">Active Dungeon Runner &amp; Duo Farm Guide</h2>
-            <p class="text-xs text-slate-400">Select your current dungeon for exact boss drops, 13+ level carry rules, and Level 18 quest turn-in alerts.</p>
+            <p class="text-xs text-slate-400">Select your current dungeon for exact boss drops, carry notes, and Level 18 quest turn-in alerts.</p>
           </div>
           <!-- Priest / Warrior / Duo Toggle -->
           <div class="flex items-center gap-1 bg-obsidian p-1 rounded-lg border border-wowborder self-start md:self-auto">
@@ -763,7 +763,7 @@
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
         stats: { armor: 72, stam: 4, agi: 9 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
-        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
       // BACK
@@ -779,7 +779,7 @@
         binding: 'Bind on Pickup', reqLevel: 16, classes: ['priest', 'warrior'],
         stats: { armor: 18, stam: 5 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
-        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       sentry_cloak: {
         id: 'sentry_cloak', name: 'Sentry Cloak', quality: 'rare', ilvl: 24, slot: 'back', armorType: 'Cloth',
@@ -793,7 +793,7 @@
         binding: 'Bind on Pickup', reqLevel: 14, classes: ['warrior'],
         stats: { armor: 16, stam: 3, str: 2 },
         sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Jergosh the Invoker',
-        xpRisk: 'safe', xpNote: '0 XP with Level 31+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
       // CHEST
@@ -809,7 +809,7 @@
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
         stats: { armor: 46, agi: 3, int: 9, spi: 10 },
         sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Archmage Arugal',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. Huge Mana/Spirit.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. Huge Mana/Spirit.'
       },
       tree_bark_jacket: {
         id: 'tree_bark_jacket', name: 'Tree Bark Jacket', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Cloth',
@@ -823,14 +823,14 @@
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { armor: 104, stam: 11, str: 4, agi: 3 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Edwin VanCleef',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. Watch Westfall discovery XP.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. Watch Westfall discovery XP.'
       },
       golemguard_chest: {
         id: 'golemguard_chest', name: 'Golemguard Chest', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Mail',
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { armor: 195, stam: 10, str: 5 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Forever 1.60.1 Drop',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
       // SHIRT & TABARD
@@ -853,21 +853,21 @@
         binding: 'Bind on Equip', reqLevel: 19, classes: ['priest'],
         stats: { armor: 21, int: 9, stam: 2 },
         sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Trash BoE / Auction House',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry or buy on AH.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry or buy on AH.'
       },
       crystalline_cuffs: {
         id: 'crystalline_cuffs', name: 'Crystalline Cuffs', quality: 'uncommon', ilvl: 19, slot: 'wrist', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 14, classes: ['priest'],
         stats: { armor: 16, int: 3, spi: 3 },
         sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Jergosh the Invoker',
-        xpRisk: 'safe', xpNote: '0 XP with Level 31+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       cultists_armguards: {
         id: 'cultists_armguards', name: 'Cultist\'s Armguards', quality: 'rare', ilvl: 24, slot: 'wrist', armorType: 'Mail',
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { armor: 92, stam: 6, str: 3 },
         sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Forever 1.60.1 Drop',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
       // HANDS
@@ -883,7 +883,7 @@
         binding: 'Bind on Pickup', reqLevel: 16, classes: ['priest'],
         stats: { armor: 24, int: 5, spi: 3 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Miner Johnson / Trash',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       scouting_gloves_stam: {
         id: 'scouting_gloves_stam', name: 'Scouting Gloves of Stamina', quality: 'uncommon', ilvl: 23, slot: 'hands', armorType: 'Leather',
@@ -906,14 +906,14 @@
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
         stats: { armor: 25, stam: 2, int: 6, spi: 3 },
         sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Archmage Arugal',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       cobrahns_grasp: {
         id: 'cobrahns_grasp', name: 'Cobrahn\'s Grasp', quality: 'rare', ilvl: 23, slot: 'waist', armorType: 'Mail',
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
         stats: { armor: 116, stam: 5, str: 8 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Lord Cobrahn',
-        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry. BiS Mail Belt.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS Mail Belt.'
       },
 
       // LEGS
@@ -922,7 +922,7 @@
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
         stats: { armor: 41, stam: 8, int: 6, heal: 13, sp: 5 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Rhahk\'Zor (Forever 1.60.1)',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. BiS Priest legs.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS Priest legs.'
       },
       gaze_dreamer_pants: {
         id: 'gaze_dreamer_pants', name: 'Gaze Dreamer Pants', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Cloth',
@@ -936,7 +936,7 @@
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { armor: 175, stam: 10, str: 6 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Forever 1.60.1 Drop',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
       // FEET
@@ -959,7 +959,7 @@
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
         stats: { armor: 138, stam: 6, str: 4 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Lord Serpentis',
-        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
       // FINGERS
@@ -975,14 +975,14 @@
         binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest'],
         stats: { stam: 4, int: 6, heal: 9, sp: 3 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Gilnid (Forever 1.60.1 Rework)',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. BiS Priest ring.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS Priest ring.'
       },
       first_mate_band: {
         id: 'first_mate_band', name: 'First Mate Band', quality: 'rare', ilvl: 22, slot: 'finger2', armorType: 'Finger',
         binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest', 'warrior'],
         stats: { stam: 5, str: 4 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Mr. Smite (New Forever 1.60.1 Drop)',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry. BiS Warrior ring.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS Warrior ring.'
       },
       deep_fathom_ring: {
         id: 'deep_fathom_ring', name: 'Deep Fathom Ring', quality: 'rare', ilvl: 21, slot: 'finger2', armorType: 'Finger',
@@ -1003,7 +1003,7 @@
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { stam: 4, str: 3 },
         sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Baron Silverlaine',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
       // TRINKETS
@@ -1042,35 +1042,35 @@
         isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
         stats: { stam: 5, int: 8, spi: 5 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Captain Greenskin',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       living_root: {
         id: 'living_root', name: 'Living Root', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'Two-Hand Staff',
         isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
         stats: { stam: 6, spi: 12 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
-        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       cruel_barb: {
         id: 'cruel_barb', name: 'Cruel Barb', quality: 'rare', ilvl: 24, slot: 'mainhand', armorType: 'One-Hand Sword',
         isTwoHand: false, binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { ap: 12 }, equipText: 'Equip: +12 Attack Power.',
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Edwin VanCleef',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       smites_mighty_hammer: {
         id: 'smites_mighty_hammer', name: 'Smite\'s Mighty Hammer', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'Two-Hand Mace',
         isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
         stats: { stam: 4, str: 11 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Mr. Smite',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       shadowfang: {
         id: 'shadowfang', name: 'Shadowfang', quality: 'rare', ilvl: 24, slot: 'mainhand', armorType: 'One-Hand Sword',
         isTwoHand: false, binding: 'Bind on Equip', reqLevel: 19, classes: ['warrior'],
         stats: {}, equipText: 'Chance on hit: Blasts target for 30 Shadow damage.',
         sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Rare Trash BoE',
-        xpRisk: 'safe', xpNote: '0 XP with Level 39+ carry.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       furbolg_medicine_pouch: {
         id: 'furbolg_medicine_pouch', name: 'Furbolg Medicine Pouch', quality: 'rare', ilvl: 55, slot: 'offhand', armorType: 'Held in Off-hand',
@@ -1084,7 +1084,7 @@
         binding: 'Bind on Pickup', reqLevel: 17, classes: ['warrior'],
         stats: { armor: 472, stam: 5, spi: 2 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Kresh',
-        xpRisk: 'safe', xpNote: '0 XP with Level 37+ carry. BiS FC Shield.'
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS FC Shield.'
       },
       greater_magic_wand: {
         id: 'greater_magic_wand', name: 'Greater Magic Wand', quality: 'uncommon', ilvl: 18, slot: 'ranged', armorType: 'Wand',
@@ -1109,10 +1109,20 @@
       }
     };
 
+    // An item note's {carry} becomes its dungeon's carry level, so the two can't drift apart (P-10).
+    function xpNoteFor(item) {
+      const d = DUNGEONS[item.dungeonId];
+      const carry = d ? d.minCarry + (d.carryUnconfirmed ? ' (unconfirmed)' : '') : 'high-level';
+      return item.xpNote.replace('{carry}', carry);
+    }
+
+    // bracket: the client's Group Finder band (docs/data/dungeons.json, client data). minCarry: a fan site's
+    // "more than 12 levels above the enemy" rule, applied as band top + 13. Blizzard (hotfix 2026-11-13) gives zero kill XP when an enemy is
+    // "trivial" to any party member, with no number, so these levels are unconfirmed (carryUnconfirmed).
     const DUNGEONS = {
       dm: {
-        id: 'dm', name: 'The Deadmines', bracket: '17–26', minCarry: 'Level 39+', priority: 'MUST-RUN FOR BOTH',
-        protocol: 'Horde has ZERO quests here = Pure 0-XP farm with a 39+ carry! Watch Westfall exploration XP on the run in.',
+        id: 'dm', name: 'The Deadmines', bracket: '17–26', minCarry: 'Level 39+', carryUnconfirmed: true, priority: 'MUST-RUN FOR BOTH',
+        protocol: 'Horde has ZERO quests here = Pure 0-XP farm with a high enough carry! Watch Westfall exploration XP on the run in.',
         bosses: [
           { name: 'Rhahk\'Zor (Forever 1.60.1)', items: ['dark_ritual_leggings', 'golemguard_chest', 'direhammer_leggings'] },
           { name: 'Gilnid & Captain Greenskin', items: ['lavishly_jeweled_ring', 'emberstone_staff'] },
@@ -1121,7 +1131,7 @@
         ]
       },
       sfk: {
-        id: 'sfk', name: 'Shadowfang Keep', bracket: '18–26', minCarry: 'Level 39+', priority: 'MANDATORY (LVL 18 QUEST)',
+        id: 'sfk', name: 'Shadowfang Keep', bracket: '20–30', minCarry: 'Level 43+', carryUnconfirmed: true, priority: 'MANDATORY (LVL 18 QUEST)',
         protocol: 'CRITICAL: Both characters want "Arugal Must Die" for Seal of Sylvanas (+8 Stam/+3 Str). Pick up & turn in at Level 18 so quest XP does not push you over 19!',
         bosses: [
           { name: 'Quest: Arugal Must Die (Min Lvl 18)', items: ['seal_of_sylvanas'] },
@@ -1131,8 +1141,8 @@
         ]
       },
       wc: {
-        id: 'wc', name: 'Wailing Caverns', bracket: '15–24', minCarry: 'Level 37+', priority: 'HIGH VALUE (WARRIOR + QUESTS)',
-        protocol: 'Do "In Nightmares" & "Leaders of the Fang" at Level 15–18! Boss kills are 0 XP with a 37+ carry.',
+        id: 'wc', name: 'Wailing Caverns', bracket: '15–24', minCarry: 'Level 37+', carryUnconfirmed: true, priority: 'HIGH VALUE (WARRIOR + QUESTS)',
+        protocol: 'Do "In Nightmares" & "Leaders of the Fang" at Level 15–18! Boss kills are 0 XP with a high enough carry.',
         bosses: [
           { name: 'WC Quests (Pre-19 Only!)', items: ['talbar_mantle', 'deep_fathom_ring'] },
           { name: 'Lord Cobrahn & Kresh', items: ['cobrahns_grasp', 'worn_turtle_shell_shield'] },
@@ -1140,14 +1150,14 @@
         ]
       },
       rfc: {
-        id: 'rfc', name: 'Ragefire Chasm', bracket: '13–18', minCarry: 'Level 31+', priority: 'EARLY STEPPING STONE',
+        id: 'rfc', name: 'Ragefire Chasm', bracket: '13–18', minCarry: 'Level 31+', carryUnconfirmed: true, priority: 'EARLY STEPPING STONE',
         protocol: 'Skip quest turn-ins if close to 19. Quick placeholders only.',
         bosses: [
           { name: 'Jergosh the Invoker', items: ['crystalline_cuffs', 'subterranean_cape'] }
         ]
       },
       bfd: {
-        id: 'bfd', name: 'Blackfathom Deeps', bracket: '20–30', minCarry: 'Level 43+', priority: 'HIGH XP RISK',
+        id: 'bfd', name: 'Blackfathom Deeps', bracket: '24–32', minCarry: 'Level 45+', carryUnconfirmed: true, priority: 'HIGH XP RISK',
         protocol: 'Most boss drops require Level 20–24. Only enter at Level 18 if budgeting XP for Gravestone Scepter.',
         bosses: [
           { name: 'Quest: Blackfathom Villainy (High XP!)', items: ['gravestone_scepter'] }
@@ -1609,11 +1619,12 @@
         crit: char.baseStats.crit
       };
 
-      // Active Buffs (Patch 1.60.1 +25% Consumable Boost)
+      // Active buffs. Item values from client data (1.60.1.71309). Blizzard's 2026-12-01 +25% covers only health
+      // restored by bandages, food and healing potions and mana from drinks, not Stamina or max-health buffs (P-10).
       if (state.buffs.campChair) totals.crit += 2.0;
       if (state.buffs.fort) totals.stam += 8; // PW: Fortitude Rank 2
-      if (state.buffs.rumsey) totals.stam += 19; // Rumsey Rum Black Label (15 * 1.25 = 18.75 -> 19)
-      if (state.buffs.elixirFort) totals.bonusHp += 34; // Elixir of Minor Fortitude (27 * 1.25 = 33.75 -> 34)
+      if (state.buffs.rumsey) totals.stam += 15; // Rumsey Rum Black Label, item 21151 (spell 25804: +15 Stamina)
+      if (state.buffs.elixirFort) totals.bonusHp += 27; // Elixir of Minor Fortitude, item 2458 (spell 2378: +27 max health)
 
       const mhItem = ITEMS[eq.mainhand];
       const is2H = !!(mhItem && mhItem.isTwoHand);
@@ -1649,7 +1660,8 @@
         }
       });
 
-      // Patch 1.60.1 Stamina Scaling: 10 HP per Stam up to 20, 15 HP per Stam above 20
+      // Hotfix 2026-12-01: 15 health per point of Stamina above 20 (was 10). Blizzard says nothing about the first
+      // 20 points; 10 each here is unsourced (Classic gives about 1 each). FUTURE_WORK P-10 (5).
       const stamHp = totals.stam <= 20 ? totals.stam * 10 : (200 + (totals.stam - 20) * 15);
       let totalHp = char.baseStats.hp + stamHp + totals.bonusHp;
       if (char.isTauren) totalHp = Math.round(totalHp * 1.05);
@@ -1767,7 +1779,7 @@
         <div class="text-slate-300 mt-1.5 text-[11px]">Requires Level ${item.reqLevel}</div>
         <div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[11px]">
           <div class="text-wowgoldlight font-medium">Source: ${item.sourceDetail}</div>
-          <div class="mt-0.5">${xpBadge} — <span class="text-slate-300">${item.xpNote}</span></div>
+          <div class="mt-0.5">${xpBadge} — <span class="text-slate-300">${xpNoteFor(item)}</span></div>
         </div>
       `;
       return true;
@@ -2022,11 +2034,11 @@
           <input type="checkbox" ${state.buffs.fort ? 'checked' : ''} onchange="toggleBuff('fort')" class="accent-amber-500" />
         </label>
         <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
-          <span class="text-slate-200">Rumsey Rum Black Label (+19 Stam)</span>
+          <span class="text-slate-200">Rumsey Rum Black Label (+15 Stam)</span>
           <input type="checkbox" ${state.buffs.rumsey ? 'checked' : ''} onchange="toggleBuff('rumsey')" class="accent-amber-500" />
         </label>
         <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
-          <span class="text-slate-200">Elixir of Minor Fortitude (+34 HP)</span>
+          <span class="text-slate-200">Elixir of Minor Fortitude (+27 HP)</span>
           <input type="checkbox" ${state.buffs.elixirFort ? 'checked' : ''} onchange="toggleBuff('elixirFort')" class="accent-amber-500" />
         </label>
         ${state.char === 'priest' ? `
@@ -2109,9 +2121,10 @@
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">${d.protocol}</p>
           </div>
-          <div class="shrink-0 bg-obsidian border border-emerald-700/60 rounded-xl px-4 py-2 text-center">
-            <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-bold">Min Carry (0-XP)</div>
-            <div class="text-sm font-extrabold text-white">${d.minCarry}</div>
+          <div class="shrink-0 bg-obsidian border ${d.carryUnconfirmed ? 'border-amber-700/60' : 'border-emerald-700/60'} rounded-xl px-4 py-2 text-center md:max-w-[14rem]" data-testid="carry-box">
+            <div class="text-[10px] uppercase tracking-wider ${d.carryUnconfirmed ? 'text-amber-400' : 'text-emerald-400'} font-bold">Min Carry (0-XP)</div>
+            <div class="text-sm font-extrabold text-white">${d.minCarry}${d.carryUnconfirmed ? ' <span class="text-amber-300 font-bold">(unconfirmed)</span>' : ''}</div>
+            ${d.carryUnconfirmed ? '<div class="text-[11px] text-slate-400 leading-snug mt-1">Blizzard: no XP if an enemy is trivial to anyone in the party, no level given. This number is a fan site\'s 12-level rule. A level 60 carry is far past any rule.</div>' : ''}
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
