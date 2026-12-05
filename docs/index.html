@@ -182,6 +182,45 @@
     .touch input[type=checkbox] { width: 20px; height: 20px; }
     .touch .info-btn { width: 44px; height: 44px; font-size: 16px; }
 
+    .q-artifact  { color: #e6cc80; }
+    .q-legendary { color: #ff8000; }
+
+    /* Item, class and race icons (Blizzard's icon server, see iconImg) */
+    .icon { display: block; flex-shrink: 0; border-radius: 5px; background: #0d0d10; border: 1px solid #000;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.10); object-fit: cover; }
+    .icon-q-uncommon { box-shadow: 0 0 0 1px rgba(30,255,0,0.65); }
+    .icon-q-rare     { box-shadow: 0 0 0 1px rgba(0,112,221,0.9); }
+    .icon-q-epic     { box-shadow: 0 0 0 1px rgba(163,53,238,0.9); }
+    .icon-q-legendary, .icon-q-artifact { box-shadow: 0 0 0 1px rgba(255,128,0,0.9); }
+    .wow-slot .slot-icon { width: 100%; height: 100%; border-radius: 3px; border: 0; box-shadow: none; }
+
+    /* Site navigation */
+    .nav-tab { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 10px 12px;
+               font-size: 13px; font-weight: 600; color: #94a3b8; white-space: nowrap; flex-shrink: 0; }
+    .nav-tab:hover { color: #e2e8f0; }
+    .nav-tab[aria-current="page"] { color: #ffd100; }
+    .nav-tab[aria-current="page"]::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px;
+               height: 2px; border-radius: 2px; background: #ffd100; }
+    .menu-panel { position: absolute; top: calc(100% + 6px); z-index: 60; background: #13161f; border: 1px solid #2d3344;
+                  border-radius: 12px; box-shadow: 0 18px 40px rgba(0,0,0,0.75); }
+    .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px;
+                 text-align: left; font-size: 13px; color: #e2e8f0; }
+    .menu-item:hover, .menu-item.active { background: #191d29; }
+    .panel { background: #13161f; border: 1px solid #2d3344; border-radius: 12px; }
+    .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 9999px; font-size: 11px;
+            font-weight: 600; border: 1px solid #2d3344; color: #cbd5e1; background: #0b0c10; white-space: nowrap; }
+    .pick-btn[aria-pressed="true"] { border-color: #ffd100; background: rgba(255,209,0,0.10); }
+    kbd { font: 600 11px Inter, sans-serif; padding: 1px 6px; border-radius: 4px; border: 1px solid #3a4153; color: #94a3b8; }
+
+    /* Phones: search opens as a row under the header */
+    @media (max-width: 767px) {
+      #search-wrap { display: none; position: absolute; left: 0; right: 0; top: 100%; padding: 8px 12px; z-index: 55;
+                     background: #0b0c10; border-bottom: 1px solid #2d3344; }
+      header.search-open #search-wrap { display: block; }
+      /* Header menus span the screen instead of hanging off the left edge */
+      #char-menu, #user-menu { position: fixed; left: 12px; right: 12px; top: 60px; width: auto; max-width: none; }
+    }
+
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #0f1118; }
     ::-webkit-scrollbar-thumb { background: #303647; border-radius: 4px; }
@@ -196,72 +235,93 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-lg bg-slatepanel border border-wowgold text-xs font-semibold text-amber-200 shadow-2xl"></div>
 
-  <!-- Top Header -->
-  <header class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-wowborder shadow-lg">
-    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+  <!-- Top Header: brand, search, character switcher, group, account; then the site tabs -->
+  <header id="site-header" class="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md border-b border-wowborder shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5">
+      <div class="relative flex items-center gap-1.5 sm:gap-3 h-14">
         <!-- Brand -->
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-700/40 to-stone-950 border border-wowgold flex items-center justify-center shadow-inner shrink-0">
-            <svg class="w-5 h-5 text-wowgoldlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <div class="flex items-center gap-2.5 min-w-0 shrink-0">
+          <div class="hidden sm:flex w-9 h-9 rounded-lg bg-gradient-to-br from-amber-700/40 to-stone-950 border border-wowgold items-center justify-center shadow-inner shrink-0">
+            <svg class="w-5 h-5 text-wowgoldlight" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>
             </svg>
           </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 class="font-serif text-sm sm:text-base font-bold tracking-wide text-wowgold">
-                WoW: FOREVER 19 TWINK PLANNER
-              </h1>
-              <span class="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-amber-500/15 text-amber-300 border border-amber-500/40">
-                Patch 1.60.1+
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-400">
-              Shared live planner • <span class="text-amber-300">Item data &amp; stat rules unverified (clean inventory coming)</span>
-            </p>
+          <div class="leading-tight">
+            <h1 class="font-serif text-[13px] sm:text-base font-bold tracking-wide text-wowgold whitespace-nowrap">Twink Planner</h1>
+            <div class="hidden sm:block text-[11px] text-slate-400 whitespace-nowrap">WoW: Forever · level 19 bracket</div>
           </div>
         </div>
 
-        <!-- Character Switcher + Save/Load -->
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="flex items-center gap-1 bg-slatepanel p-1 rounded-lg border border-wowborder">
-            <button id="btn-char-priest" onclick="switchCharacter('priest')" class="px-3 py-1 rounded-md text-xs font-semibold transition">
-              Undead Priest
+        <!-- Search: inline on wide screens; on phones a row that opens under the header -->
+        <div id="search-wrap" class="md:block md:relative md:flex-1 md:max-w-xl md:mx-auto">
+          <div class="relative">
+            <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input id="global-search" type="search" autocomplete="off" spellcheck="false"
+              role="combobox" aria-expanded="false" aria-controls="search-results" aria-autocomplete="list"
+              aria-label="Search items, characters and dungeons"
+              placeholder="Search items, characters, dungeons…"
+              oninput="onSearchInput()" onkeydown="onSearchKey(event)" onfocus="onSearchInput()"
+              class="w-full bg-slatepanel border border-wowborder rounded-lg pl-9 pr-10 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
+            <kbd class="hidden md:inline absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">/</kbd>
+            <div id="search-results" role="listbox" aria-label="Search results" class="hidden menu-panel left-0 right-0 max-h-[70vh] overflow-y-auto p-1.5"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 ml-auto md:ml-0 shrink-0">
+          <button id="btn-search-open" type="button" onclick="openMobileSearch()" class="md:hidden w-9 h-9 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-slatecard" aria-label="Search">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          </button>
+
+          <span id="sync-status" class="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-400">Offline</span>
+          <span id="sync-time" class="hidden xl:inline text-[11px] text-slate-400 whitespace-nowrap"></span>
+
+          <!-- Character switcher -->
+          <div class="relative">
+            <button id="char-switcher" type="button" onclick="toggleMenu('char-menu')" aria-haspopup="true" aria-expanded="false" aria-controls="char-menu"
+              class="flex items-center gap-2 h-9 pl-1 pr-1.5 sm:pr-2.5 rounded-lg bg-slatepanel border border-wowborder hover:border-wowgold transition min-w-0">
+              <span id="char-switcher-icon"></span>
+              <span class="hidden sm:block text-left leading-tight min-w-0 max-w-[10rem]">
+                <span id="char-switcher-name" class="block text-xs font-bold truncate"></span>
+                <span id="char-switcher-sub" class="block text-[10px] text-slate-400 truncate"></span>
+              </span>
+              <svg class="hidden sm:block w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
-            <button id="btn-char-warrior" onclick="switchCharacter('warrior')" class="px-3 py-1 rounded-md text-xs font-semibold transition">
-              Tauren Warrior
-            </button>
+            <div id="char-menu" class="hidden menu-panel right-0 w-72 max-w-[calc(100vw-1.5rem)] p-1.5 max-h-[70vh] overflow-y-auto" role="menu" aria-label="Characters"></div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5">
-            <span id="sync-status" class="px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-400">Offline</span>
-            <span id="sync-time" class="hidden text-[10px] text-slate-400 whitespace-nowrap"></span>
-            <span id="user-email" class="hidden md:inline text-[11px] text-slate-400"></span>
-            <span id="access-badge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-600 text-slate-300"></span>
-            <button id="btn-group" onclick="openGroup()" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition">
-              Group <span id="group-pending" class="hidden ml-1 px-1 rounded bg-rose-600 text-white text-[10px]"></span>
+          <button id="btn-group" type="button" onclick="openGroup()" class="hidden inline-flex relative h-9 px-2 rounded-lg text-[12px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition items-center gap-1.5" aria-label="Group">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/></svg>
+            <span class="hidden lg:inline">Group</span>
+            <span id="group-pending" class="hidden px-1 rounded bg-rose-600 text-white text-[10px]"></span>
+          </button>
+
+          <!-- Account menu -->
+          <div class="relative">
+            <button id="btn-user" type="button" onclick="toggleMenu('user-menu')" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu" aria-label="Account"
+              class="relative w-9 h-9 rounded-full bg-gradient-to-br from-slate-700 to-slate-900 border border-wowborder hover:border-wowgold text-sm font-bold text-amber-100 flex items-center justify-center">
+              <span id="user-initial">?</span>
             </button>
-            <button onclick="exportSave()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition" title="Copy & download JSON backup">
-              Export Save
-            </button>
-            <button id="btn-signout" onclick="signOut()" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slatecard border border-wowborder hover:border-rose-500 text-slate-200 transition">
-              Sign out
-            </button>
+            <span id="sync-dot" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-obsidian bg-slate-500 pointer-events-none"></span>
+            <div id="user-menu" class="hidden menu-panel right-0 w-64 p-1.5" role="menu" aria-label="Account">
+              <div class="px-2.5 py-2 border-b border-slate-800 mb-1">
+                <div id="user-email" class="text-sm font-semibold text-slate-100 truncate">Not signed in</div>
+                <div id="sync-time-menu" class="text-[11px] text-slate-400"></div>
+              </div>
+              <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); openGroup()">Group and access</button>
+              <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); exportSave()">Export save (JSON)</button>
+              <button id="btn-signout" type="button" role="menuitem" class="hidden menu-item text-rose-300" onclick="closeMenus(); signOut()">Sign out</button>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- 3-Tab Navigation -->
-      <nav class="flex items-center gap-1.5 mt-2.5 pt-2 border-t border-slate-800/80 overflow-x-auto">
-        <button id="tab-paperdoll" onclick="switchView('paperdoll')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          Character Sheet &amp; BiS Swapper
-        </button>
-        <button id="tab-dungeon" onclick="switchView('dungeon')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          Active Dungeon Runner
-        </button>
-        <button id="tab-checklist" onclick="switchView('checklist')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">
-          Full Acquisition &amp; XP Checklist
-        </button>
+      <!-- Site tabs -->
+      <nav class="flex items-center gap-0.5 overflow-x-auto -mx-1" aria-label="Sections">
+        <button id="tab-home" type="button" onclick="switchView('home')" class="nav-tab">Home</button>
+        <button id="tab-paperdoll" type="button" onclick="switchView('paperdoll')" class="nav-tab">Gear</button>
+        <button id="tab-dungeon" type="button" onclick="switchView('dungeon')" class="nav-tab">Dungeons</button>
+        <button id="tab-checklist" type="button" onclick="switchView('checklist')" class="nav-tab">Checklist</button>
+        <button id="tab-items" type="button" onclick="switchView('items')" class="nav-tab">Items</button>
       </nav>
     </div>
   </header>
@@ -277,16 +337,21 @@
       </div>
     </div>
 
-    <div class="mb-4 px-3 py-2 rounded-lg border border-amber-700/60 bg-amber-950/40 text-[11px] text-amber-200">
-      <b>Heads-up:</b> the item list, stats and stat rules come from an unchecked draft. Items already proven unusable at 19
-      (Arena Grand Master, Evocator's Blade, Tree Bark Jacket, Seal of Sylvanas, Furbolg Medicine Pouch) are removed.
-      A clean inventory built from the game's own data replaces all of this in a later update.
-    </div>
+    <!-- =====================================================================
+         HOME: the group's characters, a New character card, and how the site works
+         ===================================================================== -->
+    <section id="view-home" class="hidden space-y-6">
+      <div id="home-hero"></div>
+      <div id="home-characters" class="space-y-6"></div>
+      <div id="home-steps"></div>
+    </section>
 
     <!-- =====================================================================
-         TAB 1: AUTHENTIC IN-GAME CHARACTER SHEET & BIS SWAPPER
+         GEAR: CHARACTER SHEET & SLOT PICKER
          ===================================================================== -->
-    <section id="view-paperdoll" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <section id="view-paperdoll" class="hidden space-y-4">
+      <div id="gear-charbar"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
       <!-- LEFT/CENTER: Authentic WoW Character Frame (5 cols on desktop) -->
       <div class="lg:col-span-5 flex justify-center">
@@ -405,23 +470,23 @@
         </div>
 
       </div>
+      </div>
     </section>
 
     <!-- =====================================================================
-         TAB 2: ACTIVE DUNGEON RUNNER
+         DUNGEONS
          ===================================================================== -->
     <section id="view-dungeon" class="hidden space-y-4">
       <div class="bg-slatepanel border border-wowborder rounded-xl p-4 space-y-3.5">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 class="font-serif text-lg font-bold text-wowgold">Active Dungeon Runner &amp; Duo Farm Guide</h2>
-            <p class="text-xs text-slate-400">Select your current dungeon for exact boss drops, carry notes, and Level 18 quest turn-in alerts.</p>
+            <h2 class="font-serif text-lg font-bold text-wowgold">Dungeons</h2>
+            <p class="text-xs text-slate-400">Pick a dungeon to see boss drops, carry notes and quest warnings.</p>
           </div>
-          <!-- Priest / Warrior / Duo Toggle -->
-          <div class="flex items-center gap-1 bg-obsidian p-1 rounded-lg border border-wowborder self-start md:self-auto">
-            <button id="btn-dmode-priest" onclick="setDungeonMode('priest')" class="px-2.5 py-1 rounded text-xs font-semibold transition">Priest Only</button>
-            <button id="btn-dmode-warrior" onclick="setDungeonMode('warrior')" class="px-2.5 py-1 rounded text-xs font-semibold transition">Warrior Only</button>
-            <button id="btn-dmode-duo" onclick="setDungeonMode('duo')" class="px-2.5 py-1 rounded text-xs font-semibold transition">Duo View</button>
+          <!-- This character / everyone -->
+          <div class="flex items-center gap-1 bg-obsidian p-1 rounded-lg border border-wowborder self-start md:self-auto min-w-0">
+            <button id="btn-dmode-char" type="button" onclick="setDungeonMode('char')" class="px-2.5 py-1 rounded text-xs font-semibold transition min-w-0"><span id="dmode-char-label" class="block truncate max-w-[12rem]">This character</span></button>
+            <button id="btn-dmode-all" type="button" onclick="setDungeonMode('all')" class="px-2.5 py-1 rounded text-xs font-semibold transition">Everyone</button>
           </div>
         </div>
         <div id="dungeon-pills" class="flex flex-wrap gap-2"></div>
@@ -438,7 +503,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="flex-1">
             <div class="flex items-center justify-between mb-1.5">
-              <h2 class="font-serif text-lg font-bold text-wowgold">Full Acquisition &amp; XP Safety Checklist</h2>
+              <h2 class="font-serif text-lg font-bold text-wowgold">Checklist</h2>
               <span id="checklist-progress-text" class="text-xs font-bold text-amber-300">0 / 0 Obtained (0%)</span>
             </div>
             <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden border border-wowborder">
@@ -458,7 +523,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-slate-800">
-          <input id="filter-search" type="text" oninput="renderChecklist()" placeholder="Search item, boss, or slot..." class="bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
+          <input id="filter-search" type="text" oninput="renderChecklist()" aria-label="Filter the checklist" placeholder="Filter by item, boss or slot…" class="bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
           <select id="filter-source" onchange="renderChecklist()" class="bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
             <option value="all">All Sources</option>
             <option value="Dungeon">Dungeon Drops</option>
@@ -476,9 +541,9 @@
             <option value="high">High XP Risk</option>
           </select>
           <select id="filter-scope" onchange="renderChecklist()" class="bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
-            <option value="equipped">Equipped Loadout (Active Char)</option>
-            <option value="all_char">All Pool Items (Active Char)</option>
-            <option value="duo">Duo Pool (Priest + Warrior)</option>
+            <option value="equipped">Equipped on this character</option>
+            <option value="all_char">Our picks this character can use</option>
+            <option value="duo">All our picks (everyone)</option>
           </select>
         </div>
       </div>
@@ -499,6 +564,44 @@
           </table>
         </div>
       </div>
+    </section>
+
+    <!-- =====================================================================
+         ITEMS: every wearable item from the game's own data
+         ===================================================================== -->
+    <section id="view-items" class="hidden space-y-4">
+      <div class="panel p-4 space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-lg font-bold text-wowgold">Items</h2>
+            <p id="items-stamp" class="text-xs text-slate-400">Loading item data…</p>
+          </div>
+          <div id="items-count" class="text-xs text-slate-400"></div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-6 gap-2">
+          <input id="items-q" type="search" autocomplete="off" aria-label="Search items by name" placeholder="Search by name…" oninput="itemsShown = 50; renderItems()"
+            class="col-span-2 bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
+          <select id="items-slot" aria-label="Slot" onchange="itemsShown = 50; renderItems()" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold"></select>
+          <select id="items-class" aria-label="Class" onchange="itemsShown = 50; renderItems()" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold"></select>
+          <select id="items-quality" aria-label="Quality" onchange="itemsShown = 50; renderItems()" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+            <option value="0">Any quality</option>
+            <option value="1">Uncommon and up</option>
+            <option value="2">Rare and up</option>
+            <option value="3">Epic and up</option>
+          </select>
+          <select id="items-sort" aria-label="Sort" onchange="itemsShown = 50; renderItems()" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+            <option value="score">Best match (rough)</option>
+            <option value="ilvl">Item level</option>
+            <option value="req">Required level</option>
+            <option value="name">Name</option>
+          </select>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="items-obtainable" type="checkbox" checked onchange="itemsShown = 50; renderItems()" class="accent-amber-500" />
+          Hide items a twink can't get (no level requirement but from high-level content)
+        </label>
+      </div>
+      <div id="items-list" class="panel divide-y divide-slate-800/70 overflow-hidden"></div>
     </section>
 
   </main>
@@ -534,6 +637,64 @@
       </div>
       <div id="group-body" class="space-y-4 text-xs text-slate-300"></div>
     </div>
+  </div>
+
+  <!-- New character: name, faction, race, class, level, role -->
+  <div id="newchar-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center p-3 sm:p-4 overflow-y-auto" onclick="if (event.target === this) closeNewCharacter()">
+    <form id="newchar-form" class="w-full max-w-lg bg-slatepanel border border-wowgold rounded-xl p-4 sm:p-5 space-y-4 shadow-2xl mt-6 sm:mt-10" onsubmit="event.preventDefault(); createCharacter();" role="dialog" aria-modal="true" aria-labelledby="newchar-title">
+      <div class="flex items-center justify-between">
+        <h3 id="newchar-title" class="font-serif text-base font-bold text-wowgold">New character</h3>
+        <button type="button" onclick="closeNewCharacter()" class="text-slate-400 hover:text-white text-sm w-8 h-8" aria-label="Close">✕</button>
+      </div>
+      <div class="space-y-1">
+        <label for="nc-name" class="block text-xs font-semibold text-slate-300">Name</label>
+        <input id="nc-name" type="text" maxlength="40" autocomplete="off" placeholder="First and surname, like Pastor Bedtime"
+          class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-slate-300">Faction</div>
+        <div class="grid grid-cols-2 gap-2" role="group" aria-label="Faction">
+          <button type="button" id="nc-faction-horde" class="pick-btn px-3 py-2 rounded-lg border border-wowborder text-sm font-semibold text-rose-200" onclick="ncSet('faction','horde')">Horde</button>
+          <button type="button" id="nc-faction-alliance" class="pick-btn px-3 py-2 rounded-lg border border-wowborder text-sm font-semibold text-sky-200" onclick="ncSet('faction','alliance')">Alliance</button>
+        </div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-slate-300">Race</div>
+        <div id="nc-races" class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="group" aria-label="Race"></div>
+      </div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-semibold text-slate-300">Class</div>
+        <div id="nc-classes" class="grid grid-cols-2 sm:grid-cols-3 gap-2" role="group" aria-label="Class"></div>
+        <p class="text-[11px] text-slate-500">Every class is offered for every race: the page doesn't check which pairs Forever allows.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="nc-level" class="block text-xs font-semibold text-slate-300">Level</label>
+          <input id="nc-level" type="number" min="1" max="60" value="19"
+            class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-wowgold" />
+        </div>
+        <div class="space-y-1">
+          <label for="nc-role" class="block text-xs font-semibold text-slate-300">Role</label>
+          <select id="nc-role" class="w-full bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-wowgold">
+            <option value="">Not sure yet</option>
+            <option>Healer</option>
+            <option>Tank</option>
+            <option>Damage</option>
+            <option>Flag carrier</option>
+          </select>
+        </div>
+      </div>
+      <p id="nc-error" class="hidden text-xs text-rose-300" role="alert"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeNewCharacter()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatecard border border-wowborder text-slate-200 hover:border-slate-500">Cancel</button>
+        <button id="nc-create" type="submit" class="px-4 py-2 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400">Create character</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Item detail: opened from search and the Items list -->
+  <div id="item-overlay" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-start justify-center sm:p-4 overflow-y-auto" onclick="if (event.target === this) closeItemPanel()">
+    <div id="item-panel" class="w-full sm:max-w-md bg-slatepanel border border-wowgold rounded-t-2xl sm:rounded-xl p-4 sm:p-5 space-y-3 shadow-2xl sm:mt-16" role="dialog" aria-modal="true" aria-label="Item"></div>
   </div>
 
   <script>
@@ -598,26 +759,88 @@
       ranged:   { label: 'Ranged',   col: 'weapon' }
     };
 
-    const CHARACTERS = {
-      priest: {
-        id: 'priest',
-        defaultName: 'Pastor Bedtime',
-        raceClass: 'Undead Priest',
-        role: 'Heavy Stamina-Hybrid Support',
-        baseStats: { hp: 235, mana: 345, stam: 24, int: 38, str: 20, agi: 18, spi: 40, armor: 0, crit: 3.5 },
-        isTauren: false,
-        usesMana: true
-      },
-      warrior: {
-        id: 'warrior',
-        defaultName: 'Tauren Warrior',
-        raceClass: 'Tauren Warrior',
-        role: 'Heavy Stamina / FC & Skirmish',
-        baseStats: { hp: 310, mana: 0, stam: 38, int: 15, str: 42, agi: 24, spi: 22, armor: 0, crit: 4.0 },
-        isTauren: true,
-        usesMana: false
-      }
+    // Classes and colors from client data (ChrClasses, 1.60.1.71309). focus: the stats the rough "best match"
+    // sort and the swap deltas look at; a planning aid, not a theorycraft.
+    const CLASSES = {
+      warrior: { name: 'Warrior', color: '#c69b6d', power: 'rage',   focus: ['stam', 'str', 'agi'] },
+      paladin: { name: 'Paladin', color: '#f48cba', power: 'mana',   focus: ['stam', 'str', 'int', 'heal'] },
+      hunter:  { name: 'Hunter',  color: '#aad372', power: 'mana',   focus: ['stam', 'agi', 'int'] },
+      rogue:   { name: 'Rogue',   color: '#fff468', power: 'energy', focus: ['stam', 'agi', 'str'] },
+      priest:  { name: 'Priest',  color: '#ffffff', power: 'mana',   focus: ['stam', 'int', 'heal'] },
+      shaman:  { name: 'Shaman',  color: '#0070dd', power: 'mana',   focus: ['stam', 'int', 'heal', 'str'] },
+      mage:    { name: 'Mage',    color: '#3fc7eb', power: 'mana',   focus: ['stam', 'int', 'sp'] },
+      warlock: { name: 'Warlock', color: '#8788ee', power: 'mana',   focus: ['stam', 'int', 'sp'] },
+      druid:   { name: 'Druid',   color: '#ff7c0a', power: 'mana',   focus: ['stam', 'int', 'heal', 'agi'] },
     };
+    // Playable races from client data (ChrRaces: FactionID and PlayableRaceBit, 71309). Keys fit the database's
+    // race check (^[a-z_]{3,20}$). The Skyborne have no icon on Blizzard's icon server; they show the class icon.
+    const RACES = {
+      orc:                 { name: 'Orc',                 faction: 'horde',    icon: 'achievement_character_orc_male' },
+      undead:              { name: 'Undead',              faction: 'horde',    icon: 'achievement_character_undead_male' },
+      tauren:              { name: 'Tauren',              faction: 'horde',    icon: 'achievement_character_tauren_male' },
+      troll:               { name: 'Troll',               faction: 'horde',    icon: 'achievement_character_troll_male' },
+      windshaper_skyborne: { name: 'Windshaper Skyborne', faction: 'horde',    icon: null },
+      human:               { name: 'Human',               faction: 'alliance', icon: 'achievement_character_human_male' },
+      dwarf:               { name: 'Dwarf',               faction: 'alliance', icon: 'achievement_character_dwarf_male' },
+      night_elf:           { name: 'Night Elf',           faction: 'alliance', icon: 'achievement_character_nightelf_male' },
+      gnome:               { name: 'Gnome',               faction: 'alliance', icon: 'achievement_character_gnome_male' },
+      high_order_skyborne: { name: 'High Order Skyborne', faction: 'alliance', icon: null },
+    };
+    // Base stats (no gear) from the first hand-typed draft, unverified, and known only for these two pairs. Any
+    // other character shows what its gear and buffs add, labelled so, until base stats come from the in-game
+    // export (WoW repo FUTURE_WORK P-29).
+    const BASE_STATS = {
+      undead_priest:  { hp: 235, mana: 345, stam: 24, int: 38, str: 20, agi: 18, spi: 40, armor: 0, crit: 3.5 },
+      tauren_warrior: { hp: 310, mana: 0,   stam: 38, int: 15, str: 42, agi: 24, spi: 22, armor: 0, crit: 4.0 },
+    };
+    const NO_BASE = { hp: 0, mana: 0, stam: 0, int: 0, str: 0, agi: 0, spi: 0, armor: 0, crit: 0 };
+    // The two builds seeded in supabase/schema.sql, used until the database answers and for rows without a class.
+    const SEEDED = {
+      priest:  { name: 'Pastor Bedtime', class: 'priest',  race: 'undead', profile: 'Healer', level: 18 },
+      warrior: { name: 'Tauren Warrior', class: 'warrior', race: 'tauren', profile: 'Flag carrier', level: 19 },
+    };
+
+    // Every build in the group, from the characters table. Filled by setCharacter().
+    const CHARACTERS = {};
+    function setCharacter(r) {
+      const seed = SEEDED[r.id] || {};
+      const cls = CLASSES[r.class] ? r.class : (seed.class || 'warrior');
+      const race = RACES[r.race] ? r.race : (seed.race || null);
+      const base = BASE_STATS[`${race}_${cls}`];
+      CHARACTERS[r.id] = {
+        id: r.id, class: cls, race, profile: r.profile || seed.profile || '',
+        defaultName: seed.name || 'New character',
+        raceClass: `${race ? RACES[race].name + ' ' : ''}${CLASSES[cls].name}`,
+        baseStats: base || NO_BASE, baseKnown: !!base,
+        isTauren: race === 'tauren',
+        usesMana: CLASSES[cls].power === 'mana',
+        power: CLASSES[cls].power,
+      };
+      if (!(r.id in state.names)) state.names[r.id] = r.name || seed.name || 'New character';
+      if (r.name) state.names[r.id] = r.name;
+      if (r.level) state.levels[r.id] = r.level; else if (!(r.id in state.levels)) state.levels[r.id] = seed.level || 19;
+      state.equipped[r.id] ||= clone(DEFAULT_EQUIPPED[r.id] || {});
+      state.enchants[r.id] ||= clone(DEFAULT_ENCHANTS[r.id] || {});
+      state.ownedByChar[r.id] ||= {};
+      if ('owner_id' in r) group.owners[r.id] = r.owner_id;
+    }
+    function removeCharacter(id) {
+      delete CHARACTERS[id];
+      ['names', 'levels', 'equipped', 'enchants', 'ownedByChar'].forEach(k => delete state[k][id]);
+      delete group.owners[id];
+      if (state.char === id) state.char = defaultCharId();
+    }
+    // Your own characters first, then everyone else's, each by name.
+    function sortedCharIds() {
+      return Object.keys(CHARACTERS).sort((a, b) =>
+        ((group.owners[b] === signedInAs) - (group.owners[a] === signedInAs)) ||
+        String(state.names[a]).localeCompare(String(state.names[b])));
+    }
+    function defaultCharId() { return sortedCharIds()[0] || null; }
+    const charName = id => state.names[id] || 'Character';
+    const classOf = id => CHARACTERS[id] ? CHARACTERS[id].class : null;
+    // Twinks plan for the level-19 bracket, so a level-18 character still sees its level-19 gear.
+    const planLevel = id => Math.max(19, state.levels[id] || 19);
 
     const ENCHANTS = {
       head: [
@@ -1233,29 +1456,178 @@
     const LOCAL_KEY = 'twink_planner_prefs_v1';   // localStorage name, not a secret. gitleaks:allow
     const clone = o => JSON.parse(JSON.stringify(o));
 
+    /* ---------------- The game's own item data (docs/data/items.json, generated from the client) ----------------
+       Loaded once at start. Each hand-typed pick above is matched to its client item by name: client data
+       wins for stats, quality, item level and required level (data/README.md "Labels"); a healing or spell
+       power line client data lacks keeps the draft's number (A3: those "Equip:" lines are often missing).
+       A pick with no client match keeps its draft values and is marked unverified. */
+    let INV = null;          // Map: item id (string) -> normalized client item
+    let INV_META = null;     // { client_build, generated, stat_keys, classes }
+    const DRAFT_BY_GEN = new Map();   // client item id -> pick key, so search and picks share one id
+    const BIND = { BoP: 'Bind on Pickup', BoE: 'Bind on Equip', 'no bind': '', 'quest item': 'Quest Item' };
+    const QUALITY_RANK = { poor: 0, common: 0, uncommon: 1, rare: 2, epic: 3, legendary: 4, artifact: 4 };
+
+    function normStats(s) {
+      const out = {};
+      for (const [k, v] of Object.entries(s || {})) {
+        if (k === 'spell_power') { out.heal = (out.heal || 0) + v; out.sp = (out.sp || 0) + v; }   // A11: damage and healing
+        else out[k] = (out[k] || 0) + v;
+      }
+      return out;
+    }
+    const SOURCE_KIND = { drop: 'Drop', quest: 'Quest', vendor: 'Vendor' };
+    function fromClient(g) {
+      const sources = g.sources || [];
+      return {
+        id: String(g.id), genId: g.id, name: g.name, quality: g.quality, ilvl: g.ilvl, reqLevel: g.req,
+        slot: g.slots[0], slots: g.slots, inv: g.inv, isTwoHand: g.inv === 'two-hand',
+        armorType: g.sub, binding: BIND[g.bind] ?? g.bind, bind: g.bind,
+        stats: normStats(g.stats), usable: g.usable, icon: g.icon, effects: g.effects || [],
+        dmg: g.dmg || null, speed: g.speed || null, unique: !!g.unique, skill: g.skill || null,
+        sources, labels: g.labels || {}, generated: true,
+        // A10: many BoP drops from high content have no level requirement (0, sometimes 1); a twink can't get
+        // them. BoE ones can come from the auction house, so they stay.
+        obtainable: !(g.bind === 'BoP' && g.req <= 1 && g.ilvl > 30 && !sources.length && !g.skill),
+        sourceType: sources.length ? (SOURCE_KIND[sources[0].kind] || 'Source') : '',
+        sourceDetail: sources.length
+          ? sources.map(s => [s.dungeon, s.npc, s.quest].filter(Boolean).join(' — ') || SOURCE_KIND[s.kind]).join('; ')
+          : 'Not in our data yet',
+        xpRisk: null, xpNote: '',
+      };
+    }
+    // Developer test items the generator's junk filter misses (reported to the inventory chat, 2026-12-04).
+    const DEV_ITEM = /^QA|\bCritical Testing\b|^Alex's Ring of Audacity$|^PVP Plate Helm /;
+
+    function enrichPicks() {
+      const byName = new Map();
+      for (const g of INV.values()) (byName.get(g.name) || byName.set(g.name, []).get(g.name)).push(g);
+      const family = s => s.replace(/[12]$/, '');
+      for (const [key, it] of Object.entries(ITEMS)) {
+        const cands = byName.get(it.name) || [];
+        const g = cands.find(c => c.slots.some(s => family(s) === family(it.slot)) && c.reqLevel <= 19) ||
+                  cands.find(c => c.slots.some(s => family(s) === family(it.slot))) || null;
+        if (!g) { it.unverified = true; continue; }
+        DRAFT_BY_GEN.set(g.id, key);
+        const stats = { ...g.stats };
+        it.draftOnly = [];
+        for (const k of ['heal', 'sp', 'mp5']) if (!stats[k] && it.stats[k]) { stats[k] = it.stats[k]; it.draftOnly.push(k); }
+        Object.assign(it, {
+          genId: g.genId, icon: g.icon, quality: g.quality, ilvl: g.ilvl, reqLevel: g.reqLevel, binding: g.binding,
+          armorType: g.armorType, isTwoHand: g.isTwoHand, inv: g.inv, slots: g.slots, usable: g.usable,
+          stats, effects: g.effects, dmg: g.dmg, speed: g.speed, sources: g.sources, labels: g.labels,
+          equipText: '', useText: '', obtainable: true,
+        });
+      }
+    }
+
+    async function loadInventory() {
+      try {
+        const res = await fetch('data/items.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json();
+        INV_META = { client_build: j.client_build, generated: j.generated, stat_keys: j.stat_keys || {}, classes: j.classes || {} };
+        INV = new Map(j.items.filter(g => !DEV_ITEM.test(g.name)).map(g => [String(g.id), fromClient(g)]));
+        enrichPicks();
+      } catch (e) {
+        console.warn('Item data did not load; showing the hand-typed picks only.', e);
+        INV = new Map();
+        INV_META = { client_build: null, generated: null, stat_keys: {}, classes: {}, failed: true };
+      }
+      fillItemFilters();
+      renderAll();
+    }
+
+    // Look up an item by pick key or client id.
+    function getItem(id) {
+      if (!id) return null;
+      return ITEMS[id] || (INV && INV.get(String(id))) || null;
+    }
+    // The id a client item is stored under: its pick key when it is one of our picks.
+    const itemKey = it => (it.genId != null && DRAFT_BY_GEN.get(it.genId)) || it.id;
+
+    // Can this character wear it? Client data's per-class level (weapon and armor skills) when known, else the
+    // pick's hand-typed class list. A12: shamans get no off-hand weapon until a source says when they can.
+    function canWear(item, charId, slotKey = null) {
+      const ch = CHARACTERS[charId];
+      if (!item || !ch) return false;
+      const lvl = planLevel(charId);
+      if (item.usable) {
+        const from = item.usable[ch.class];
+        if (from == null || from > lvl) return false;
+      } else if (!(item.classes || []).some(c => c === ch.class || c === charId)) return false;
+      if ((item.reqLevel || 0) > lvl) return false;
+      if (slotKey === 'offhand' && item.inv === 'one-hand') {
+        const dw = INV_META && INV_META.classes[ch.class] && INV_META.classes[ch.class]['Dual Wield'];
+        if (!dw || dw.level > lvl || ch.class === 'shaman') return false;
+      }
+      return true;
+    }
+    function fitsSlot(item, slotKey) {
+      const fam = s => s.replace(/[12]$/, '');
+      const slots = item.slots || [item.slot];
+      return slots.some(s => s === slotKey || fam(s) === fam(slotKey));
+    }
+
+    // Rough fit for a class: its focus stats count 1.5x. Used only to sort lists.
+    const STAT_WEIGHT = { stam: 1, int: 0.8, spi: 0.4, str: 0.8, agi: 0.8, heal: 0.45, sp: 0.6, mp5: 1.2, ap: 0.4,
+      armor: 0.01, crit_rating: 1, hit_rating: 1, def_rating: 0.6, dodge_rating: 0.8, hp5: 1 };
+    function scoreFor(item, cls) {
+      const focus = (CLASSES[cls] || CLASSES.warrior).focus;
+      let s = 0;
+      for (const [k, v] of Object.entries(item.stats || {})) {
+        const w = STAT_WEIGHT[k] || 0;
+        s += v * w * (focus.includes(k) ? 1.5 : 0.4);
+      }
+      return s + (item.ilvl || 0) * 0.02;
+    }
+
+    /* Icons: Blizzard's own icon server (render.worldofwarcraft.com), the one its armory uses. Names come from
+       client data (data/README.md A6). A name the server doesn't have falls back to the question mark. */
+    const ICON_CDN = 'https://render.worldofwarcraft.com/us/icons/';
+    const ICON_FALLBACK = 'inv_misc_questionmark';
+    function iconImg(name, px = 36, cls = '') {
+      const size = px > 36 ? 56 : 36;
+      const safe = String(name || ICON_FALLBACK).toLowerCase().replace(/[^a-z0-9_]/g, '') || ICON_FALLBACK;
+      return `<img data-icon src="${ICON_CDN}${size}/${safe}.jpg" width="${px}" height="${px}" alt="" loading="lazy" decoding="async"
+        class="icon ${cls}" style="width:${px}px;height:${px}px" onerror="this.onerror=null;this.src='${ICON_CDN}${size}/${ICON_FALLBACK}.jpg'">`;
+    }
+    const itemIcon = (item, px = 36, cls = '') => iconImg(item && item.icon, px, `icon-q-${item ? item.quality : 'common'} ${cls}`);
+    const classIcon = (cls, px = 28, extra = '') => iconImg('classicon_' + cls, px, extra);
+    function charIcon(id, px = 28, extra = '') {
+      const ch = CHARACTERS[id];
+      if (!ch) return iconImg(ICON_FALLBACK, px, extra);
+      return `<span class="relative inline-block shrink-0" style="width:${px}px;height:${px}px">${classIcon(ch.class, px, extra)}
+        <span class="absolute inset-0 rounded-[5px] pointer-events-none" style="box-shadow:0 0 0 1.5px ${CLASSES[ch.class].color}"></span></span>`;
+    }
+
     let state = {
       char: 'priest',
-      view: 'paperdoll',
+      view: 'home',
       selectedSlot: 'head',
       dungeon: 'dm',
-      dungeonMode: 'duo',
+      dungeonMode: 'char',
       buffs: { campChair: true, fort: true, rumsey: false, elixirFort: false },
-      names: { priest: 'Pastor Bedtime', warrior: 'Tauren Warrior' },
-      levels: { priest: 18, warrior: 19 },
-      equipped: clone(DEFAULT_EQUIPPED),
-      enchants: clone(DEFAULT_ENCHANTS),
-      ownedByChar: { priest: {}, warrior: {} },
+      names: {},
+      levels: {},
+      equipped: {},
+      enchants: {},
+      ownedByChar: {},
       // Owned items are tracked per character; the UI shows the active character's.
       get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
     };
+    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'items'];
+    let wantedChar = null;
 
     function loadLocal() {
       try {
         const p = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
         ['char', 'view', 'selectedSlot', 'dungeon', 'dungeonMode'].forEach(k => { if (typeof p[k] === 'string') state[k] = p[k]; });
-        if (!CHARACTERS[state.char]) state.char = 'priest';
+        wantedChar = state.char;   // may be a build the database hasn't sent yet; loadShared picks it up
+        if (!CHARACTERS[state.char]) state.char = defaultCharId();
+        if (!VIEWS.includes(state.view)) state.view = 'home';
         if (!SLOTS[state.selectedSlot]) state.selectedSlot = 'head';
         if (!DUNGEONS[state.dungeon]) state.dungeon = 'dm';
+        state.dungeonMode = ['all', 'duo'].includes(state.dungeonMode) ? 'all' : 'char';   // older saves: 'priest', 'warrior', 'duo'
         if (p.buffs) state.buffs = { ...state.buffs, ...p.buffs };
       } catch (e) { console.warn('Local prefs load failed:', e); }
     }
@@ -1302,10 +1674,11 @@
 
     // "Live data synced 9:20 PM": the last successful load or Realtime event, so a stale
     // connection or a paused project shows its age (P-6 (6)).
+    // Shown in the header on wide screens and in the account menu everywhere.
     function markSynced() {
-      const el = document.getElementById('sync-time');
-      el.textContent = 'Live data synced ' + time12(new Date());
-      el.classList.remove('hidden');
+      const text = 'Live data synced ' + time12(new Date());
+      document.getElementById('sync-time').textContent = text;
+      document.getElementById('sync-time-menu').textContent = text;
     }
 
     function setSync(label, tone) {
@@ -1317,7 +1690,11 @@
         bad: 'border-rose-700 text-rose-300 bg-rose-950/60',
         idle: 'border-slate-700 text-slate-400'
       };
-      el.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold border ' + (tones[tone] || tones.idle);
+      el.className = 'hidden lg:inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold border ' + (tones[tone] || tones.idle);
+      const dots = { ok: 'bg-emerald-400', warn: 'bg-amber-400', bad: 'bg-rose-500', idle: 'bg-slate-500' };
+      const dot = document.getElementById('sync-dot');
+      dot.className = 'absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-obsidian pointer-events-none ' + (dots[tone] || dots.idle);
+      dot.title = label;
     }
 
     function showLogin(msg, withForm = true) {
@@ -1371,12 +1748,13 @@
       clearInterval(waitTimer); waitTimer = null;
       group = { isAdmin: false, members: [], requests: [], owners: {}, editors: {} };
       document.getElementById('btn-group').classList.add('hidden');
-      document.getElementById('access-badge').classList.add('hidden');
       document.getElementById('join-banner').classList.add('hidden');
-      document.getElementById('sync-time').classList.add('hidden');
+      document.getElementById('sync-time').textContent = '';
+      document.getElementById('sync-time-menu').textContent = '';
       closeGroup();
       if (channel) { sb.removeChannel(channel); channel = null; }
-      document.getElementById('user-email').textContent = '';
+      document.getElementById('user-email').textContent = 'Not signed in';
+      document.getElementById('user-initial').textContent = '?';
       document.getElementById('btn-signout').classList.add('hidden');
       document.getElementById('login-signout').classList.add('hidden');
       setSync('Offline', 'idle');
@@ -1388,6 +1766,7 @@
       signedInAs = session.user.id;
       const who = displayNameOf(session.user);
       document.getElementById('user-email').textContent = who;
+      document.getElementById('user-initial').textContent = (who.trim()[0] || '?').toUpperCase();
       document.getElementById('btn-signout').classList.remove('hidden');
       document.getElementById('login-signout').classList.remove('hidden');
       showLogin('Loading shared plan…', false);
@@ -1457,6 +1836,7 @@
         if (!r.error) group.requests = r.data;
       }
       document.getElementById('user-email').textContent = me.display_name + (group.isAdmin ? ' (admin)' : '');
+      document.getElementById('user-initial').textContent = (me.display_name.trim()[0] || '?').toUpperCase();
       document.getElementById('btn-group').classList.remove('hidden');
       const pend = document.getElementById('group-pending');
       pend.textContent = group.requests.length;
@@ -1469,7 +1849,7 @@
 
     async function loadShared() {
       const [c, s, o] = await Promise.all([
-        sb.from('characters').select('id,name,level,owner_id'),
+        sb.from('characters').select('id,name,class,race,profile,level,owner_id'),
         sb.from('slots').select('char_id,slot,equipped_item,enchant'),
         sb.from('owned').select('char_id,item_id')
       ]);
@@ -1477,12 +1857,15 @@
       if (err) { showLogin('Could not load the shared plan: ' + err.message, false); setSync('Error', 'bad'); return false; }
       if (!(await loadGroup())) { showLogin('Could not load the group list. Reload the page.', false); setSync('Error', 'bad'); return false; }
 
-      state.equipped = clone(DEFAULT_EQUIPPED);
-      state.enchants = clone(DEFAULT_ENCHANTS);
-      state.ownedByChar = { priest: {}, warrior: {} };
+      // Rebuild every build from the database: a character deleted elsewhere disappears here too.
+      const keep = state.char;
+      Object.keys(CHARACTERS).forEach(removeCharacter);
+      state.equipped = {}; state.enchants = {}; state.ownedByChar = {};
       c.data.forEach(applyCharacterRow);
       s.data.forEach(applySlotRow);
       o.data.forEach(r => applyOwnedRow(r, true));
+      state.char = [wantedChar, keep].find(id => id && CHARACTERS[id]) || defaultCharId();
+      wantedChar = null;
       markSynced();
       updateHeaderUI();
       renderAll();
@@ -1490,14 +1873,14 @@
     }
 
     function applyCharacterRow(r) {
-      if (!CHARACTERS[r.id]) return;   // characters this page doesn't know yet (Sprint 2 adds "add character")
-      state.names[r.id] = r.name;
-      state.levels[r.id] = r.level;
-      if ('owner_id' in r) group.owners[r.id] = r.owner_id;
+      // The database checks ids against this too; checked again because ids go into click handlers.
+      if (!r || typeof r.id !== 'string' || !/^[a-z0-9_-]{2,40}$/.test(r.id)) return;
+      setCharacter(r);
     }
 
     function applySlotRow(r) {
       if (!CHARACTERS[r.char_id] || !SLOTS[r.slot]) return;
+      state.equipped[r.char_id] ||= {}; state.enchants[r.char_id] ||= {};
       if (r.equipped_item !== null) state.equipped[r.char_id][r.slot] = r.equipped_item;
       if (r.enchant !== null) state.enchants[r.char_id][r.slot] = r.enchant;
     }
@@ -1517,7 +1900,11 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, regroup)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'build_editors' }, regroup)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'join_requests' }, regroup)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { if (p.new && p.new.id) applyCharacterRow(p.new); rerender(); })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => {
+          if (p.eventType === 'DELETE') { if (p.old && p.old.id) removeCharacter(p.old.id); }
+          else if (p.new && p.new.id) applyCharacterRow(p.new);
+          rerender();
+        })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'slots' }, p => { if (p.new && p.new.slot) applySlotRow(p.new); rerender(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'owned' }, p => {
           if (p.eventType === 'DELETE') applyOwnedRow(p.old, false); else applyOwnedRow(p.new, true);
@@ -1565,6 +1952,79 @@
       if (error) writeFailed(error);
     }
 
+    /* ---- New character ---- */
+    const nc = { faction: 'horde', race: null, class: null };
+    function openNewCharacter() {
+      closeMenus();
+      if (!signedInAs) { showToast('Sign in first.'); return; }
+      Object.assign(nc, { faction: 'horde', race: null, class: null });
+      document.getElementById('nc-name').value = '';
+      document.getElementById('nc-level').value = 19;
+      document.getElementById('nc-role').value = '';
+      document.getElementById('nc-error').classList.add('hidden');
+      renderNewCharacter();
+      document.getElementById('newchar-overlay').classList.remove('hidden');
+      document.getElementById('nc-name').focus();
+    }
+    function closeNewCharacter() { document.getElementById('newchar-overlay').classList.add('hidden'); }
+    function ncSet(k, v) {
+      nc[k] = v;
+      if (k === 'faction' && nc.race && RACES[nc.race].faction !== v) nc.race = null;
+      renderNewCharacter();
+    }
+    function renderNewCharacter() {
+      ['horde', 'alliance'].forEach(f => document.getElementById('nc-faction-' + f).setAttribute('aria-pressed', String(nc.faction === f)));
+      document.getElementById('nc-races').innerHTML = Object.entries(RACES).filter(([, r]) => r.faction === nc.faction).map(([id, r]) => `
+        <button type="button" class="pick-btn flex items-center gap-2 px-2 py-1.5 rounded-lg border border-wowborder text-left text-xs font-semibold text-slate-200 min-w-0"
+          aria-pressed="${nc.race === id}" onclick="ncSet('race','${id}')">
+          ${r.icon ? iconImg(r.icon, 28) : iconImg(nc.class ? 'classicon_' + nc.class : ICON_FALLBACK, 28)}
+          <span class="truncate">${r.name}</span>
+        </button>`).join('');
+      document.getElementById('nc-classes').innerHTML = Object.entries(CLASSES).map(([id, c]) => `
+        <button type="button" class="pick-btn flex items-center gap-2 px-2 py-1.5 rounded-lg border border-wowborder text-left text-xs font-semibold min-w-0"
+          style="color:${c.color}" aria-pressed="${nc.class === id}" onclick="ncSet('class','${id}')">
+          ${classIcon(id, 28)}<span class="truncate">${c.name}</span>
+        </button>`).join('');
+    }
+    function ncError(msg) {
+      const el = document.getElementById('nc-error');
+      el.textContent = msg; el.classList.remove('hidden');
+    }
+    // Ids match the database check ^[a-z0-9_-]{2,40}$; random so two people creating at once never collide.
+    const newCharId = () => 'c-' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => (b % 36).toString(36)).join('');
+    async function createCharacter() {
+      const name = document.getElementById('nc-name').value.trim().slice(0, 40);
+      const level = Math.min(60, Math.max(1, parseInt(document.getElementById('nc-level').value, 10) || 19));
+      const profile = document.getElementById('nc-role').value.slice(0, 40) || null;
+      if (!name) return ncError('Give the character a name.');
+      if (!nc.race) return ncError('Pick a race.');
+      if (!nc.class) return ncError('Pick a class.');
+      if (!sb || !signedInAs) return ncError('Not connected. Reload and sign in.');
+      const row = { id: newCharId(), name, class: nc.class, race: nc.race, profile, level, owner_id: signedInAs };
+      const btn = document.getElementById('nc-create');
+      btn.disabled = true;
+      const { error } = await sb.from('characters').insert(row);
+      btn.disabled = false;
+      if (error) return ncError('Could not create it: ' + error.message);
+      setCharacter(row);
+      closeNewCharacter();
+      state.char = row.id; state.view = 'paperdoll'; state.selectedSlot = 'head';
+      saveLocal(); updateHeaderUI(); renderAll();
+      showToast(`${name} created. Pick gear slot by slot.`);
+    }
+
+    async function deleteCharacter(id) {
+      if (!CHARACTERS[id] || group.owners[id] !== signedInAs) { showToast('Only the owner can delete a character.'); return; }
+      if (!confirm(`Delete ${charName(id)}? Its gear plan and looted list are deleted for everyone in the group. This can't be undone.`)) return;
+      const { error } = await sb.from('characters').delete().eq('id', id);
+      if (error) { showToast('Could not delete: ' + error.message); return; }
+      const name = charName(id);
+      removeCharacter(id);
+      state.view = 'home';
+      saveLocal(); updateHeaderUI(); renderAll();
+      showToast(`${name} deleted.`);
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -1605,8 +2065,8 @@
 
     function calculateStats(charId) {
       const char = CHARACTERS[charId];
-      const eq = state.equipped[charId];
-      const en = state.enchants[charId];
+      const eq = state.equipped[charId] || {};
+      const en = state.enchants[charId] || {};
 
       const totals = {
         stam: char.baseStats.stam,
@@ -1626,21 +2086,23 @@
       if (state.buffs.rumsey) totals.stam += 15; // Rumsey Rum Black Label, item 21151 (spell 25804: +15 Stamina)
       if (state.buffs.elixirFort) totals.bonusHp += 27; // Elixir of Minor Fortitude, item 2458 (spell 2378: +27 max health)
 
-      const mhItem = ITEMS[eq.mainhand];
+      const mhItem = getItem(eq.mainhand);
       const is2H = !!(mhItem && mhItem.isTwoHand);
 
       let ilvlSum = 0;
       let ilvlCount = 0;
       let gs = 0;
+      let filled = 0;
 
       Object.keys(SLOTS).forEach(slotKey => {
         if (slotKey === 'offhand' && is2H) return;
-        const item = ITEMS[eq[slotKey]];
+        const item = getItem(eq[slotKey]);
         if (item) {
+          filled++;
           if (slotKey !== 'shirt' && slotKey !== 'tabard') {
             ilvlSum += (item.ilvl || 18);
             ilvlCount++;
-            gs += Math.round((item.ilvl || 18) * (item.quality === 'rare' ? 0.55 : 0.4));
+            gs += Math.round((item.ilvl || 18) * (QUALITY_RANK[item.quality] >= 2 ? 0.55 : 0.4));
           }
           if (item.stats) {
             Object.entries(item.stats).forEach(([k, v]) => {
@@ -1670,8 +2132,8 @@
       totals.armor += totals.agi * 2;
       totals.crit = +(totals.crit + (char.usesMana ? totals.int * 0.06 : totals.agi * 0.12)).toFixed(1);
 
-      const avgIlvl = ilvlCount ? Math.round(ilvlSum / ilvlCount) : 18;
-      return { ...totals, totalHp, totalMana, is2H, avgIlvl, gs };
+      const avgIlvl = ilvlCount ? Math.round(ilvlSum / ilvlCount) : 0;
+      return { ...totals, totalHp, totalMana, is2H, avgIlvl, gs, filled };
     }
 
     /* =========================================================================
@@ -1685,7 +2147,7 @@
     // A real button next to every item, so stats are reachable by tap and keyboard,
     // not only by mouse hover (P-19). Found by role in the Playwright tests.
     function infoButton(itemId) {
-      const item = ITEMS[itemId];
+      const item = getItem(itemId);
       if (!item) return '';
       return `<button type="button" class="info-btn" aria-expanded="false" aria-controls="wow-tooltip"
         aria-label="Show stats for ${esc(item.name)}" onclick="event.stopPropagation(); toggleTooltipFor(this, '${itemId}')">i</button>`;
@@ -1729,59 +2191,81 @@
       moveTooltip(event);
     }
 
-    function fillTooltip(itemId, slotKeyForEnchant = null) {
-      const item = ITEMS[itemId];
-      if (!item) return false;
-
-      let enchantLine = '';
-      if (slotKeyForEnchant) {
-        const enchId = state.enchants[state.char][slotKeyForEnchant];
-        const ench = (ENCHANTS[slotKeyForEnchant] || []).find(e => e.id === enchId);
-        if (ench && ench.id !== 'none') {
-          enchantLine = `<div class="text-wowEnchant mt-1">${ench.name}</div>`;
-        }
-      }
-
+    // Tooltip text for any item (pick or client item). Names, numbers and texts come from our data files.
+    const PRIMARY = [['stam', 'Stamina'], ['int', 'Intellect'], ['str', 'Strength'], ['agi', 'Agility'], ['spi', 'Spirit']];
+    const SKIP_IN_LIST = new Set(['armor', 'stam', 'int', 'str', 'agi', 'spi', 'heal', 'sp', 'mp5']);
+    const slotLabel = item => {
+      const s = item.slot || '';
+      if (item.inv === 'two-hand') return 'Two-Hand';
+      if (item.inv === 'one-hand') return 'One-Hand';
+      if (/^finger/.test(s)) return 'Finger';
+      if (/^trinket/.test(s)) return 'Trinket';
+      return SLOTS[s]?.label || s;
+    };
+    function xpBadgeFor(item) {
+      if (item.xpRisk === 'safe') return '<span class="text-emerald-400 font-semibold">0-XP Safe</span>';
+      if (item.xpRisk === 'caution') return '<span class="text-amber-400 font-semibold">Pre-19 Quest / Exploration</span>';
+      if (item.xpRisk === 'high') return '<span class="text-rose-400 font-semibold">High XP Risk</span>';
+      return '';
+    }
+    function tooltipHTML(item, enchantLine = '', withClose = true) {
+      const st = item.stats || {};
+      const statName = k => (INV_META && INV_META.stat_keys[k]) || k.replace(/_/g, ' ');
       const lines = [];
-      if (item.stats.armor) lines.push(`<div class="text-white">${item.stats.armor} Armor</div>`);
-      if (item.stats.stam) lines.push(`<div class="text-white">+${item.stats.stam} Stamina</div>`);
-      if (item.stats.int) lines.push(`<div class="text-white">+${item.stats.int} Intellect</div>`);
-      if (item.stats.str) lines.push(`<div class="text-white">+${item.stats.str} Strength</div>`);
-      if (item.stats.agi) lines.push(`<div class="text-white">+${item.stats.agi} Agility</div>`);
-      if (item.stats.spi) lines.push(`<div class="text-white">+${item.stats.spi} Spirit</div>`);
-      if (item.stats.heal) lines.push(`<div class="text-wowEnchant">Equip: Increases healing done by spells by up to ${item.stats.heal}.</div>`);
-      if (item.stats.sp) lines.push(`<div class="text-wowEnchant">Equip: Increases damage done by spells by up to ${item.stats.sp}.</div>`);
-      if (item.stats.mp5) lines.push(`<div class="text-wowEnchant">Equip: Restores ${item.stats.mp5} mana per 5 sec.</div>`);
-      if (item.equipText) lines.push(`<div class="text-wowEnchant">${item.equipText}</div>`);
-      if (item.useText) lines.push(`<div class="text-wowEnchant">${item.useText}</div>`);
-
-      const xpBadge = item.xpRisk === 'safe'
-        ? `<span class="text-emerald-400 font-semibold">0-XP Safe</span>`
-        : item.xpRisk === 'caution'
-          ? `<span class="text-amber-400 font-semibold">Pre-19 Quest / Exploration</span>`
-          : `<span class="text-rose-400 font-semibold">High XP Risk</span>`;
-
-      tooltipEl.innerHTML = `
+      if (st.armor) lines.push(`<div class="text-white">${st.armor} Armor</div>`);
+      PRIMARY.forEach(([k, n]) => { if (st[k]) lines.push(`<div class="text-white">${st[k] > 0 ? '+' : ''}${st[k]} ${n}</div>`); });
+      Object.entries(st).filter(([k]) => !SKIP_IN_LIST.has(k)).forEach(([k, v]) =>
+        lines.push(`<div class="text-white">${v > 0 ? '+' : ''}${v} ${esc(statName(k))}</div>`));
+      const draftTag = k => (item.draftOnly || []).includes(k) ? ' <span class="text-amber-300">(draft, unverified)</span>' : '';
+      if (st.heal) lines.push(`<div class="text-wowEnchant">Equip: Increases healing done by spells by up to ${st.heal}.${draftTag('heal')}</div>`);
+      if (st.sp) lines.push(`<div class="text-wowEnchant">Equip: Increases damage done by spells by up to ${st.sp}.${draftTag('sp')}</div>`);
+      if (st.mp5) lines.push(`<div class="text-wowEnchant">Equip: Restores ${st.mp5} mana per 5 sec.${draftTag('mp5')}</div>`);
+      const TRIGGER = { use: 'Use', learn: 'Use', 'chance on hit': 'Chance on hit', equip: 'Equip' };
+      (item.effects || []).forEach(e => lines.push(`<div class="text-wowEnchant">${TRIGGER[e.trigger] || 'Equip'}: ${esc(e.text || e.name)}${e.text_incomplete ? ' <span class="text-slate-400">(text incomplete in client data)</span>' : ''}</div>`));
+      if (item.equipText) lines.push(`<div class="text-wowEnchant">${esc(item.equipText)}</div>`);
+      if (item.useText) lines.push(`<div class="text-wowEnchant">${esc(item.useText)}</div>`);
+      const dmg = item.dmg ? `<div class="flex justify-between text-white text-[11px]"><span>${item.dmg.min} - ${item.dmg.max} Damage</span><span>Speed ${Number(item.speed || 0).toFixed(2)}</span></div>
+        <div class="text-white text-[11px]">(${Number(item.dmg.dps).toFixed(1)} damage per second)</div>` : '';
+      const src = item.sourceDetail || 'Source not in our data yet';
+      const xp = xpBadgeFor(item);
+      const note = item.xpNote ? xpNoteFor(item) : '';
+      const label = item.sources && item.sources[0] && item.sources[0].label;
+      return `
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-sm q-${item.quality}">${item.name}</span>
-          <span class="flex items-center gap-2">
-            <span class="text-[10px] text-amber-300/80">iLvl ${item.ilvl || 18}</span>
-            <button type="button" class="tt-close items-center justify-center w-7 h-7 rounded text-slate-300 hover:text-white border border-slate-700" aria-label="Close stats" onclick="closeTooltip()">✕</button>
+          <span class="flex items-center gap-2 min-w-0">${itemIcon(item, 36)}<span class="font-bold text-sm q-${item.quality}">${esc(item.name)}</span></span>
+          <span class="flex items-center gap-2 shrink-0">
+            <span class="text-[10px] text-amber-300/80">iLvl ${item.ilvl || '?'}</span>
+            ${withClose ? '<button type="button" class="tt-close items-center justify-center w-7 h-7 rounded text-slate-300 hover:text-white border border-slate-700" aria-label="Close stats" onclick="closeTooltip()">✕</button>' : ''}
           </span>
         </div>
-        <div class="text-slate-300 text-[11px]">${item.binding}</div>
+        ${item.binding ? `<div class="text-slate-300 text-[11px] mt-1">${esc(item.binding)}${item.unique ? ' · Unique' : ''}</div>` : ''}
         <div class="flex justify-between text-slate-300 text-[11px] mb-1">
-          <span>${SLOTS[item.slot]?.label || item.slot}</span>
-          <span>${item.armorType}</span>
+          <span>${esc(slotLabel(item))}</span>
+          <span>${esc(item.armorType || '')}</span>
         </div>
+        ${dmg}
         <div class="space-y-0.5">${lines.join('')}</div>
         ${enchantLine}
-        <div class="text-slate-300 mt-1.5 text-[11px]">Requires Level ${item.reqLevel}</div>
-        <div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[11px]">
-          <div class="text-wowgoldlight font-medium">Source: ${item.sourceDetail}</div>
-          <div class="mt-0.5">${xpBadge} — <span class="text-slate-300">${xpNoteFor(item)}</span></div>
+        <div class="text-slate-300 mt-1.5 text-[11px]">Requires Level ${item.reqLevel ?? '?'}${item.skill ? ` · ${esc(item.skill.name)} (${item.skill.rank})` : ''}</div>
+        <div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[11px] space-y-0.5">
+          <div class="text-wowgoldlight font-medium">Source: ${esc(src)}${label ? ` <span class="text-slate-400">(${esc(label.status)})</span>` : ''}</div>
+          ${xp || note ? `<div>${xp}${xp && note ? ' — ' : ''}<span class="text-slate-300">${esc(note)}</span></div>` : ''}
+          ${item.unverified ? '<div class="text-amber-300">Not found in the game\'s data: hand-typed draft, unverified.</div>'
+            : item.genId != null ? `<div class="text-slate-500">Stats from client data${INV_META && INV_META.client_build ? ' ' + esc(INV_META.client_build) : ''}.</div>` : ''}
         </div>
       `;
+    }
+
+    function fillTooltip(itemId, slotKeyForEnchant = null) {
+      const item = getItem(itemId);
+      if (!item) return false;
+      let enchantLine = '';
+      if (slotKeyForEnchant) {
+        const enchId = (state.enchants[state.char] || {})[slotKeyForEnchant];
+        const ench = (ENCHANTS[slotKeyForEnchant] || []).find(e => e.id === enchId);
+        if (ench && ench.id !== 'none') enchantLine = `<div class="text-wowEnchant mt-1">${ench.name}</div>`;
+      }
+      tooltipEl.innerHTML = tooltipHTML(item, enchantLine);
       return true;
     }
 
@@ -1806,101 +2290,114 @@
        6. RENDER: AUTHENTIC CHARACTER PAPERDOLL, INSPECTOR & LIVE STATS
        ========================================================================= */
 
+    // Every onclick below is built from ids in our own data (item keys, client ids, slot keys) or ids the database
+    // constrains to [a-z0-9_-] (character ids, checked again in applyCharacterRow). Text from people (names) only
+    // ever goes through esc() into element content, never into a handler.
     function renderSlotButton(slotKey, isDisabledBy2H = false) {   // gitleaks:allow (parameter name)
-      const itemId = state.equipped[state.char][slotKey];
-      const item = ITEMS[itemId];
-      const enchId = state.enchants[state.char][slotKey] || 'none';
+      const item = getItem((state.equipped[state.char] || {})[slotKey]);
+      const enchId = (state.enchants[state.char] || {})[slotKey] || 'none';
       const isSelected = state.selectedSlot === slotKey;
-      const isObtained = itemId && !!state.obtained[itemId];
-
-      const rarityClass = item ? `rarity-${item.quality}` : '';
-      const selectedClass = isSelected ? 'slot-selected' : '';
-      const disabledClass = isDisabledBy2H ? 'opacity-40' : '';
-
+      const isObtained = item && !!state.obtained[item.id];
       return `
         <button
           type="button"
-          class="wow-slot ${rarityClass} ${selectedClass} ${disabledClass}"
+          class="wow-slot ${item ? `rarity-${item.quality}` : ''} ${isSelected ? 'slot-selected' : ''} ${isDisabledBy2H ? 'opacity-40' : ''}"
           onclick="selectSlot('${slotKey}')"
-          onmouseenter="${item ? `showTooltip(event, '${itemId}', '${slotKey}')` : ''}"
+          onmouseenter="${item ? `showTooltip(event, '${item.id}', '${slotKey}')` : ''}"
           onmousemove="moveTooltip(event)"
           onmouseleave="hideTooltip()"
+          aria-label="${SLOTS[slotKey].label}${item ? ': ' + esc(item.name) : ' (empty)'}"
           title="${SLOTS[slotKey].label}"
         >
-          ${getSlotSVG(slotKey, !!item, item?.quality)}
+          ${item && item.icon ? iconImg(item.icon, 42, 'slot-icon') : getSlotSVG(slotKey, !!item, item?.quality)}
           ${enchId !== 'none' ? '<span class="enchant-pip" title="Enchanted"></span>' : ''}
           ${isObtained ? '<span class="obtained-pip" title="Obtained">✓</span>' : ''}
         </button>
       `;
     }
 
+    function ownerLine(id) {
+      const owner = group.owners[id];
+      return owner === signedInAs ? 'yours' : 'owned by ' + memberName(owner);
+    }
+
+    function renderGearCharbar(stats) {
+      const id = state.char, ch = CHARACTERS[id];
+      const el = document.getElementById('gear-charbar');
+      if (!ch) {
+        el.innerHTML = `<div class="panel p-6 text-center space-y-3">
+          <p class="text-sm text-slate-300">No characters yet.</p>
+          <button type="button" onclick="openNewCharacter()" class="px-4 py-2 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400">Create a character</button></div>`;
+        return;
+      }
+      const editable = canEdit(id);
+      const mine = group.owners[id] === signedInAs;
+      el.innerHTML = `
+        <div class="panel p-3 flex flex-wrap items-center gap-3">
+          ${charIcon(id, 44)}
+          <div class="min-w-0 flex-1">
+            <div class="font-serif font-bold text-base truncate" style="color:${CLASSES[ch.class].color}">${esc(charName(id))}</div>
+            <div class="text-xs text-slate-400 truncate">Level ${state.levels[id]} ${esc(ch.raceClass)}${ch.profile ? ' · ' + esc(ch.profile) : ''} · ${esc(ownerLine(id))}</div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="access-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${editable ? 'border-emerald-700 text-emerald-300' : 'border-slate-600 text-slate-400'}">${editable ? 'You can edit' : 'Read-only'}</span>
+            <span class="chip">${stats.filled} of 19 slots</span>
+            ${mine ? `<button id="btn-delete-char" type="button" onclick="deleteCharacter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-300">Delete</button>` : ''}
+          </div>
+        </div>
+        <p class="mt-2 text-[11px] text-slate-500">Stats and icons come from the game's own data${INV_META && INV_META.client_build ? ' (client ' + esc(INV_META.client_build) + ')' : ''}. Our picks, drop locations and XP notes are a hand-typed draft.
+          ${ch.baseKnown ? 'Base stats (no gear) are draft numbers, unverified.' : 'Base stats for this race and class aren\'t known yet, so totals show what gear and buffs add.'}</p>`;
+    }
+
     function renderPaperdoll() {
       const char = CHARACTERS[state.char];
-      const stats = calculateStats(state.char);
+      const stats = char ? calculateStats(state.char) : null;
+      renderGearCharbar(stats || { filled: 0 });
+      const frame = document.querySelector('#view-paperdoll > .grid');
+      frame.classList.toggle('hidden', !char);
+      if (!char) return;
+      const color = CLASSES[char.class].color;
 
-      // Medallion
-      document.getElementById('char-medallion').innerHTML = state.char === 'priest'
-        ? `<svg class="w-8 h-8 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M8 10h8"/></svg>`
-        : `<svg class="w-8 h-8 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/><path d="M9 12l6-4m-6 0l6 4"/></svg>`;
+      document.getElementById('char-medallion').innerHTML = classIcon(char.class, 44, 'rounded-full');
 
       // Name & Level
       const nameInput = document.getElementById('char-name-input');
       if (document.activeElement !== nameInput) nameInput.value = state.names[state.char];   // don't clobber typing on live updates
+      nameInput.readOnly = !canEdit(state.char);
       document.getElementById('btn-level-toggle').textContent = `Lvl ${state.levels[state.char]}`;
       document.getElementById('char-subheader').textContent = `Level ${state.levels[state.char]} ${char.raceClass}`;
 
-      // Atmospheric Backdrop SVG (Tirisfal Glades vs Mulgore)
-      document.getElementById('stage-backdrop').innerHTML = state.char === 'priest'
-        ? `<svg class="w-full h-full object-cover" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
-             <defs><radialGradient id="g1" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#2c3548"/><stop offset="100%" stop-color="#0b0c10"/></radialGradient></defs>
-             <rect width="400" height="500" fill="url(#g1)"/>
-             <circle cx="200" cy="110" r="55" fill="#94a3b8" opacity="0.12"/>
-             <path d="M0 390 Q100 350 200 385 T400 370 L400 500 L0 500 Z" fill="#090a0e"/>
-             <rect x="75" y="310" width="24" height="55" rx="8" fill="#181b24"/>
-             <rect x="305" y="325" width="20" height="45" rx="6" fill="#181b24"/>
-           </svg>`
-        : `<svg class="w-full h-full object-cover" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice">
-             <defs><radialGradient id="g2" cx="50%" cy="30%" r="70%"><stop offset="0%" stop-color="#452c1e"/><stop offset="100%" stop-color="#0d0b09"/></radialGradient></defs>
-             <rect width="400" height="500" fill="url(#g2)"/>
-             <path d="M0 370 L90 300 L170 300 L220 365 L310 320 L400 360 L400 500 L0 500 Z" fill="#120e0b"/>
-           </svg>`;
+      document.getElementById('stage-backdrop').innerHTML =
+        `<div class="w-full h-full" style="background: radial-gradient(circle at 50% 30%, ${color}30 0%, #0b0c10 72%)"></div>`;
 
-      // Resource Bars
+      const bar = char.power === 'mana' ? ['from-blue-700 to-sky-500', `Mana ${stats.totalMana.toLocaleString()}`]
+        : char.power === 'energy' ? ['from-yellow-600 to-amber-400', 'Energy 100'] : ['from-rose-800 to-red-600', 'Rage 100'];
       document.getElementById('center-bars').innerHTML = `
         <div class="w-full h-4 bg-black/80 rounded border border-stone-700 overflow-hidden relative">
           <div class="h-full bg-gradient-to-r from-emerald-700 to-emerald-500 w-full"></div>
           <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">HP ${stats.totalHp.toLocaleString()}</div>
         </div>
         <div class="w-full h-4 bg-black/80 rounded border border-stone-700 overflow-hidden relative">
-          <div class="h-full ${char.usesMana ? 'bg-gradient-to-r from-blue-700 to-sky-500' : 'bg-gradient-to-r from-rose-800 to-red-600'} w-full"></div>
-          <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">${char.usesMana ? `Mana ${stats.totalMana.toLocaleString()}` : 'Rage 100'}</div>
+          <div class="h-full bg-gradient-to-r ${bar[0]} w-full"></div>
+          <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white drop-shadow">${bar[1]}</div>
         </div>
       `;
 
-      // Center Stylized Silhouette
-      document.getElementById('center-model').innerHTML = state.char === 'priest'
-        ? `<svg class="w-28 h-40 text-slate-300/80 drop-shadow-[0_0_18px_rgba(56,189,248,0.25)]" viewBox="0 0 120 180" fill="none" stroke="currentColor" stroke-width="2">
-             <circle cx="60" cy="34" r="14" fill="rgba(148,163,184,0.15)"/>
-             <path d="M36 62 Q60 48 84 62 L92 108 L76 112 L78 166 L42 166 L44 112 L28 108 Z" fill="rgba(56,189,248,0.1)"/>
-             <path d="M60 52 L60 164 M44 76 L76 76" stroke-opacity="0.45"/>
-           </svg>`
-        : `<svg class="w-32 h-40 text-amber-200/80 drop-shadow-[0_0_18px_rgba(245,158,11,0.25)]" viewBox="0 0 140 180" fill="none" stroke="currentColor" stroke-width="2.2">
-             <path d="M40 30 Q26 16 44 16 M100 30 Q114 16 96 16" stroke="#c8a258"/>
-             <circle cx="70" cy="36" r="15" fill="rgba(245,158,11,0.15)"/>
-             <path d="M30 62 Q70 46 110 62 L116 114 L94 118 L92 168 L48 168 L46 118 L24 114 Z" fill="rgba(245,158,11,0.1)"/>
-           </svg>`;
+      const race = char.race && RACES[char.race];
+      document.getElementById('center-model').innerHTML = `
+        <div class="flex flex-col items-center gap-2">
+          <div class="rounded-xl" style="box-shadow:0 0 34px ${color}55">${classIcon(char.class, 72, 'rounded-xl')}</div>
+          ${race && race.icon ? `<div class="flex items-center gap-1.5 text-[11px] text-slate-300">${iconImg(race.icon, 20)}<span>${esc(race.name)}</span></div>` : race ? `<div class="text-[11px] text-slate-300">${esc(race.name)}</div>` : ''}
+        </div>`;
 
-      // GS / iLvl Readout
       document.getElementById('gs-ilvl-readout').innerHTML = `
         <div>GS <span class="text-white font-bold">${stats.gs}</span></div>
-        <div>iLvl <span class="text-white font-bold">${stats.avgIlvl}</span></div>
+        <div>iLvl <span class="text-white font-bold">${stats.avgIlvl || '–'}</span></div>
       `;
 
-      // Exact 19 Slots
       const leftKeys = ['head', 'neck', 'shoulder', 'back', 'chest', 'shirt', 'tabard', 'wrist'];
       const rightKeys = ['hands', 'waist', 'legs', 'feet', 'finger1', 'finger2', 'trinket1', 'trinket2'];
       const weaponKeys = ['mainhand', 'offhand', 'ranged'];
-
       document.getElementById('col-left-slots').innerHTML = leftKeys.map(k => renderSlotButton(k)).join('');
       document.getElementById('col-right-slots').innerHTML = rightKeys.map(k => renderSlotButton(k)).join('');
       document.getElementById('row-weapon-slots').innerHTML = weaponKeys.map(k => renderSlotButton(k, k === 'offhand' && stats.is2H)).join('');
@@ -1909,18 +2406,37 @@
       renderLiveStats(stats);
     }
 
+    // "+3 Stam · -2 Int": what swapping in this item changes, on the stats this class cares about.
+    function deltaChips(item, current, cls) {
+      const keys = [...new Set(['stam', ...CLASSES[cls].focus])];
+      const names = { stam: 'Stam', int: 'Int', str: 'Str', agi: 'Agi', heal: 'Heal', sp: 'SP', spi: 'Spi' };
+      return keys.map(k => {
+        const d = ((item.stats || {})[k] || 0) - (((current && current.stats) || {})[k] || 0);
+        return d ? `<span class="${d > 0 ? 'text-emerald-400' : 'text-rose-400'}">${d > 0 ? '+' : ''}${d} ${names[k] || k}</span>` : '';
+      }).filter(Boolean).join(' · ');
+    }
+
+    function xpTag(item) {
+      if (item.xpRisk === 'safe') return '<span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800">0-XP Safe</span>';
+      if (item.xpRisk === 'caution') return '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800">Pre-19 Quest</span>';
+      if (item.xpRisk === 'high') return '<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-950 text-rose-300 border border-rose-800">High XP Risk</span>';
+      return '';
+    }
+
+    let slotQuery = '';
+    let slotShown = 20;
     function renderSlotInspector() {
+      const cid = state.char, ch = CHARACTERS[cid];
       const slotKey = state.selectedSlot;
       const slot = SLOTS[slotKey];
-      const currentItemId = state.equipped[state.char][slotKey];
-      const currentItem = ITEMS[currentItemId];
-      const currentEnch = state.enchants[state.char][slotKey] || 'none';
-      const isObtained = currentItemId && !!state.obtained[currentItemId];
+      const currentItem = getItem((state.equipped[cid] || {})[slotKey]);
+      const currentEnch = (state.enchants[cid] || {})[slotKey] || 'none';
+      const isObtained = currentItem && !!state.obtained[currentItem.id];
 
-      document.getElementById('inspector-title').textContent = `${slot.label} — ${state.names[state.char]}`;
+      document.getElementById('inspector-title').textContent = `${slot.label} — ${state.names[cid]}`;
       document.getElementById('inspector-obtained-wrap').innerHTML = currentItem ? `
         <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-slatecard px-2.5 py-1 rounded-lg border border-wowborder cursor-pointer">
-          <input type="checkbox" ${isObtained ? 'checked' : ''} onchange="toggleObtained('${currentItemId}')" class="accent-amber-500" />
+          <input type="checkbox" ${isObtained ? 'checked' : ''} onchange="toggleObtained('${currentItem.id}')" class="accent-amber-500" />
           <span>Looted</span>
         </label>
       ` : '';
@@ -1929,33 +2445,10 @@
         `<option value="${e.id}" ${e.id === currentEnch ? 'selected' : ''}>${e.name}</option>`
       ).join('');
 
-      const candidates = Object.values(ITEMS).filter(item => {
-        const slotMatch = item.slot === slotKey ||
-          ((slotKey === 'finger1' || slotKey === 'finger2') && (item.slot === 'finger1' || item.slot === 'finger2')) ||
-          ((slotKey === 'trinket1' || slotKey === 'trinket2') && (item.slot === 'trinket1' || item.slot === 'trinket2'));
-        return slotMatch && item.classes.includes(state.char);
-      });
-
-      const cards = candidates.map(item => {
-        const isEq = item.id === currentItemId;
-        const deltas = [];
-        if (!isEq) {
-          const dStam = (item.stats.stam || 0) - (currentItem?.stats?.stam || 0);
-          const dInt = (item.stats.int || 0) - (currentItem?.stats?.int || 0);
-          const dHeal = (item.stats.heal || 0) - (currentItem?.stats?.heal || 0);
-          const dStr = (item.stats.str || 0) - (currentItem?.stats?.str || 0);
-          if (dStam) deltas.push(`<span class="${dStam > 0 ? 'text-emerald-400' : 'text-rose-400'}">${dStam > 0 ? '+' : ''}${dStam} Stam</span>`);
-          if (dInt && state.char === 'priest') deltas.push(`<span class="${dInt > 0 ? 'text-sky-400' : 'text-rose-400'}">${dInt > 0 ? '+' : ''}${dInt} Int</span>`);
-          if (dHeal && state.char === 'priest') deltas.push(`<span class="${dHeal > 0 ? 'text-emerald-400' : 'text-rose-400'}">${dHeal > 0 ? '+' : ''}${dHeal} Heal</span>`);
-          if (dStr && state.char === 'warrior') deltas.push(`<span class="${dStr > 0 ? 'text-amber-400' : 'text-rose-400'}">${dStr > 0 ? '+' : ''}${dStr} Str</span>`);
-        }
-
-        const xpTag = item.xpRisk === 'safe'
-          ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800">0-XP Safe</span>'
-          : item.xpRisk === 'caution'
-            ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800">Pre-19 Quest</span>'
-            : '<span class="px-1.5 py-0.5 rounded text-[10px] bg-rose-950 text-rose-300 border border-rose-800">High XP Risk</span>';
-
+      const picks = Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey))
+        .sort((a, b) => scoreFor(b, ch.class) - scoreFor(a, ch.class));
+      const cards = picks.map(item => {
+        const isEq = currentItem && item.id === currentItem.id;
         return `
           <div
             onclick="equipItem('${slotKey}', '${item.id}')"
@@ -1965,9 +2458,12 @@
             class="p-2.5 rounded-xl border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-slatecard border-wowborder hover:border-wowgold/70'}"
           >
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-bold text-xs sm:text-sm truncate q-${item.quality}">${item.name}</div>
-                <div class="text-[11px] text-slate-400 truncate">${item.sourceDetail}</div>
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${itemIcon(item, 36)}
+                <div class="min-w-0">
+                  <div class="font-bold text-xs sm:text-sm truncate q-${item.quality}">${esc(item.name)}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${esc(item.sourceDetail || '')}</div>
+                </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-obsidian text-slate-300 border border-wowborder shrink-0">Equip</span>'}
@@ -1975,36 +2471,84 @@
               </div>
             </div>
             <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-slate-800/80 text-[11px]">
-              <div class="flex items-center gap-2 flex-wrap">${xpTag} ${deltas.join(' · ')}</div>
-              <span class="text-slate-400">Req ${item.reqLevel}</span>
+              <div class="flex items-center gap-2 flex-wrap">${xpTag(item)} ${item.unverified ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800">Unverified</span>' : ''} ${isEq ? '' : deltaChips(item, currentItem, ch.class)}</div>
+              <span class="text-slate-400 shrink-0">Req ${item.reqLevel}</span>
             </div>
           </div>
         `;
       }).join('');
 
       document.getElementById('inspector-body').innerHTML = `
+        ${currentItem ? '' : '<div class="text-xs text-slate-400">Nothing equipped here yet. Pick one of ours below, or any item from the full list.</div>'}
         <div class="bg-obsidian border border-wowborder rounded-xl p-3 space-y-1.5">
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-wowEnchant">Slot Enchant (Patch 1.60.1+)</label>
-          <select onchange="setEnchant('${slotKey}', this.value)" class="w-full bg-slatecard border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-wowgold">
+          <label for="enchant-select" class="block text-[10px] font-bold uppercase tracking-wider text-wowEnchant">Enchant (draft list)</label>
+          <select id="enchant-select" onchange="setEnchant('${slotKey}', this.value)" class="w-full bg-slatecard border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-wowgold">
             ${enchantOptions}
           </select>
         </div>
 
         <div class="space-y-2">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Curated BiS &amp; Alternatives (1-Click Equip)</div>
-          ${cards || '<div class="text-xs text-slate-400">No alternatives listed for this slot.</div>'}
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Our picks (click to equip)</div>
+          ${cards || '<div class="text-xs text-slate-400">No picks for this slot and class yet.</div>'}
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Every item that fits</div>
+            <span id="slot-all-count" class="text-[10px] text-slate-500"></span>
+          </div>
+          <input id="slot-q" type="search" autocomplete="off" aria-label="Filter items for this slot" placeholder="Filter by name…" value="${esc(slotQuery)}"
+            oninput="slotQuery = this.value; slotShown = 20; renderSlotAll()"
+            class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
+          <div id="slot-all-list" class="space-y-1.5"></div>
         </div>
       `;
+      renderSlotAll();
+    }
+
+    // Client items for the selected slot that this character can wear, best rough match first.
+    function renderSlotAll() {
+      const el = document.getElementById('slot-all-list');
+      if (!el) return;
+      if (!INV) { el.innerHTML = '<div class="text-xs text-slate-400">Loading item data…</div>'; return; }
+      const cid = state.char, ch = CHARACTERS[cid], slotKey = state.selectedSlot;
+      if (!ch) { el.innerHTML = ''; return; }
+      const q = slotQuery.trim().toLowerCase();
+      const current = getItem((state.equipped[cid] || {})[slotKey]);
+      const cosmetic = slotKey === 'shirt' || slotKey === 'tabard';
+      const list = [...INV.values()].filter(it => !DRAFT_BY_GEN.has(it.genId) && it.obtainable &&
+          (cosmetic || QUALITY_RANK[it.quality] >= 1) && fitsSlot(it, slotKey) && canWear(it, cid, slotKey) &&
+          (!q || it.name.toLowerCase().includes(q)))
+        .sort((a, b) => scoreFor(b, ch.class) - scoreFor(a, ch.class));
+      document.getElementById('slot-all-count').textContent = `${list.length.toLocaleString()} items`;
+      el.innerHTML = list.slice(0, slotShown).map(it => {
+        const isEq = current && current.id === it.id;
+        return `
+        <div onclick="equipItem('${slotKey}', '${it.id}')" onmouseenter="showTooltip(event, '${it.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"
+          class="flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-obsidian/70 border-slate-800 hover:border-wowgold/60'}">
+          ${itemIcon(it, 32)}
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</div>
+            <div class="text-[11px] text-slate-400 truncate">iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${isEq ? '' : '· ' + (deltaChips(it, current, ch.class) || 'no change on key stats')}</div>
+          </div>
+          ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : ''}
+          ${infoButton(it.id)}
+        </div>`;
+      }).join('') + (list.length > slotShown
+        ? `<button type="button" onclick="slotShown += 30; renderSlotAll()" class="w-full py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-300 hover:border-wowgold">Show more (${(list.length - slotShown).toLocaleString()} left)</button>`
+        : '') || '<div class="text-xs text-slate-400">No items match.</div>';
     }
 
     function renderLiveStats(stats) {
       const char = CHARACTERS[state.char];
+      const known = char.baseKnown;
+      const statRow = (label, val, cls) => `<div class="flex justify-between"><span class="text-slate-400">${label}</span><span class="font-bold ${cls}">${val}</span></div>`;
       document.getElementById('live-stats-panel').innerHTML = `
         <div class="grid grid-cols-2 gap-2">
           <div class="bg-obsidian border border-emerald-900/60 rounded-lg p-2 text-center">
             <div class="text-[10px] uppercase text-emerald-400 font-bold">Total Health</div>
             <div class="text-lg font-extrabold text-white">${stats.totalHp.toLocaleString()}</div>
-            <div class="text-[10px] text-slate-400">${char.isTauren ? '+5% Endurance' : '15 HP/Stam >20'}</div>
+            <div class="text-[10px] text-slate-400">${known ? (char.isTauren ? '+5% Endurance' : '15 HP/Stam >20') : 'Gear and buffs only'}</div>
           </div>
           <div class="bg-obsidian border border-sky-900/60 rounded-lg p-2 text-center">
             <div class="text-[10px] uppercase ${char.usesMana ? 'text-sky-400' : 'text-amber-400'} font-bold">${char.usesMana ? 'Total Mana' : 'Armor'}</div>
@@ -2013,78 +2557,70 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs pt-1">
-          <div class="flex justify-between"><span class="text-slate-400">Stamina</span><span class="font-bold text-emerald-300">${stats.stam}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Intellect</span><span class="font-bold text-sky-300">${stats.int}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Strength</span><span class="font-bold text-amber-300">${stats.str}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Spirit</span><span class="font-bold text-slate-200">${stats.spi}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">+Healing</span><span class="font-bold text-wowEnchant">+${stats.heal}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">+Spell Pwr</span><span class="font-bold text-purple-300">+${stats.sp}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Armor</span><span class="font-bold text-slate-200">${stats.armor}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Crit %</span><span class="font-bold text-amber-300">${stats.crit}%</span></div>
+          ${statRow('Stamina', stats.stam, 'text-emerald-300')}
+          ${statRow('Intellect', stats.int, 'text-sky-300')}
+          ${statRow('Strength', stats.str, 'text-amber-300')}
+          ${statRow('Agility', stats.agi, 'text-yellow-200')}
+          ${statRow('Spirit', stats.spi, 'text-slate-200')}
+          ${statRow('Armor', stats.armor, 'text-slate-200')}
+          ${statRow('+Healing', '+' + stats.heal, 'text-wowEnchant')}
+          ${statRow('+Spell Pwr', '+' + stats.sp, 'text-purple-300')}
+          ${statRow('Crit %', stats.crit + '%', 'text-amber-300')}
+          ${statRow('Mana / 5s', stats.mp5, 'text-sky-200')}
         </div>
       `;
 
-      document.getElementById('buff-toggles').innerHTML = `
+      const buff = (key, label) => `
         <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
-          <span class="text-slate-200">Skinning Camp Chair (+2% Crit)</span>
-          <input type="checkbox" ${state.buffs.campChair ? 'checked' : ''} onchange="toggleBuff('campChair')" class="accent-amber-500" />
-        </label>
-        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
-          <span class="text-slate-200">Power Word: Fortitude (+8 Stam)</span>
-          <input type="checkbox" ${state.buffs.fort ? 'checked' : ''} onchange="toggleBuff('fort')" class="accent-amber-500" />
-        </label>
-        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
-          <span class="text-slate-200">Rumsey Rum Black Label (+15 Stam)</span>
-          <input type="checkbox" ${state.buffs.rumsey ? 'checked' : ''} onchange="toggleBuff('rumsey')" class="accent-amber-500" />
-        </label>
-        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
-          <span class="text-slate-200">Elixir of Minor Fortitude (+27 HP)</span>
-          <input type="checkbox" ${state.buffs.elixirFort ? 'checked' : ''} onchange="toggleBuff('elixirFort')" class="accent-amber-500" />
-        </label>
-        ${state.char === 'priest' ? `
-          <div class="mt-2 pt-2 border-t border-slate-800 flex items-center justify-between text-[11px]">
-            <span class="text-slate-400">Tailoring 85+ BoP Pristine</span>
-            <span class="px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700 font-semibold">Active</span>
-          </div>
-        ` : ''}
-      `;
+          <span class="text-slate-200">${label}</span>
+          <input type="checkbox" ${state.buffs[key] ? 'checked' : ''} onchange="toggleBuff('${key}')" class="accent-amber-500" />
+        </label>`;
+      document.getElementById('buff-toggles').innerHTML =
+        buff('campChair', 'Skinning Camp Chair (+2% Crit)') +
+        buff('fort', 'Power Word: Fortitude (+8 Stam)') +
+        buff('rumsey', 'Rumsey Rum Black Label (+15 Stam)') +
+        buff('elixirFort', 'Elixir of Minor Fortitude (+27 HP)');
     }
 
     /* =========================================================================
        7. RENDER: DUNGEON RUNNER & CHECKLIST
        ========================================================================= */
 
+    // Which of the group's characters can wear this item (for the "Everyone" view).
+    function wearersOf(item) {
+      return sortedCharIds().filter(id => canWear(item, id));
+    }
+    function wearerChips(item) {
+      const ids = wearersOf(item);
+      if (!ids.length) return '<span class="chip text-slate-500">nobody in the group</span>';
+      const shown = ids.slice(0, 3).map(id => `<span class="chip" style="color:${CLASSES[CHARACTERS[id].class].color}">${esc(charName(id))}</span>`).join('');
+      return shown + (ids.length > 3 ? `<span class="chip">+${ids.length - 3}</span>` : '');
+    }
+
     function renderDungeonRunner() {
-      ['priest', 'warrior', 'duo'].forEach(m => {
+      const hasChar = !!CHARACTERS[state.char];
+      const mode = hasChar ? state.dungeonMode : 'all';
+      document.getElementById('dmode-char-label').textContent = hasChar ? 'For ' + charName(state.char) : 'This character';
+      ['char', 'all'].forEach(m => {
         const btn = document.getElementById(`btn-dmode-${m}`);
-        btn.className = state.dungeonMode === m
+        btn.setAttribute('aria-pressed', String(mode === m));
+        btn.className = (mode === m
           ? 'px-2.5 py-1 rounded text-xs font-semibold bg-wowgold text-obsidian transition'
-          : 'px-2.5 py-1 rounded text-xs font-semibold text-slate-300 hover:text-white transition';
+          : 'px-2.5 py-1 rounded text-xs font-semibold text-slate-300 hover:text-white transition') + ' min-w-0';
       });
 
       document.getElementById('dungeon-pills').innerHTML = Object.values(DUNGEONS).map(d => `
-        <button onclick="selectDungeon('${d.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${d.id === state.dungeon ? 'bg-amber-500/20 border-wowgold text-amber-200' : 'bg-slatecard border-wowborder text-slate-300 hover:border-slate-500'}">
+        <button type="button" onclick="selectDungeon('${d.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${d.id === state.dungeon ? 'bg-amber-500/20 border-wowgold text-amber-200' : 'bg-slatecard border-wowborder text-slate-300 hover:border-slate-500'}">
           ${d.name} <span class="opacity-70 ml-1">(${d.bracket})</span>
         </button>
       `).join('');
 
       const d = DUNGEONS[state.dungeon];
       const bossCards = d.bosses.map(boss => {
-        const items = boss.items.map(id => ITEMS[id]).filter(item => {
-          if (!item) return false;
-          if (state.dungeonMode === 'duo') return true;
-          return item.classes.includes(state.dungeonMode);
-        });
+        const items = boss.items.map(id => ITEMS[id]).filter(item => item && (mode === 'all' || canWear(item, state.char)));
         if (!items.length) return '';
-
         const rows = items.map(item => {
           const got = !!state.obtained[item.id];
-          const badge = item.classes.length === 2
-            ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-purple-950 text-purple-200 border border-purple-700">BOTH</span>'
-            : item.classes[0] === 'priest'
-              ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-950 text-sky-200 border border-sky-700">PRIEST</span>'
-              : '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-950 text-amber-200 border border-amber-700">WARRIOR</span>';
-
           return `
             <div
               onmouseenter="showTooltip(event, '${item.id}')"
@@ -2094,12 +2630,13 @@
             >
               <div class="flex items-center gap-2 min-w-0">
                 <label class="tap-box"><input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" aria-label="Looted ${esc(item.name)}" class="accent-amber-500 w-4 h-4 cursor-pointer" /></label>
+                ${itemIcon(item, 32)}
                 <div class="min-w-0">
-                  <div class="text-xs font-bold truncate q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${item.name}</div>
-                  <div class="text-[10px] text-slate-400">${SLOTS[item.slot]?.label} • Req ${item.reqLevel}</div>
+                  <div class="text-xs font-bold truncate q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${esc(item.name)}</div>
+                  <div class="text-[10px] text-slate-400">${esc(slotLabel(item))} • Req ${item.reqLevel}</div>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">${badge}${infoButton(item.id)}</div>
+              <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end">${mode === 'all' ? `<span class="hidden sm:inline-flex gap-1">${wearerChips(item)}</span>` : ''}${infoButton(item.id)}</div>
             </div>
           `;
         }).join('');
@@ -2120,6 +2657,7 @@
               <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">${d.priority}</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">${d.protocol}</p>
+            <p class="text-[11px] text-slate-500">Boss lists and notes are a hand-typed draft; level ranges come from the Group Finder.</p>
           </div>
           <div class="shrink-0 bg-obsidian border ${d.carryUnconfirmed ? 'border-amber-700/60' : 'border-emerald-700/60'} rounded-xl px-4 py-2 text-center md:max-w-[14rem]" data-testid="carry-box">
             <div class="text-[10px] uppercase tracking-wider ${d.carryUnconfirmed ? 'text-amber-400' : 'text-emerald-400'} font-bold">Min Carry (0-XP)</div>
@@ -2128,9 +2666,18 @@
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${bossCards || '<div class="col-span-2 text-center py-8 text-slate-400 text-xs">No targeted drops for this filter. Try Duo View!</div>'}
+          ${bossCards || `<div class="col-span-2 text-center py-8 text-slate-400 text-xs">Nothing here ${esc(charName(state.char))} can wear. Try Everyone.</div>`}
         </div>
       `;
+    }
+
+    // "Any class", or the classes that can wear it at 19.
+    function classesText(item) {
+      if (item.usable) {
+        const ok = Object.keys(CLASSES).filter(c => item.usable[c] != null && item.usable[c] <= 19);
+        return ok.length === Object.keys(CLASSES).length ? 'Any class' : ok.map(c => CLASSES[c].name).join(', ') || 'None at 19';
+      }
+      return (item.classes || []).map(c => CLASSES[c] ? CLASSES[c].name : c).join(', ');
     }
 
     function renderChecklist() {
@@ -2138,13 +2685,15 @@
       const sourceFilter = document.getElementById('filter-source').value;
       const xpFilter = document.getElementById('filter-xprisk').value;
       const scope = document.getElementById('filter-scope').value;
+      const cid = state.char;
 
       let pool = [];
-      if (scope === 'equipped') {
-        const ids = [...new Set(Object.values(state.equipped[state.char]))];
-        pool = ids.map(id => ITEMS[id]).filter(Boolean);
+      if (!CHARACTERS[cid]) pool = [];
+      else if (scope === 'equipped') {
+        const ids = [...new Set(Object.values(state.equipped[cid] || {}))];
+        pool = ids.map(getItem).filter(Boolean);
       } else if (scope === 'all_char') {
-        pool = Object.values(ITEMS).filter(i => i.classes.includes(state.char));
+        pool = Object.values(ITEMS).filter(i => canWear(i, cid));
       } else {
         pool = Object.values(ITEMS);
       }
@@ -2159,7 +2708,7 @@
         if (sourceFilter !== 'all' && item.sourceType !== sourceFilter) return false;
         if (xpFilter !== 'all' && item.xpRisk !== xpFilter) return false;
         if (search) {
-          const hay = `${item.name} ${item.sourceDetail} ${SLOTS[item.slot]?.label} ${item.sourceType}`.toLowerCase();
+          const hay = `${item.name} ${item.sourceDetail} ${slotLabel(item)} ${item.sourceType}`.toLowerCase();
           if (!hay.includes(search)) return false;
         }
         return true;
@@ -2171,8 +2720,9 @@
           ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-950 text-emerald-300 border border-emerald-800">0-XP Safe</span>'
           : item.xpRisk === 'caution'
             ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-950 text-amber-300 border border-amber-800">Pre-19 Quest</span>'
-            : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-950 text-rose-300 border border-rose-800">High XP Risk</span>';
-
+            : item.xpRisk === 'high'
+              ? '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-950 text-rose-300 border border-rose-800">High XP Risk</span>'
+              : '<span class="text-[11px] text-slate-500">Not rated</span>';
         return `
           <tr onmouseenter="showTooltip(event, '${item.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()" class="hover:bg-slatecard/80 transition">
             <td class="py-2 px-3 text-center">
@@ -2181,31 +2731,381 @@
             <td class="py-2 px-3">
               <div class="flex items-center gap-2">
                 ${infoButton(item.id)}
+                ${itemIcon(item, 32)}
                 <div>
-                  <div class="font-bold q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${item.name}</div>
-                  <div class="text-[10px] text-slate-400">${SLOTS[item.slot]?.label} • Req ${item.reqLevel}</div>
+                  <div class="font-bold q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${esc(item.name)}</div>
+                  <div class="text-[10px] text-slate-400">${esc(slotLabel(item))} • Req ${item.reqLevel}</div>
                 </div>
               </div>
             </td>
-            <td class="py-2 px-3 text-slate-300">${item.classes.length === 2 ? 'Both' : item.classes[0] === 'priest' ? 'Priest' : 'Warrior'}</td>
+            <td class="py-2 px-3 text-slate-300">${esc(classesText(item))}</td>
             <td class="py-2 px-3">
-              <div class="text-slate-200">${item.sourceDetail}</div>
-              <div class="text-[10px] text-slate-400">${item.sourceType}</div>
+              <div class="text-slate-200">${esc(item.sourceDetail)}</div>
+              <div class="text-[10px] text-slate-400">${esc(item.sourceType || '')}</div>
             </td>
             <td class="py-2 px-3">${xpBadge}</td>
           </tr>
         `;
-      }).join('') || `<tr><td colspan="5" class="py-8 text-center text-slate-400">No items match your filters.</td></tr>`;
+      }).join('') || `<tr><td colspan="5" class="py-8 text-center text-slate-400">${CHARACTERS[cid] ? 'No items match your filters.' : 'Create a character first.'}</td></tr>`;
     }
+
+    /* =========================================================================
+       7b. ITEMS: the whole client inventory, filterable
+       ========================================================================= */
+
+    let itemsShown = 50;
+    const SLOT_FILTERS = [['', 'Any slot'], ['head', 'Head'], ['neck', 'Neck'], ['shoulder', 'Shoulder'], ['back', 'Back'],
+      ['chest', 'Chest'], ['shirt', 'Shirt'], ['tabard', 'Tabard'], ['wrist', 'Wrist'], ['hands', 'Hands'], ['waist', 'Waist'],
+      ['legs', 'Legs'], ['feet', 'Feet'], ['finger1', 'Finger'], ['trinket1', 'Trinket'], ['mainhand', 'Main hand'],
+      ['offhand', 'Off hand'], ['ranged', 'Ranged']];
+    let itemFiltersFilled = false;
+    function fillItemFilters() {
+      const slotSel = document.getElementById('items-slot');
+      const clsSel = document.getElementById('items-class');
+      if (!itemFiltersFilled) {
+        slotSel.innerHTML = SLOT_FILTERS.map(([v, n]) => `<option value="${v}">${n}</option>`).join('');
+        clsSel.innerHTML = '<option value="">Any class</option>' + Object.entries(CLASSES).map(([v, c]) => `<option value="${v}">${c.name} can wear</option>`).join('');
+        itemFiltersFilled = true;
+      }
+      if (!clsSel.dataset.touched && CHARACTERS[state.char]) clsSel.value = classOf(state.char);
+      clsSel.onchange = () => { clsSel.dataset.touched = '1'; itemsShown = 50; renderItems(); };
+      const stamp = document.getElementById('items-stamp');
+      stamp.textContent = !INV_META ? 'Loading item data…'
+        : INV_META.failed ? 'Item data did not load. Reload to try again.'
+        : `Every wearable item up to required level 19 from the game's own data (client ${INV_META.client_build}, generated ${INV_META.generated}).`;
+    }
+
+    function itemsMatching() {
+      if (!INV) return [];
+      const q = (document.getElementById('items-q').value || '').trim().toLowerCase();
+      const slot = document.getElementById('items-slot').value;
+      const cls = document.getElementById('items-class').value;
+      const minQ = +document.getElementById('items-quality').value;
+      const onlyObtainable = document.getElementById('items-obtainable').checked;
+      const sort = document.getElementById('items-sort').value;
+      const list = [...INV.values()].filter(it =>
+        (!q || it.name.toLowerCase().includes(q)) &&
+        (!slot || fitsSlot(it, slot)) &&
+        (!cls || (it.usable && it.usable[cls] != null && it.usable[cls] <= 19)) &&
+        (QUALITY_RANK[it.quality] || 0) >= minQ &&
+        (!onlyObtainable || it.obtainable || DRAFT_BY_GEN.has(it.genId)));
+      const sc = cls || classOf(state.char) || 'warrior';
+      const by = {
+        score: (a, b) => scoreFor(b, sc) - scoreFor(a, sc),
+        ilvl: (a, b) => b.ilvl - a.ilvl || a.name.localeCompare(b.name),
+        req: (a, b) => b.reqLevel - a.reqLevel || b.ilvl - a.ilvl,
+        name: (a, b) => a.name.localeCompare(b.name),
+      }[sort];
+      if (q && sort === 'score') {   // a name search puts names that start with the query first
+        return list.sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || by(a, b));
+      }
+      return list.sort(by);
+    }
+
+    const statSummary = it => {
+      const st = it.stats || {};
+      const parts = [['stam', 'Sta'], ['int', 'Int'], ['str', 'Str'], ['agi', 'Agi'], ['spi', 'Spi'], ['heal', 'Heal'], ['sp', 'SP'], ['mp5', 'MP5']]
+        .filter(([k]) => st[k]).map(([k, n]) => `${st[k] > 0 ? '+' : ''}${st[k]} ${n}`);
+      if (it.dmg) parts.unshift(`${Number(it.dmg.dps).toFixed(1)} DPS`);
+      return parts.join(' · ');
+    };
+
+    function renderItems() {
+      const el = document.getElementById('items-list');
+      if (!el || state.view !== 'items') return;
+      if (!INV) { el.innerHTML = '<div class="p-6 text-center text-xs text-slate-400">Loading item data…</div>'; return; }
+      const list = itemsMatching();
+      document.getElementById('items-count').textContent = `${list.length.toLocaleString()} items`;
+      el.innerHTML = list.slice(0, itemsShown).map(it => {
+        const key = itemKey(it);
+        const pick = DRAFT_BY_GEN.has(it.genId);
+        return `
+        <div class="flex items-center gap-3 px-3 py-2 hover:bg-slatecard/70 cursor-pointer" onclick="openItemPanel('${key}')"
+          onmouseenter="showTooltip(event, '${key}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()">
+          ${itemIcon(it, 36)}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-sm font-bold truncate q-${it.quality}">${esc(it.name)}</span>
+              ${pick ? '<span class="chip text-wowgold border-wowgold/50">Our pick</span>' : ''}
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">${esc(slotLabel(it))} · ${esc(it.armorType)} · iLvl ${it.ilvl} · Req ${it.reqLevel}${it.bind ? ' · ' + esc(it.bind) : ''}</div>
+            <div class="text-[11px] text-slate-300 truncate">${esc(statSummary(it))}</div>
+          </div>
+          ${infoButton(key)}
+        </div>`;
+      }).join('') + (list.length > itemsShown
+        ? `<div class="p-3"><button type="button" onclick="itemsShown += 100; renderItems()" class="w-full py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-300 hover:border-wowgold">Show more (${(list.length - itemsShown).toLocaleString()} left)</button></div>`
+        : '') || '<div class="p-6 text-center text-xs text-slate-400">No items match. Try fewer filters.</div>';
+    }
+
+    /* ---- Item panel: full stats plus "Equip on", "Looted" and a Wowhead link ---- */
+    function openItemPanel(id) {
+      const item = getItem(id);
+      if (!item) return;
+      closeTooltip(); closeSearch();
+      const cid = state.char, ch = CHARACTERS[cid];
+      const slots = (item.slots || [item.slot]).filter(s => SLOTS[s]);
+      const wear = ch && slots.some(s => canWear(item, cid, s));
+      const editable = ch && canEdit(cid);
+      const eq = state.equipped[cid] || {};
+      // A ring or trinket goes into the empty one of its pair, else the first.
+      const target = slots.find(s => !eq[s] && canWear(item, cid, s)) || slots.find(s => canWear(item, cid, s));
+      const got = !!state.obtained[item.id];
+      const link = item.genId != null ? `https://www.wowhead.com/forever/item=${item.genId}` : null;
+      document.getElementById('item-panel').innerHTML = `
+        <div class="flex justify-end -mb-2"><button type="button" onclick="closeItemPanel()" class="text-slate-400 hover:text-white text-sm w-8 h-8" aria-label="Close">✕</button></div>
+        <div class="text-[13px] leading-snug">${tooltipHTML(item, '', false)}</div>
+        <div class="pt-2 border-t border-slate-800 space-y-2">
+          ${ch ? (wear
+            ? `<button id="item-equip" type="button" ${editable ? '' : 'disabled'} onclick="equipFromPanel('${target}', '${item.id}')"
+                 class="w-full px-3 py-2 rounded-lg text-sm font-bold ${editable ? 'bg-wowgold text-obsidian hover:bg-amber-400' : 'bg-slatecard text-slate-500 border border-wowborder'}">
+                 ${editable ? `Equip on ${esc(charName(cid))} (${SLOTS[target].label})` : `${esc(charName(cid))} is read-only for you`}</button>`
+            : `<p class="text-xs text-slate-400">${esc(charName(cid))} (${esc(ch.raceClass)}) can't wear this at level ${planLevel(cid)}.</p>`) : ''}
+          <div class="flex gap-2">
+            ${ch && editable ? `<button type="button" onclick="toggleObtained('${item.id}'); openItemPanel('${item.id}')" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-200 hover:border-wowgold">${got ? '✓ Looted' : 'Mark looted'}</button>` : ''}
+            ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-200 hover:border-wowgold text-center">Wowhead ↗</a>` : ''}
+          </div>
+        </div>`;
+      document.getElementById('item-overlay').classList.remove('hidden');
+    }
+    function closeItemPanel() { document.getElementById('item-overlay').classList.add('hidden'); }
+    function equipFromPanel(slot, id) {
+      closeItemPanel();
+      if (!SLOTS[slot]) return;
+      state.selectedSlot = slot;
+      equipItem(slot, id);
+      switchView('paperdoll');
+      showToast(`Equipped ${getItem(id).name} on ${charName(state.char)}.`);
+    }
+
+    /* =========================================================================
+       7c. GLOBAL SEARCH (header): characters, items, dungeons
+       ========================================================================= */
+
+    let searchHits = [];
+    let searchActive = -1;
+    function onSearchInput() {
+      const input = document.getElementById('global-search');
+      const q = input.value.trim().toLowerCase();
+      const box = document.getElementById('search-results');
+      if (!q) { box.classList.add('hidden'); input.setAttribute('aria-expanded', 'false'); searchHits = []; return; }
+      const chars = sortedCharIds().filter(id => charName(id).toLowerCase().includes(q)).slice(0, 4)
+        .map(id => ({ kind: 'char', id }));
+      const pool = INV && INV.size ? [...INV.values()].map(it => getItem(itemKey(it))) : Object.values(ITEMS);
+      const items = pool.filter(it => it.name.toLowerCase().includes(q))
+        .sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) ||
+          ((b.obtainable !== false) - (a.obtainable !== false)) || (QUALITY_RANK[b.quality] - QUALITY_RANK[a.quality]) || (b.ilvl - a.ilvl))
+        .slice(0, 8).map(it => ({ kind: 'item', id: it.id }));
+      const dungeons = Object.values(DUNGEONS).filter(d => d.name.toLowerCase().includes(q)).slice(0, 3)
+        .map(d => ({ kind: 'dungeon', id: d.id }));
+      searchHits = [...chars, ...items, ...dungeons];
+      searchActive = searchHits.length ? 0 : -1;
+      const section = t => `<div class="px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">${t}</div>`;
+      let i = 0;
+      const row = (h, inner) => `<button type="button" role="option" id="sr-${i}" data-i="${i}" onmousedown="event.preventDefault()" onclick="pickSearch(${i++})" class="menu-item">${inner}</button>`;
+      let html = '';
+      if (chars.length) html += section('Characters') + chars.map(h => row(h, `${charIcon(h.id, 28)}<span class="min-w-0"><span class="block font-semibold truncate" style="color:${CLASSES[CHARACTERS[h.id].class].color}">${esc(charName(h.id))}</span><span class="block text-[11px] text-slate-400 truncate">Level ${state.levels[h.id]} ${esc(CHARACTERS[h.id].raceClass)} · ${esc(ownerLine(h.id))}</span></span>`)).join('');
+      if (items.length) html += section('Items') + items.map(h => { const it = getItem(h.id); return row(h, `${itemIcon(it, 28)}<span class="min-w-0"><span class="block font-semibold truncate q-${it.quality}">${esc(it.name)}</span><span class="block text-[11px] text-slate-400 truncate">${esc(slotLabel(it))} · iLvl ${it.ilvl} · Req ${it.reqLevel}${statSummary(it) ? ' · ' + esc(statSummary(it)) : ''}</span></span>`); }).join('');
+      if (dungeons.length) html += section('Dungeons') + dungeons.map(h => { const d = DUNGEONS[h.id]; return row(h, `<span class="w-7 h-7 rounded bg-slatecard border border-wowborder flex items-center justify-center text-wowgold text-xs font-bold shrink-0">${esc(d.name[0])}</span><span class="min-w-0"><span class="block font-semibold truncate">${esc(d.name)}</span><span class="block text-[11px] text-slate-400">Levels ${esc(d.bracket)}</span></span>`); }).join('');
+      if (!html) html = `<div class="px-3 py-3 text-xs text-slate-400">Nothing matches "${esc(input.value.trim())}".</div>`;
+      if (items.length) html += `<button type="button" onmousedown="event.preventDefault()" onclick="searchAllItems()" class="menu-item text-wowgold text-xs font-semibold justify-center mt-1 border-t border-slate-800 rounded-none">See every item matching "${esc(input.value.trim())}"</button>`;
+      box.innerHTML = html;
+      box.classList.remove('hidden');
+      input.setAttribute('aria-expanded', 'true');
+      markActive();
+    }
+    function markActive() {
+      document.querySelectorAll('#search-results [role=option]').forEach(b => {
+        const on = +b.dataset.i === searchActive;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      const input = document.getElementById('global-search');
+      if (searchActive >= 0) input.setAttribute('aria-activedescendant', 'sr-' + searchActive); else input.removeAttribute('aria-activedescendant');
+    }
+    function onSearchKey(e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!searchHits.length) return;
+        e.preventDefault();
+        searchActive = (searchActive + (e.key === 'ArrowDown' ? 1 : -1) + searchHits.length) % searchHits.length;
+        markActive();
+        const el = document.getElementById('sr-' + searchActive);
+        if (el) el.scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (searchActive >= 0) pickSearch(searchActive); else searchAllItems();
+      } else if (e.key === 'Escape') {
+        closeSearch();
+        e.target.blur();
+      }
+    }
+    function pickSearch(i) {
+      const h = searchHits[i];
+      if (!h) return;
+      closeSearch();
+      if (h.kind === 'char') { switchCharacter(h.id); switchView('paperdoll'); }
+      else if (h.kind === 'item') openItemPanel(h.id);
+      else if (h.kind === 'dungeon') { state.dungeon = h.id; saveLocal(); switchView('dungeon'); }
+    }
+    function searchAllItems() {
+      const q = document.getElementById('global-search').value.trim();
+      closeSearch();
+      document.getElementById('items-q').value = q;
+      const cls = document.getElementById('items-class');
+      cls.value = ''; cls.dataset.touched = '1';
+      document.getElementById('items-slot').value = '';
+      itemsShown = 50;
+      switchView('items');
+    }
+    function closeSearch() {
+      document.getElementById('search-results').classList.add('hidden');
+      document.getElementById('global-search').setAttribute('aria-expanded', 'false');
+      document.getElementById('site-header').classList.remove('search-open');
+    }
+    function openMobileSearch() {
+      const h = document.getElementById('site-header');
+      h.classList.toggle('search-open');
+      if (h.classList.contains('search-open')) document.getElementById('global-search').focus();
+    }
+    document.addEventListener('keydown', e => {
+      const t = e.target;
+      const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+      if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        if (window.innerWidth < 768) document.getElementById('site-header').classList.add('search-open');
+        document.getElementById('global-search').focus();
+      }
+      if (e.key === 'Escape') { closeMenus(); closeItemPanel(); closeNewCharacter(); }
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!e.target.closest('#search-wrap') && !e.target.closest('#btn-search-open')) closeSearch();
+      if (!e.target.closest('.menu-panel') && !e.target.closest('[aria-haspopup]')) closeMenus();
+    });
+
+    /* ---- Header menus ---- */
+    function toggleMenu(id) {
+      const el = document.getElementById(id);
+      const open = el.classList.contains('hidden');
+      closeMenus();
+      if (open) {
+        if (id === 'char-menu') renderCharMenu();
+        el.classList.remove('hidden');
+        document.querySelector(`[aria-controls="${id}"]`).setAttribute('aria-expanded', 'true');
+      }
+    }
+    function closeMenus() {
+      ['char-menu', 'user-menu'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+        document.querySelector(`[aria-controls="${id}"]`).setAttribute('aria-expanded', 'false');
+      });
+    }
+    function renderCharMenu() {
+      const ids = sortedCharIds();
+      const mine = ids.filter(id => group.owners[id] === signedInAs);
+      const others = ids.filter(id => group.owners[id] !== signedInAs);
+      const item = id => `
+        <button type="button" role="menuitem" id="btn-char-${id}" onclick="closeMenus(); switchCharacter('${id}')" class="menu-item ${id === state.char ? 'active' : ''}">
+          ${charIcon(id, 28)}
+          <span class="min-w-0 flex-1">
+            <span class="block font-semibold truncate" style="color:${CLASSES[CHARACTERS[id].class].color}">${esc(charName(id))}${signedInAs ? ' · ' + esc(memberName(group.owners[id])) : ''}</span>
+            <span class="block text-[11px] text-slate-400 truncate">Level ${state.levels[id]} ${esc(CHARACTERS[id].raceClass)}</span>
+          </span>
+          ${id === state.char ? '<span class="text-wowgold text-xs">✓</span>' : ''}
+        </button>`;
+      const head = t => `<div class="px-2.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">${t}</div>`;
+      document.getElementById('char-menu').innerHTML =
+        (mine.length ? head('Your characters') + mine.map(item).join('') : '') +
+        (others.length ? head(signedInAs ? 'The group' : 'Characters') + others.map(item).join('') : '') +
+        `<div class="border-t border-slate-800 mt-1 pt-1">
+          <button type="button" role="menuitem" id="btn-new-char" onclick="openNewCharacter()" class="menu-item text-wowgold font-semibold">
+            <span class="w-7 h-7 rounded-md border border-dashed border-wowgold/60 flex items-center justify-center text-base shrink-0">+</span> New character
+          </button>
+          <button type="button" role="menuitem" onclick="closeMenus(); switchView('home')" class="menu-item text-slate-300 text-xs">See all on Home</button>
+        </div>`;
+    }
+
+    /* =========================================================================
+       7d. HOME: the group's characters and how the site works
+       ========================================================================= */
+
+    function charCard(id) {
+      const ch = CHARACTERS[id];
+      const s = calculateStats(id);
+      const looted = Object.values(state.ownedByChar[id] || {}).filter(Boolean).length;
+      const color = CLASSES[ch.class].color;
+      return `
+        <button type="button" onclick="openCharacter('${id}')" data-char="${id}"
+          class="text-left panel p-4 hover:border-wowgold transition flex flex-col gap-3 min-w-0 ${id === state.char ? 'ring-1 ring-wowgold/60' : ''}">
+          <div class="flex items-center gap-3 min-w-0">
+            ${charIcon(id, 48)}
+            <div class="min-w-0">
+              <div class="font-serif font-bold text-base truncate" style="color:${color}">${esc(charName(id))}</div>
+              <div class="text-xs text-slate-400 truncate">Level ${state.levels[id]} ${esc(ch.raceClass)}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${ch.profile ? `<span class="chip">${esc(ch.profile)}</span>` : ''}
+            <span class="chip">${s.filled} of 19 slots</span>
+            <span class="chip">${looted} looted</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-obsidian overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(s.filled / 19 * 100)}%;background:${color}"></div></div>
+          <div class="text-[11px] text-slate-500 truncate">${esc(ownerLine(id))}${canEdit(id) ? '' : ' · read-only for you'}</div>
+        </button>`;
+    }
+    function renderHome() {
+      const me = group.members.find(m => m.user_id === signedInAs);
+      const ids = sortedCharIds();
+      const mine = ids.filter(id => group.owners[id] === signedInAs);
+      const others = ids.filter(id => group.owners[id] !== signedInAs);
+      document.getElementById('home-hero').innerHTML = `
+        <div class="panel p-5 sm:p-6 bg-gradient-to-br from-slatepanel to-[#1a1712]">
+          <h2 class="font-serif text-xl sm:text-2xl font-bold text-wowgold">${me ? 'Welcome back, ' + esc(me.display_name) : 'Twink Planner'}</h2>
+          <p class="mt-1 text-sm text-slate-300 max-w-2xl">Plan a level-19 twink with your group: pick gear slot by slot, see where it drops, and tick it off as you loot it. Everyone in the group sees every character; only its owner edits it.</p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" onclick="openNewCharacter()" class="px-4 py-2 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400">+ New character</button>
+            <button type="button" onclick="switchView('items')" class="px-4 py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-200 hover:border-wowgold">Browse items</button>
+          </div>
+        </div>`;
+      const newCard = `
+        <button type="button" onclick="openNewCharacter()" class="panel p-4 border-dashed hover:border-wowgold transition flex flex-col items-center justify-center gap-2 min-h-[10rem] text-wowgold">
+          <span class="w-12 h-12 rounded-xl border border-dashed border-wowgold/60 flex items-center justify-center text-2xl">+</span>
+          <span class="text-sm font-semibold">New character</span>
+          <span class="text-[11px] text-slate-500">Name, race, class, role</span>
+        </button>`;
+      const grid = cards => `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">${cards}</div>`;
+      const head = (t, n) => `<div class="flex items-baseline justify-between mb-2"><h3 class="font-serif text-sm font-bold text-slate-100 uppercase tracking-wide">${t}</h3><span class="text-xs text-slate-500">${n}</span></div>`;
+      document.getElementById('home-characters').innerHTML =
+        `<section>${head('Your characters', mine.length + (mine.length === 1 ? ' character' : ' characters'))}${grid(mine.map(charCard).join('') + newCard)}</section>` +
+        (others.length ? `<section>${head('The group', others.length + (others.length === 1 ? ' character' : ' characters'))}${grid(others.map(charCard).join(''))}</section>` : '');
+      const step = (n, t, d) => `<div class="flex gap-3"><span class="w-7 h-7 rounded-full bg-amber-500/15 border border-wowgold/60 text-wowgold text-xs font-bold flex items-center justify-center shrink-0">${n}</span><div><div class="text-sm font-semibold text-slate-100">${t}</div><div class="text-xs text-slate-400">${d}</div></div></div>`;
+      document.getElementById('home-steps').innerHTML = `
+        <div class="panel p-5">
+          <h3 class="font-serif text-sm font-bold text-slate-100 uppercase tracking-wide mb-3">How it works</h3>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            ${step(1, 'Create a character', 'Name, faction, race, class and role.')}
+            ${step(2, 'Plan the gear', 'Gear: click a slot, pick from our picks or any item that fits.')}
+            ${step(3, 'Run dungeons', 'Dungeons: what drops where, carry notes, quest warnings.')}
+            ${step(4, 'Track loot', 'Checklist: tick items off as you get them.')}
+          </div>
+          <p class="mt-4 text-[11px] text-slate-500">Item stats and icons: the game's own data${INV_META && INV_META.client_build ? ' (client ' + esc(INV_META.client_build) + ', ' + esc(INV_META.generated) + ')' : ''}. Our picks, drop locations and XP notes: a hand-typed draft, being replaced. Search anything with <kbd>/</kbd>.</p>
+        </div>`;
+    }
+    function openCharacter(id) { switchCharacter(id); switchView('paperdoll'); }
 
     /* =========================================================================
        8. CONTROLLERS
        ========================================================================= */
 
     // Local-only view changes
-    function switchCharacter(c) { state.char = c; saveLocal(); updateHeaderUI(); renderAll(); }
-    function switchView(v) { state.view = v; saveLocal(); updateHeaderUI(); renderAll(); }
-    function selectSlot(s) { state.selectedSlot = s; saveLocal(); renderPaperdoll(); }
+    function switchCharacter(c) {
+      if (!CHARACTERS[c]) return;
+      state.char = c; saveLocal();
+      const cls = document.getElementById('items-class');
+      if (!cls.dataset.touched) cls.value = classOf(c);
+      updateHeaderUI(); renderAll();
+    }
+    function switchView(v) { if (!VIEWS.includes(v)) return; state.view = v; closeTooltip(); saveLocal(); updateHeaderUI(); renderAll(); window.scrollTo({ top: 0 }); }
+    function selectSlot(s) { state.selectedSlot = s; slotQuery = ''; slotShown = 20; saveLocal(); renderPaperdoll(); }
     function toggleBuff(b) { state.buffs[b] = !state.buffs[b]; saveLocal(); renderPaperdoll(); }
     function selectDungeon(d) { state.dungeon = d; saveLocal(); renderDungeonRunner(); }
     function setDungeonMode(m) { state.dungeonMode = m; saveLocal(); renderDungeonRunner(); }
@@ -2213,8 +3113,11 @@
     // Shared changes: update the screen at once, then save; the other player sees it live.
     // Each one checks canEdit first so a read-only viewer gets a clear message
     // instead of a refused write (the database refuses it either way).
-    function equipItem(s, id) { const c = state.char; if (!guardEdit(c)) return; state.equipped[c][s] = id; renderPaperdoll(); renderChecklist(); writeSlot(c, s); }
-    function setEnchant(s, id) { const c = state.char; if (!guardEdit(c)) return; state.enchants[c][s] = id; renderPaperdoll(); writeSlot(c, s); }
+    function equipItem(s, id) {
+      const c = state.char; if (!guardEdit(c)) return;
+      (state.equipped[c] ||= {})[s] = id; renderAll(); writeSlot(c, s);
+    }
+    function setEnchant(s, id) { const c = state.char; if (!guardEdit(c)) return; (state.enchants[c] ||= {})[s] = id; renderPaperdoll(); writeSlot(c, s); }
     function toggleObtained(id) { const c = state.char; if (!guardEdit(c)) return; const now = !state.obtained[id]; state.obtained[id] = now; renderAll(); writeOwned(c, id, now); }
     let nameTimer = null;
     function updateCharName(val) {
@@ -2223,7 +3126,7 @@
       state.names[c] = val;
       renderSlotInspector();
       clearTimeout(nameTimer);
-      nameTimer = setTimeout(() => writeCharacter(c), 600);
+      nameTimer = setTimeout(() => { writeCharacter(c); updateHeaderUI(); }, 600);
     }
     function toggleCharLevel() { const c = state.char; if (!guardEdit(c)) return; state.levels[c] = state.levels[c] === 18 ? 19 : 18; renderPaperdoll(); writeCharacter(c); }
 
@@ -2282,8 +3185,8 @@
         </div>`).join('');
       html += '</section>';
 
-      html += '<section><h4 class="font-bold text-slate-100 mb-1.5">Builds</h4>';
-      html += Object.keys(CHARACTERS).map(cid => {
+      html += '<section><h4 class="font-bold text-slate-100 mb-1.5">Characters</h4>';
+      html += sortedCharIds().map(cid => {
         const owner = group.owners[cid];
         const eds = group.editors[cid] || [];
         const mine = owner === signedInAs;
@@ -2294,13 +3197,13 @@
             ${canEdit(cid) ? '<span class="text-[10px] text-emerald-400"> · you can edit</span>' : '<span class="text-[10px] text-slate-500"> · read-only for you</span>'}</div>
           <div class="text-[11px] text-slate-400">Co-editors: ${eds.length ? eds.map(u => `${esc(memberName(u))}${mine || u === signedInAs ? ` <button onclick="removeEditor('${cid}','${esc(u)}')" class="text-rose-400 hover:text-rose-300" title="Remove">✕</button>` : ''}`).join(', ') : 'none'}</div>
           ${mine && candidates.length ? `<div class="flex gap-1">
-            <select id="add-editor-${cid}" class="bg-obsidian border border-wowborder rounded px-1.5 py-0.5 text-[11px] text-slate-200">
+            <select id="add-editor-${cid}" aria-label="Member to add as co-editor" class="bg-obsidian border border-wowborder rounded px-1.5 py-0.5 text-[11px] text-slate-200">
               ${candidates.map(m => `<option value="${esc(m.user_id)}">${esc(m.display_name)}</option>`).join('')}
             </select>
             <button onclick="addEditor('${cid}')" class="${btn} border-wowborder text-slate-200 hover:border-wowgold">Add co-editor</button></div>` : ''}
         </div>`;
       }).join('');
-      html += '<p class="text-[10px] text-slate-500 mt-1">Everyone in the group sees every build. Only the owner and co-editors can change one.</p></section>';
+      html += '<p class="text-[10px] text-slate-500 mt-1">Everyone in the group sees every character. Only the owner and co-editors can change one.</p></section>';
       body.innerHTML = html;
     }
 
@@ -2323,47 +3226,39 @@
     function removeEditor(cid, uid) { groupAction(sb.from('build_editors').delete().match({ char_id: cid, user_id: uid }), 'Co-editor removed.'); }
 
     function updateHeaderUI() {
-      const pBtn = document.getElementById('btn-char-priest');
-      const wBtn = document.getElementById('btn-char-warrior');
-      if (signedInAs) {
-        pBtn.textContent = `${state.names.priest} · ${memberName(group.owners.priest)}`;
-        wBtn.textContent = `${state.names.warrior} · ${memberName(group.owners.warrior)}`;
-        const badge = document.getElementById('access-badge');
-        badge.textContent = canEdit(state.char) ? 'You can edit' : 'Read-only';
-        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold border ' + (canEdit(state.char) ? 'border-emerald-700 text-emerald-300' : 'border-slate-600 text-slate-400');
-        const nameInput = document.getElementById('char-name-input');
-        if (nameInput) nameInput.readOnly = !canEdit(state.char);
-      }
-      pBtn.className = state.char === 'priest'
-        ? 'px-3 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-500/50 transition'
-        : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition';
-      wBtn.className = state.char === 'warrior'
-        ? 'px-3 py-1 rounded-md text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-500/50 transition'
-        : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition';
+      const id = state.char, ch = CHARACTERS[id];
+      document.getElementById('char-switcher-icon').innerHTML = ch ? charIcon(id, 28) : iconImg(ICON_FALLBACK, 28);
+      const nameEl = document.getElementById('char-switcher-name');
+      nameEl.textContent = ch ? charName(id) : 'No character';
+      nameEl.style.color = ch ? CLASSES[ch.class].color : '';
+      document.getElementById('char-switcher-sub').textContent = ch ? `Level ${state.levels[id]} ${ch.raceClass}` : 'Create one';
+      document.getElementById('char-switcher').setAttribute('aria-label', 'Character: ' + (ch ? charName(id) : 'none') + '. Switch or create');
+      renderCharMenu();
 
-      ['paperdoll', 'dungeon', 'checklist'].forEach(v => {
+      VIEWS.forEach(v => {
         const tab = document.getElementById(`tab-${v}`);
         const sec = document.getElementById(`view-${v}`);
-        if (state.view === v) {
-          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-wowgold text-obsidian shadow transition';
-          sec.classList.remove('hidden');
-        } else {
-          tab.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap text-slate-300 hover:bg-slatecard hover:text-white transition';
-          sec.classList.add('hidden');
-        }
+        const on = state.view === v;
+        if (on) tab.setAttribute('aria-current', 'page'); else tab.removeAttribute('aria-current');
+        sec.classList.toggle('hidden', !on);
       });
     }
 
     function renderAll() {
+      renderHome();
       renderPaperdoll();
       renderDungeonRunner();
       renderChecklist();
+      renderItems();
     }
 
+    // The two seeded builds show behind the sign-in screen; the database replaces them once signed in.
+    Object.entries(SEEDED).forEach(([id, s]) => setCharacter({ id, ...s }));
     loadLocal();
     updateHeaderUI();
     renderAll();
     initBackend();
+    loadInventory();
   </script>
 </body>
 </html>

@@ -60,6 +60,8 @@ export async function openPlanner(page, scenario, { waitFor = 'planner' } = {}) 
     body: FAKE,
   }));
   await page.route(/^https:\/\/[^/]*\.supabase\.co\//, route => route.abort());
+  // Item icons come from Blizzard's icon server; tests never reach it (a 1x1 PNG stands in).
+  await page.route(/^https:\/\/render\.worldofwarcraft\.com\//, route => route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }));
 
   const seed = typeof scenario === 'function' ? scenario() : scenario;
   await page.addInitScript(s => { window.__FAKE_SB__ = s; }, seed);
@@ -69,3 +71,17 @@ export async function openPlanner(page, scenario, { waitFor = 'planner' } = {}) 
 }
 
 export const writes = page => page.evaluate(() => window.__FAKE_SB__.writes);
+
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+
+/** Open a section by its tab: home, paperdoll (Gear), dungeon, checklist, items. */
+export async function openView(page, view) {
+  await page.locator(`#tab-${view}`).click();
+  await page.locator(`#view-${view}`).waitFor({ state: 'visible' });
+}
+
+/** Switch character through the header's switcher menu. */
+export async function pickCharacter(page, id) {
+  await page.locator('#char-switcher').click();
+  await page.locator(`#btn-char-${id}`).click();
+}

@@ -9,9 +9,28 @@ public too; nothing in it is secret, and Row Level Security is what protects the
 changes go to the live project as migrations, are mirrored in `supabase/schema.sql`, and `supabase/rls-test.sql`
 must pass after each one.
 
-**Status:** Sprint 1 MVP. The page still shows its hand-written draft item table (see the banner). The clean
-inventory generated from the game's own client data now exists in `docs/data/` (below); switching the page to it
-is the next page change.
+**Status:** Sprint 2 (2026-12-04). The page reads the generated inventory in `docs/data/items.json` (below):
+stats, quality, item levels and icons come from client data. The hand-typed picks, drop locations, XP notes,
+enchant list and dungeon boss lists are still the first draft, labelled so on the page.
+
+## What the page has
+
+- **Header:** search (press `/`) over characters, items and dungeons; the character switcher (every build in the
+  group, plus New character); Group; the account menu (sync time, export, sign out). Tabs: Home, Gear, Dungeons,
+  Checklist, Items.
+- **Home:** your characters and the group's as cards (class icon, level, race and class, role, slots filled,
+  looted count), a New character card, and how the site works.
+- **New character:** name, faction, race, class, level and role. Any member can create builds; the creator owns
+  them and can delete them. Every class is offered for every race (the page doesn't check Forever's pairs).
+- **Gear:** the character frame with item icons, the slot picker (our picks, then every client item that fits the
+  slot and class, roughly ranked), stats and buffs. Base stats (no gear) are known only for the two seeded
+  race-class pairs, as draft numbers; any other character shows what gear and buffs add, labelled so.
+- **Items:** every wearable client item up to required level 19, filterable by name, slot, class and quality. By
+  default it hides BoP items with no real level requirement (0 or 1) above item level 30 that no source places
+  in reach (data/README.md A10). An item opens a panel: full stats, Equip on the current character, Mark looted,
+  and a link to its Wowhead Forever page.
+- **Icons** load from Blizzard's own icon server (`render.worldofwarcraft.com`, the one its armory uses), so each
+  visitor's browser contacts Blizzard for them. Names come from client data; a missing one shows the question mark.
 
 ## Item data
 
@@ -96,8 +115,10 @@ tablet, and every page change follows this standard (WoW repo FUTURE_WORK P-19):
 - **gitleaks**, scanning the whole history.
 - **Playwright** (`tests/`):
   - The UI logic runs against a fake Supabase (`tests/fake-supabase.mjs` is served in place of the supabase-js
-    import, and every real `*.supabase.co` request is blocked). It covers sign-in states, read-only guards,
-    Approve, Realtime, escaping, the join banner and 12-hour times.
+    import, and every real `*.supabase.co` request is blocked; icon requests get a 1x1 stand-in). It covers
+    sign-in states, read-only guards, Approve, Realtime, escaping, the join banner, 12-hour times, and the site
+    flow (`ux.spec.mjs`: Home roster, New character, delete, search, Items filters, the item panel, icons, and
+    client data winning over the draft).
   - Every rule above is checked on each device profile, with a screenshot per tab in the run's artifact
     (14 days).
   - The `live` project checks that the public key reads no rows and can't call the admin functions. It asserts

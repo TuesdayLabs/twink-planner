@@ -1,6 +1,6 @@
 // P-10: page numbers that must match Blizzard and the client, not older fan rules.
 import { test, expect } from '@playwright/test';
-import { openPlanner, SCENARIOS } from './helpers.mjs';
+import { openPlanner, SCENARIOS, openView, pickCharacter } from './helpers.mjs';
 
 const statValue = (page, name) =>
   page.locator('#live-stats-panel div.flex', { has: page.locator('span', { hasText: new RegExp(`^${name}$`) }) }).locator('span').nth(1);
@@ -9,6 +9,8 @@ const num = async loc => Number((await loc.innerText()).replace(/[^\d]/g, ''));
 
 test('P-10: Rumsey Rum adds 15 Stamina and the Elixir 27 health (the item values, no +25%)', async ({ page }) => {
   await openPlanner(page, SCENARIOS.member);
+  await openView(page, 'paperdoll');
+  await pickCharacter(page, 'priest');   // not the Tauren: Endurance scales health by 5%
   const toggles = page.locator('#buff-toggles');
   await expect(toggles).toContainText('Rumsey Rum Black Label (+15 Stam)');
   await expect(toggles).toContainText('Elixir of Minor Fortitude (+27 HP)');

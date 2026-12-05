@@ -4,7 +4,8 @@
 import { test, expect } from '@playwright/test';
 import { openPlanner, SCENARIOS } from './helpers.mjs';
 
-const TABS = ['paperdoll', 'dungeon', 'checklist'];
+const TABS = ['home', 'paperdoll', 'dungeon', 'checklist', 'items'];
+const WITH_ITEM_STATS = TABS.filter(t => t !== 'home');
 
 // Signed-in member who owns the priest and has looted one item (so the obtained badge shows).
 const scenario = () => {
@@ -83,7 +84,7 @@ for (const tab of TABS) {
   });
 }
 
-for (const tab of TABS) {
+for (const tab of WITH_ITEM_STATS) {
   test(`${tab}: item stats open on tap and close on an outside tap`, async ({ page }, info) => {
     test.skip(!info.project.use.hasTouch, 'touch devices only');
     await openTab(page, tab);
