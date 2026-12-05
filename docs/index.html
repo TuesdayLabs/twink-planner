@@ -719,6 +719,23 @@
     <div id="item-panel" class="w-full sm:max-w-md bg-slatepanel border border-wowgold rounded-t-2xl sm:rounded-xl p-4 sm:p-5 space-y-3 shadow-2xl sm:mt-16" role="dialog" aria-modal="true" aria-label="Item"></div>
   </div>
 
+  <!-- P-47: Import from game (the PlannerExport addon's /pexport string) -->
+  <div id="import-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center p-3 sm:p-4 overflow-y-auto" onclick="if (event.target === this) closeImport()">
+    <div class="w-full max-w-lg bg-slatepanel border border-wowgold rounded-xl p-4 sm:p-5 space-y-3 shadow-2xl sm:mt-12" role="dialog" aria-modal="true" aria-labelledby="import-title">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 id="import-title" class="font-serif text-base font-bold text-wowgold">Import from game</h2>
+          <p class="text-[11px] text-slate-400">In game type <code class="text-amber-200">/pexport</code>, press Ctrl+C in the window that opens, then paste here. Nothing is sent anywhere until you press Apply.</p>
+        </div>
+        <button type="button" onclick="closeImport()" class="text-slate-400 hover:text-white text-sm w-8 h-8 shrink-0" aria-label="Close">✕</button>
+      </div>
+      <label for="import-text" class="sr-only">Export string</label>
+      <textarea id="import-text" rows="3" spellcheck="false" autocomplete="off" placeholder="PEX1:…" class="w-full bg-obsidian border border-wowborder rounded-lg p-2 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-wowgold"></textarea>
+      <button id="import-check" type="button" onclick="checkImport()" class="w-full px-3 py-2 rounded-lg text-xs font-bold border border-wowgold text-wowgold hover:bg-wowgold hover:text-obsidian">Check</button>
+      <div id="import-result" class="space-y-3" aria-live="polite"></div>
+    </div>
+  </div>
+
   <script>
     /* =========================================================================
        1. CRISP SVG SLOT ICONS (EMPTY SILHOUETTES & EQUIPPED GEAR)
@@ -1555,7 +1572,7 @@
         // A pick's source text is the draft's unless the fact overlay has one for its client item.
         it.sourceDraft = !(g && g.sources.length);
         if (!g) { it.unverified = true; continue; }
-        DRAFT_BY_GEN.set(g.id, key);
+        DRAFT_BY_GEN.set(g.genId, key);   // keyed by the number: itemKey looks it up by genId (g.id is its string)
         if (g.sources.length) { it.draftSourceDetail = it.sourceDetail; it.sourceType = g.sourceType; it.sourceDetail = g.sourceDetail; }
         const stats = { ...g.stats };
         it.draftOnly = [];
@@ -2406,6 +2423,143 @@
       } catch (e) { showToast('Could not download: ' + e.message); }
     }
 
+    /* ---- P-47: Import from game ----
+       The PlannerExport addon's /pexport string (WoW repo addons/PlannerExport/Codec.lua):
+       PEX1:<Adler-32 of the JSON, 8 hex>:<base64 of the JSON>, schema "planner-export/1". The page only reads it:
+       found gear is marked acquired, and worn items go into the plan only for slots the player ticks, because
+       a slot here is the plan's target, not what is worn. The string is untrusted: every text is escaped and
+       only item ids are used. The account bank is left out (shared by every character on the account). */
+    const PEX_MAX = 4000000;
+    let importDraft = null;
+    function adler32Hex(bytes) {
+      let a = 1, b = 0;
+      for (const x of bytes) { a = (a + x) % 65521; b = (b + a) % 65521; }
+      return b.toString(16).padStart(4, '0') + a.toString(16).padStart(4, '0');
+    }
+    function decodePex(text) {
+      const s = String(text || '').replace(/\s+/g, '');
+      if (!s) throw new Error('Paste the string from /pexport first.');
+      if (s.length > PEX_MAX) throw new Error('That is far longer than any export. Copy it again from the /pexport window.');
+      const m = s.match(/^PEX1:([0-9a-f]{8}):([A-Za-z0-9+/]+={0,2})$/);
+      if (!m) throw new Error("That isn't a /pexport string. It starts with PEX1: followed by letters and numbers.");
+      let bytes;
+      try { bytes = Uint8Array.from(atob(m[2]), c => c.charCodeAt(0)); }
+      catch (e) { throw new Error('The string is damaged. Copy it again from the /pexport window.'); }
+      if (adler32Hex(bytes) !== m[1]) throw new Error('The string is incomplete or changed (checksum mismatch). In the /pexport window press Ctrl+A, then Ctrl+C, and paste again.');
+      let p;
+      try { p = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) { throw new Error('The string checks out but its contents are not readable.'); }
+      if (!p || typeof p !== 'object' || p.schema !== 'planner-export/1') throw new Error('This export is from a different PlannerExport version than the page knows.');
+      return p;
+    }
+    // Client item id -> the page's item (its pick key when it is one of ours), or null.
+    function itemFromClientId(id) {
+      const g = INV && INV.get(String(Number(id)));
+      return g ? getItem(itemKey(g)) : null;
+    }
+    const PAIR = { finger1: 'finger2', finger2: 'finger1', trinket1: 'trinket2', trinket2: 'trinket1' };
+    function planImport(p, cid) {
+      const ch = CHARACTERS[cid], eq = state.equipped[cid] || {}, owned = state.ownedByChar[cid] || {};
+      const gc = p.character || {};
+      const gameClass = String(gc.class || '').toLowerCase();
+      const picks = new Set(Object.values(eq).filter(Boolean));
+      const worn = [];
+      for (const e of Array.isArray(p.equipped) ? p.equipped : []) {
+        const slot = String(e && e.slotName || '');
+        if (!SLOTS[slot]) continue;
+        const it = itemFromClientId(e.itemID), plan = eq[slot] || '';
+        const same = !!it && (plan === it.id || (PAIR[slot] && eq[PAIR[slot]] === it.id));
+        worn.push({ slot, item: it, clientId: Number(e.itemID) || null, plan, same, use: !!it && !plan && !same });
+      }
+      const sources = [p.equipped, p.bags, p.bank && p.bank.character].filter(Array.isArray).flat();
+      const found = new Map();
+      for (const e of sources) {
+        const it = e && itemFromClientId(e.itemID);
+        if (it && (it.slots || [it.slot]).some(s => s) && !found.has(it.id)) found.set(it.id, it);
+      }
+      const fresh = [...found.values()].filter(it => !owned[it.id])
+        .sort((a, b) => (picks.has(b.id) - picks.has(a.id)) || a.name.localeCompare(b.name));
+      return {
+        cid, game: { name: String(gc.name || ''), level: Number(gc.level) || null, raceName: String(gc.raceName || ''), className: String(gc.className || gameClass) },
+        classOk: gameClass === ch.class, at: String(p.exportedAt || p.snapshotAt || ''),
+        bankSeen: !!(p.bank && p.bank.at), worn, fresh, picks, foundN: found.size,
+      };
+    }
+    function openImport() {
+      const cid = state.char;
+      if (!CHARACTERS[cid] || !guardEdit(cid)) return;
+      importDraft = null;
+      document.getElementById('import-text').value = '';
+      document.getElementById('import-result').innerHTML = '';
+      document.getElementById('import-overlay').classList.remove('hidden');
+      document.getElementById('import-text').focus();
+    }
+    function closeImport() { document.getElementById('import-overlay').classList.add('hidden'); importDraft = null; }
+    function checkImport() {
+      const out = document.getElementById('import-result');
+      if (!INV || !INV.size) { out.innerHTML = '<p class="text-xs text-amber-300">Item data has not loaded yet: try again in a moment.</p>'; return; }
+      try { importDraft = planImport(decodePex(document.getElementById('import-text').value), state.char); }
+      catch (e) { importDraft = null; out.innerHTML = `<p class="text-xs text-rose-300" data-testid="import-error">${esc(e.message)}</p>`; return; }
+      renderImport();
+    }
+    function renderImport() {
+      const d = importDraft, out = document.getElementById('import-result');
+      if (!d) { out.innerHTML = ''; return; }
+      const g = d.game, name = esc(charName(d.cid));
+      const head = `<div class="p-2.5 rounded-lg bg-obsidian/70 border border-slate-800 text-xs">
+          <div class="text-slate-200"><span class="text-slate-500">From the game:</span> ${esc(g.name) || 'a character'}${g.level ? ' · Level ' + g.level : ''} ${esc(g.raceName)} ${esc(g.className)}</div>
+          ${d.at ? `<div class="text-[10px] text-slate-500">Exported ${esc(d.at)}${d.bankSeen ? '' : ' · bank not seen (open it once in game, then /pexport again)'}</div>` : ''}
+        </div>`;
+      if (!d.classOk) {
+        out.innerHTML = head + `<p class="text-xs text-rose-300" data-testid="import-error">This export is from a ${esc(g.className) || 'different class'}, but ${name} is a ${esc(CLASSES[CHARACTERS[d.cid].class].name)}. Switch to the right character first.</p>`;
+        return;
+      }
+      const lvl = state.levels[d.cid];
+      const levelNote = g.level && lvl && g.level !== lvl ? `<p class="text-[11px] text-amber-300/90">The game says level ${g.level}; the planner has ${name} at ${lvl}. Levels aren't changed by an import.</p>` : '';
+      const shown = d.fresh.slice(0, 12);
+      const fresh = d.fresh.length
+        ? `<ul class="space-y-1">${shown.map(it => `<li class="flex items-center gap-2 text-xs">${itemIcon(it, 20)}<span class="truncate q-${it.quality}">${esc(it.name)}</span>${d.picks.has(it.id) ? '<span class="chip text-amber-200">pick</span>' : ''}</li>`).join('')}</ul>
+           ${d.fresh.length > shown.length ? `<p class="text-[11px] text-slate-500">and ${d.fresh.length - shown.length} more</p>` : ''}`
+        : `<p class="text-[11px] text-slate-500">Nothing new: ${d.foundN ? 'everything found is already marked.' : 'no gear from our item data was found.'}</p>`;
+      const diff = d.worn.filter(w => !w.same), sameN = d.worn.length - diff.length;
+      const rows = diff.map((w, i) => {
+        const plan = getItem(w.plan);
+        return `<label class="flex items-center gap-2 p-1.5 rounded bg-obsidian/60 border border-slate-800 text-xs ${w.item ? 'cursor-pointer' : 'opacity-60'}" data-testid="import-slot" data-slot="${w.slot}">
+            <input type="checkbox" ${w.use ? 'checked' : ''} ${w.item ? '' : 'disabled'} onchange="importDraft.worn.filter(w => !w.same)[${i}].use = this.checked" class="accent-amber-500" aria-label="Use worn item for ${esc(SLOTS[w.slot].label)}" />
+            <span class="w-16 shrink-0 text-slate-400">${esc(SLOTS[w.slot].label)}</span>
+            <span class="min-w-0 flex-1 truncate">${w.item ? `<span class="q-${w.item.quality}">${esc(w.item.name)}</span>` : `<span class="text-slate-500">item ${w.clientId || '?'} (not in our item data)</span>`}
+              <span class="block text-[10px] text-slate-500 truncate">plan: ${plan ? esc(plan.name) : 'empty'}</span></span>
+          </label>`;
+      }).join('');
+      out.innerHTML = head + levelNote + `
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-bold text-slate-200">Mark acquired <span class="text-slate-500 font-normal">(${d.fresh.length} new, from worn gear, bags${d.bankSeen ? ' and bank' : ''})</span></h3>
+          ${fresh}
+        </div>
+        <div class="space-y-1.5">
+          <h3 class="text-xs font-bold text-slate-200">Worn in game, different from the plan</h3>
+          <p class="text-[10px] text-slate-500">Tick a slot to make the worn item ${name}'s pick. Empty plan slots are ticked for you.${sameN ? ` ${sameN} slot${sameN > 1 ? 's' : ''} already match the plan.` : ''}</p>
+          ${rows || '<p class="text-[11px] text-slate-500">None: the plan already has what you wear.</p>'}
+        </div>
+        <button id="import-apply" type="button" onclick="applyImport()" class="w-full px-3 py-2 rounded-lg text-sm font-bold bg-wowgold text-obsidian hover:bg-amber-400">Apply</button>`;
+    }
+    function applyImport() {
+      const d = importDraft, cid = d && d.cid;
+      if (!d || !d.classOk || cid !== state.char || !guardEdit(cid)) return;
+      const owned = (state.ownedByChar[cid] ||= {}), eq = (state.equipped[cid] ||= {});
+      const marked = d.fresh.map(it => it.id).filter(id => !owned[id]);
+      const slots = d.worn.filter(w => w.use && w.item && !w.same).map(w => ({ slot: w.slot, prev: eq[w.slot] || '', next: w.item.id }));
+      marked.forEach(id => { owned[id] = true; writeOwned(cid, id, true); });
+      slots.forEach(s => { eq[s.slot] = s.next; writeSlot(cid, s.slot); });
+      closeImport(); renderAll();
+      const undo = () => {
+        if (!canEdit(cid)) return;
+        marked.forEach(id => { if (owned[id]) { owned[id] = false; writeOwned(cid, id, false); } });
+        slots.forEach(s => { if (eq[s.slot] === s.next) { eq[s.slot] = s.prev; writeSlot(cid, s.slot); } });
+        renderAll(); showToast('Import undone.');
+      };
+      showToast(`Imported: ${marked.length} item${marked.length === 1 ? '' : 's'} marked acquired, ${slots.length} slot${slots.length === 1 ? '' : 's'} set from worn gear.`, (marked.length || slots.length) ? undo : null);
+    }
+
     /* =========================================================================
        4. PATCH 1.60.1+ STAT ENGINE
        ========================================================================= */
@@ -2689,6 +2843,7 @@
           <div class="flex items-center gap-2 flex-wrap">
             <span id="access-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${editable ? 'border-emerald-700 text-emerald-300' : 'border-slate-600 text-slate-400'}">${editable ? 'You can edit' : 'Read-only'}</span>
             <span class="chip">${stats.filled} of 19 slots</span>
+            ${editable ? `<button id="btn-import-game" type="button" onclick="openImport()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wowgold/70 text-amber-200 hover:bg-wowgold hover:text-obsidian">Import from game</button>` : ''}
             ${mine ? `<button id="btn-delete-char" type="button" onclick="deleteCharacter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-300">Delete</button>` : ''}
           </div>
         </div>
@@ -3509,7 +3664,7 @@
         if (window.innerWidth < 768) document.getElementById('site-header').classList.add('search-open');
         document.getElementById('global-search').focus();
       }
-      if (e.key === 'Escape') { closeMenus(); closeItemPanel(); closeNewCharacter(); }
+      if (e.key === 'Escape') { closeMenus(); closeItemPanel(); closeNewCharacter(); closeImport(); }
     });
     document.addEventListener('pointerdown', e => {
       if (!e.target.closest('#search-wrap') && !e.target.closest('#btn-search-open')) closeSearch();
