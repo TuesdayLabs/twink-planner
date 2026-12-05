@@ -32,6 +32,7 @@ const step = (page, tier) => page.locator(`#tier-path [data-tier-step="${tier}"]
 test('tier path: a level-60 Protection paladin sees Lightforge then the tank Soulforge, and plans it', async ({ page }) => {
   const { errors } = await openPlanner(page, withPaladins());
   await openSlot(page, 'c-prot01', 'Chest');
+  await expect(page.locator('#levelling')).toHaveCount(0);   // levelling (P-53) stops at 60
   await expect(step(page, 'T0')).toContainText('Lightforge Breastplate');
   await expect(step(page, 'T0').locator('.tier-chip')).toHaveText('Tier 0');
   await expect(step(page, 'T0').locator('[data-next]')).toHaveCount(1);   // nothing reached yet: Tier 0 is next

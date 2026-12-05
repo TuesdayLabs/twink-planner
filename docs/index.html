@@ -1815,15 +1815,17 @@
 
     // Can this character wear it? Client data's per-class level (weapon and armor skills) when known, else the
     // pick's hand-typed class list. A12: shamans get no off-hand weapon until a source says when they can.
-    function canWear(item, charId, slotKey = null) {
+    const RELIC_CLASS = { Libram: 'paladin', Idol: 'druid', Totem: 'shaman' };
+    function canWear(item, charId, slotKey = null, lvl = planLevel(charId)) {
       const ch = CHARACTERS[charId];
       if (!item || !ch) return false;
-      const lvl = planLevel(charId);
       if (item.usable) {
         const from = item.usable[ch.class];
         if (from == null || from > lvl) return false;
       } else if (!(item.classes || []).some(c => c === ch.class || c === charId)) return false;
       if ((item.reqLevel || 0) > lvl) return false;
+      // Relics: client data lets every class carry them (AllowableClass 32767; wow-ce 2026-12-05); the subtype says whose.
+      if (item.inv === 'relic' && RELIC_CLASS[item.armorType] && RELIC_CLASS[item.armorType] !== ch.class) return false;
       if (slotKey === 'offhand' && item.inv === 'one-hand') {
         const dw = INV_META && INV_META.classes[ch.class] && INV_META.classes[ch.class]['Dual Wield'];
         if (!dw || dw.level > lvl || ch.class === 'shaman') return false;
@@ -1906,7 +1908,10 @@
       ['T0', false, [[181, 'mage', "Magister's Regalia"], [182, 'priest', 'Vestments of the Devout'], [183, 'warlock', 'Dreadmist Raiment'],
         [184, 'rogue', 'Shadowcraft Armor'], [185, 'druid', 'Wildheart Raiment'], [186, 'hunter', 'Beaststalker Armor'],
         [187, 'shaman', 'The Elements'], [188, 'paladin', 'Lightforge Armor'], [189, 'warrior', 'Battlegear of Valor'],
-        [1672, 'paladin', 'Lightforge Armor']]],   // 1672: a second Lightforge set, no items in 71309
+        // Forever's own Tier 0 copies (names from client ItemSet; no items in 71309 yet; wow-ce, 2026-12-05).
+        [1668, 'hunter', 'Beaststalker Armor'], [1670, 'mage', "Magister's Regalia"], [1672, 'paladin', 'Lightforge Armor'],
+        [1674, 'priest', 'Vestments of the Devout'], [1677, 'rogue', 'Shadowcraft Armor'], [1678, 'shaman', 'The Elements'],
+        [1680, 'warlock', 'Dreadmist Raiment']]],
       ['T0.5', false, [[1667, 'druid', 'Feralheart Raiment'], [1669, 'hunter', 'Beastmaster Armor'], [1671, 'mage', "Sorcerer's Regalia"],
         [1673, 'paladin', 'Soulforge Armor'], [1675, 'priest', 'Vestments of the Virtuous'], [1676, 'rogue', 'Darkmantle Armor'],
         [1679, 'shaman', 'The Five Thunders'], [1681, 'warlock', 'Deathmist Raiment'], [1778, 'warrior', 'Battlegear of Heroism']]],
@@ -1942,7 +1947,8 @@
     /* items-60.json (required level 20-60) loads the first time a character above 19 is open, into INV. */
     let INV60 = 'idle';          // idle | loading | done | failed
     function needInv60(cid) {
-      if (INV60 !== 'idle' || !INV || !CHARACTERS[cid] || planLevel(cid) <= 19) return;
+      // A Main also looks 5 levels ahead (P-53), so one at 15 or above needs the file too.
+      if (INV60 !== 'idle' || !INV || !CHARACTERS[cid] || planLevel(cid) + (modeOf(cid) === 'main' ? LOOKAHEAD : 0) <= 19) return;
       INV60 = 'loading';
       fetchData('items-60.json').then(j => {
         for (const g of j.items) if (!DEV_ITEM.test(g.name) && !INV.has(String(g.id))) INV.set(String(g.id), fromClientRaw(g));
@@ -1954,10 +1960,9 @@
     // A10 is a twink rule. For a Main, or a twink above the bracket, no-requirement BoP gear from high content is
     // in reach: all of it at 60, and up to 5 item levels over the character's level in between. A14's
     // unknown-source epics stay out.
-    function reachableFor(item, cid) {
+    function reachableFor(item, cid, lvl = planLevel(cid)) {
       if (item.obtainable) return true;
       if (item.unreachable !== 'high') return false;
-      const lvl = planLevel(cid);
       if (modeOf(cid) === 'twink' && lvl <= 19) return false;
       return lvl >= 60 || (item.ilvl || 0) <= lvl + 5;
     }
@@ -3024,6 +3029,67 @@
       </details>`;
     }
 
+    /* P-53: levelling. For a Main below 60: per slot, the best items at its level (top 3, by the same spec ranking
+       as the slot list) and what's coming, the best item unlocking in the next LOOKAHEAD levels that beats both
+       the best now and the planned item, with the level it unlocks at. The weights are our rough ones (specs.json);
+       most items have no known source yet, and each row says what we know. */
+    const LOOKAHEAD = 5;
+    let levelOpen = false;
+    function levellingRows(cid) {
+      const lvl = planLevel(cid), top = lvl + LOOKAHEAD, eq = state.equipped[cid] || {};
+      const score = it => rankScore(it, cid);
+      const pool = [...INV.values()].filter(it => QUALITY_RANK[it.quality] >= 1 && reachableFor(it, cid, top));
+      const usedInPair = {};
+      return Object.keys(SLOTS).filter(s => s !== 'shirt' && s !== 'tabard').map(slot => {
+        const fam = slot.replace(/[12]$/, ''), taken = PAIR[slot] ? usedInPair[fam] : null;
+        const fits = pool.filter(it => fitsSlot(it, slot) && canWear(it, cid, slot, top) && !(taken && it.unique && it.id === taken));
+        const wearNow = it => canWear(it, cid, slot, lvl) && reachableFor(it, cid, lvl);
+        const now = fits.filter(it => wearNow(it) && it.id !== taken).sort((a, b) => score(b) - score(a)).slice(0, 3);
+        if (PAIR[slot] && now[0]) usedInPair[fam] = now[0].id;
+        const plan = getItem(eq[slot]);
+        const bar = Math.max(now[0] ? score(now[0]) : -Infinity, plan ? score(plan) : -Infinity);
+        let coming = null;
+        for (const it of fits) {
+          if (wearNow(it) || score(it) <= bar || (coming && score(it) <= score(coming.item))) continue;
+          let at = lvl + 1;
+          while (at <= top && !(canWear(it, cid, slot, at) && reachableFor(it, cid, at))) at++;
+          if (at <= top) coming = { item: it, at };
+        }
+        return { slot, now, coming, plan: eq[slot] || '' };
+      });
+    }
+    function levellingPanel(cid) {
+      const lvl = planLevel(cid), editable = canEdit(cid), sp = rankSpec(cid);
+      let body = '';
+      if (levelOpen) {
+        needInv60(cid);
+        const name = it => `${itemIcon(it, 18)}<span class="q-${it.quality} truncate">${esc(it.name)}</span>`;
+        const rows = !INV ? '<li class="text-slate-400">Loading item data…</li>' : levellingRows(cid).map(r => {
+          const best = r.now[0], isPlan = best && itemKey(best) === r.plan;
+          const also = r.now.slice(1).map(it => esc(it.name)).join(', ');
+          return `<li data-level-slot="${r.slot}" class="p-1.5 rounded-lg border border-slate-800 space-y-0.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" onclick="selectSlot('${r.slot}')" class="font-semibold text-slate-200 w-20 shrink-0 text-left hover:text-wowgold">${SLOTS[r.slot].label}</button>
+              ${best ? `<span class="flex items-center gap-1.5 min-w-0 flex-1" data-best="${best.id}">${name(best)}<span class="text-[10px] text-slate-500 shrink-0">Req ${best.reqLevel}</span></span>
+                ${isPlan ? '<span class="chip shrink-0" data-in-plan>In the plan</span>'
+                  : editable ? `<button type="button" data-level-plan onclick="equipItem('${r.slot}', '${itemKey(best)}')" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-semibold border border-wowborder text-slate-200 hover:border-wowgold">Plan it</button>` : ''}`
+                : '<span class="text-slate-500 flex-1">Nothing found for this level.</span>'}
+            </div>
+            ${best ? `<div class="text-[10px] text-slate-500 truncate">${also ? 'Also: ' + also + ' · ' : ''}${esc(best.sourceDetail || 'Source unknown')}</div>` : ''}
+            ${r.coming ? `<div class="flex items-center gap-1.5 text-[11px] min-w-0" data-coming="${r.coming.item.id}" data-at="${r.coming.at}"><span class="text-amber-300 shrink-0">At ${r.coming.at}:</span>${name(r.coming.item)}</div>` : ''}
+          </li>`;
+        }).join('');
+        const loading60 = INV60 === 'loading' ? '<p class="text-[10px] text-slate-500">Loading level 20-60 items…</p>' : '';
+        body = `${loading60}<ul class="mt-2 space-y-1">${rows}</ul>
+          <p class="mt-2 text-[10px] text-slate-500">Ranked by our rough stat weights${sp ? ' for ' + esc(sp.name) : ' for the class (set a spec to rank for it)'}; most items have no known source yet. "At N" is the best upgrade unlocking in the next ${LOOKAHEAD} levels.</p>`;
+      }
+      return `<details id="levelling" class="panel mt-2 p-3 text-xs" ${levelOpen ? 'open' : ''}
+        ontoggle="if (levelOpen !== this.open) { levelOpen = this.open; renderPaperdoll(); }">
+        <summary class="cursor-pointer font-semibold text-slate-200">Best gear at level ${lvl}, and what's coming</summary>
+        ${body}
+      </details>`;
+    }
+
     function ownerLine(id) {
       const owner = group.owners[id];
       return owner === signedInAs ? 'yours' : 'owned by ' + memberName(owner);
@@ -3061,6 +3127,7 @@
           </div>
         </div>
         ${modeOf(id) === 'main' && hasWorn(id) ? goalsLeft(id) : ''}
+        ${modeOf(id) === 'main' && planLevel(id) < 60 ? levellingPanel(id) : ''}
         <p class="mt-2 text-[11px] text-slate-500">Stats and icons come from the game's own data${INV_META && INV_META.client_build ? ' (client ' + esc(INV_META.client_build) + ')' : ''}. Our picks, drop locations and XP notes are a hand-typed draft.
           ${ch.baseKnown ? 'Base stats (no gear) are draft numbers, unverified.' : 'Base stats for this race and class aren\'t known yet, so totals show what gear and buffs add.'}</p>`;
     }
@@ -3325,16 +3392,19 @@
       const q = slotQuery.trim().toLowerCase();
       const current = getItem((state.equipped[cid] || {})[slotKey]);
       const cosmetic = slotKey === 'shirt' || slotKey === 'tabard';
-      const list = [...INV.values()].filter(it => !DRAFT_BY_GEN.has(it.genId) && reachableFor(it, cid) &&
+      // A twink sees our picks above, so their client copies stay out of this list; a Main has no picks section,
+      // so they're listed here and equipped under the pick's key (P-53).
+      const twinkPicks = modeOf(cid) === 'twink' && planLevel(cid) <= 19;
+      const list = [...INV.values()].filter(it => !(twinkPicks && DRAFT_BY_GEN.has(it.genId)) && reachableFor(it, cid) &&
           (cosmetic || QUALITY_RANK[it.quality] >= 1) && fitsSlot(it, slotKey) && canWear(it, cid, slotKey) &&
           (!q || it.name.toLowerCase().includes(q)))
         .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
       const more60 = INV60 === 'loading' ? ' · loading level 20-60 items…' : INV60 === 'failed' && planLevel(cid) > 19 ? ' · level 20-60 items failed to load' : '';
       document.getElementById('slot-all-count').textContent = `${list.length.toLocaleString()} items${more60}`;
       el.innerHTML = list.slice(0, slotShown).map(it => {
-        const isEq = current && current.id === it.id;
+        const isEq = current && current.id === itemKey(it);
         return `
-        <div onclick="equipItem('${slotKey}', '${it.id}')" onmouseenter="showTooltip(event, '${it.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"
+        <div onclick="equipItem('${slotKey}', '${itemKey(it)}')" onmouseenter="showTooltip(event, '${it.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"
           class="flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-obsidian/70 border-slate-800 hover:border-wowgold/60'}">
           ${itemIcon(it, 32)}
           <div class="min-w-0 flex-1">
