@@ -97,7 +97,7 @@ depends on it, and move it up only with evidence.
 
 | Assumption | Drives | Status |
 |---|---|---|
-| RLS lets members read all builds and only owners and co-editors write; anon gets nothing | The whole security model | **By effect:** `rls-test.sql`, 61/61 (2026-12-04, after the spec columns: a member can't set another's spec, a co-editor can, a malformed id is refused) |
+| RLS lets members read all builds and only owners and co-editors write; anon gets nothing | The whole security model | **By effect:** `rls-test.sql`, 67/67 (2026-12-05, after `characters.mode` gained 'levelling': a member can't set another's mode, a co-editor can set any of the three, a value outside the list is refused) |
 | "Grant API access automatically: off" means no table grants | Grants in `schema.sql` | **Wrong, fixed:** Supabase's default privileges still granted ALL. rls-test check 32 caught it; `schema.sql` now revokes all first |
 | The request label is the Discord username (`full_name`), which members can't change | Admins can tell who is asking | **By effect:** first two real sign-ins |
 | Join requests file and show up for the admin | The friend flow | **By effect** 2026-12-04: filed, shown in Group, Approve let the second account into the planner. Reject and Remove in the page are **unverified** |

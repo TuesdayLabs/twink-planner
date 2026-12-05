@@ -415,10 +415,11 @@
               Level 19 Undead Priest
             </div>
             <div id="char-spec-row" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-wowgoldlight">
-              <span class="inline-flex items-center gap-1.5" title="Twink: kitted for a level bracket, our picks first. Main: levelling to 60, every item ranked for the spec.">
+              <span class="inline-flex items-center gap-1.5" title="Twink: kitted for a level bracket, our picks first. Levelling: the best gear at your level and what unlocks next. Main: planning for 60, tier pieces and goals.">
                 <label for="char-mode">Plan as</label>
                 <select id="char-mode" onchange="setMode(this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold">
                   <option value="twink">Twink</option>
+                  <option value="levelling">Levelling</option>
                   <option value="main">Main</option>
                 </select>
               </span>
@@ -868,6 +869,8 @@
       tauren_warrior: { hp: 310, mana: 0,   stam: 38, int: 15, str: 42, agi: 24, spi: 22, armor: 0, crit: 4.0 },
     };
     const NO_BASE = { hp: 0, mana: 0, stam: 0, int: 0, str: 0, agi: 0, spi: 0, armor: 0, crit: 0 };
+    // The plan modes, as characters.mode's check allows them (P-48, P-53).
+    const MODE_LABEL = { twink: 'Twink', levelling: 'Levelling', main: 'Main' };
     // The two builds seeded in supabase/schema.sql, used until the database answers and for rows without a class.
     const SEEDED = {
       priest:  { name: 'Pastor Bedtime', class: 'priest',  race: 'undead', profile: 'Healer', level: 18 },
@@ -886,8 +889,8 @@
         // Spec ids are checked like the database's own check; a stale id just shows "No spec".
         spec: /^[a-z_]{2,24}$/.test(r.spec || '') ? r.spec : null,
         offspec: /^[a-z_]{2,24}$/.test(r.offspec || '') ? r.offspec : null,
-        // P-48: 'twink' or 'main'; null infers it from the level (modeOf).
-        mode: r.mode === 'twink' || r.mode === 'main' ? r.mode : null,
+        // P-48: 'twink', 'levelling' (P-53) or 'main'; null infers it from the level (modeOf).
+        mode: MODE_LABEL[r.mode] ? r.mode : null,
         defaultName: seed.name || 'New character',
         raceClass: `${race ? RACES[race].name + ' ' : ''}${CLASSES[cls].name}`,
         baseStats: base || NO_BASE, baseKnown: !!base,
@@ -919,11 +922,13 @@
     function defaultCharId() { return sortedCharIds()[0] || null; }
     const charName = id => state.names[id] || 'Character';
     const classOf = id => CHARACTERS[id] ? CHARACTERS[id].class : null;
-    // P-48: a character is a Twink (kitted for a bracket) or a Main (levelling, then endgame). Set in Gear;
-    // until then 19 or below reads as a twink, as the page always assumed.
+    // P-48: a character is a Twink (kitted for a bracket) or a Main (planning for 60); P-53 adds Levelling (the
+    // best gear at its level and what unlocks next). Set in Gear; until then 19 or below reads as a twink, as the
+    // page always assumed, and above as a main. Levelling is never inferred (the addon reads it the same way).
     const modeOf = id => (CHARACTERS[id] && CHARACTERS[id].mode) || ((state.levels[id] || 19) <= 19 ? 'twink' : 'main');
-    // Twinks plan for the level-19 bracket, so a level-18 twink still sees its level-19 gear; a Main plans at its level.
-    const planLevel = id => modeOf(id) === 'main' ? Math.max(1, state.levels[id] || 1) : Math.max(19, state.levels[id] || 19);
+    const isTwink = id => modeOf(id) === 'twink';
+    // Twinks plan for the level-19 bracket, so a level-18 twink still sees its level-19 gear; the others plan at their level.
+    const planLevel = id => isTwink(id) ? Math.max(19, state.levels[id] || 19) : Math.max(1, state.levels[id] || 1);
 
     // The hand-typed first draft. Shown only if docs/data/enchants.json fails to load; also names a saved
     // pick that the game's data doesn't have (see resolveEnchant).
@@ -1948,7 +1953,7 @@
     let INV60 = 'idle';          // idle | loading | done | failed
     function needInv60(cid) {
       // A Main also looks 5 levels ahead (P-53), so one at 15 or above needs the file too.
-      if (INV60 !== 'idle' || !INV || !CHARACTERS[cid] || planLevel(cid) + (modeOf(cid) === 'main' ? LOOKAHEAD : 0) <= 19) return;
+      if (INV60 !== 'idle' || !INV || !CHARACTERS[cid] || planLevel(cid) + (modeOf(cid) === 'levelling' ? LOOKAHEAD : 0) <= 19) return;
       INV60 = 'loading';
       fetchData('items-60.json').then(j => {
         for (const g of j.items) if (!DEV_ITEM.test(g.name) && !INV.has(String(g.id))) INV.set(String(g.id), fromClientRaw(g));
@@ -2526,7 +2531,7 @@
         const level = state.levels[id] || null;
         return {
           id, name: charName(id), class: ch.class, race: ch.race, level,
-          // Twink or Main (P-48): the character's setting, else inferred from the level (19 or below).
+          // Twink, Levelling or Main (P-48, P-53): the character's setting, else inferred from the level (19 or below).
           mode: modeOf(id),
           spec: ch.spec, spec_name: sp ? sp.name : null, offspec: ch.offspec,
           mine: !!signedInAs && group.owners[id] === signedInAs, targets, looted,
@@ -2610,7 +2615,7 @@
         cid, game: { name: String(gc.name || ''), level: Number(gc.level) || null, raceName: String(gc.raceName || ''), className: String(gc.className || gameClass) },
         classOk: gameClass === ch.class, at: String(p.exportedAt || p.snapshotAt || ''),
         bankSeen: !!(p.bank && p.bank.at), worn, fresh, picks, foundN: found.size,
-        setLevel: modeOf(cid) === 'main',
+        setLevel: !isTwink(cid),
       };
     }
     function openImport() {
@@ -3004,8 +3009,8 @@
       `;
     }
 
-    // P-49, P-27's Main version: for a Main the planned item is the slot's goal; list the slots whose goal the last
-    // Import from game didn't find worn. Each row opens its slot.
+    // P-49, P-27's Main version: for a Main (or a Levelling character) the planned item is the slot's goal; list the
+    // slots whose goal the last Import from game didn't find worn. Each row opens its slot.
     let goalsOpen = false;
     function goalsLeft(cid) {
       const eq = state.equipped[cid] || {};
@@ -3029,7 +3034,7 @@
       </details>`;
     }
 
-    /* P-53: levelling. For a Main below 60: per slot, the best items at its level (top 3, by the same spec ranking
+    /* P-53: levelling. For a Levelling character below 60 (the mode is set in Gear; a Main plans for 60): per slot, the best items at its level (top 3, by the same spec ranking
        as the slot list) and what's coming, the best item unlocking in the next LOOKAHEAD levels that beats both
        the best now and the planned item, with the level it unlocks at. The weights are our rough ones (specs.json);
        most items have no known source yet, and each row says what we know. */
@@ -3126,8 +3131,8 @@
             ${mine ? `<button id="btn-delete-char" type="button" onclick="deleteCharacter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-300">Delete</button>` : ''}
           </div>
         </div>
-        ${modeOf(id) === 'main' && hasWorn(id) ? goalsLeft(id) : ''}
-        ${modeOf(id) === 'main' && planLevel(id) < 60 ? levellingPanel(id) : ''}
+        ${!isTwink(id) && hasWorn(id) ? goalsLeft(id) : ''}
+        ${modeOf(id) === 'levelling' && planLevel(id) < 60 ? levellingPanel(id) : ''}
         <p class="mt-2 text-[11px] text-slate-500">Stats and icons come from the game's own data${INV_META && INV_META.client_build ? ' (client ' + esc(INV_META.client_build) + ')' : ''}. Our picks, drop locations and XP notes are a hand-typed draft.
           ${ch.baseKnown ? 'Base stats (no gear) are draft numbers, unverified.' : 'Base stats for this race and class aren\'t known yet, so totals show what gear and buffs add.'}</p>`;
     }
@@ -3151,7 +3156,7 @@
       lvlBtn.textContent = `Lvl ${state.levels[state.char]}`;
       // The toggle is the twink's 18/19 switch; at any other level it would move the character to 18 (P-41).
       // A Main types its level instead (P-48).
-      const mode = modeOf(state.char), isMain = mode === 'main';
+      const mode = modeOf(state.char), isMain = mode !== 'twink';   // a Main or Levelling character types its level
       const twinkLevel = [18, 19].includes(state.levels[state.char]);
       const lvlInput = document.getElementById('char-level-input');
       lvlBtn.classList.toggle('hidden', isMain);
@@ -3159,12 +3164,12 @@
       if (document.activeElement !== lvlInput) lvlInput.value = state.levels[state.char];
       lvlInput.disabled = !canEdit(state.char);
       lvlBtn.disabled = !twinkLevel;
-      lvlBtn.title = twinkLevel ? 'Toggle Level 18 / 19' : 'Level is set when the character is created (switch to Main to change it)';
+      lvlBtn.title = twinkLevel ? 'Toggle Level 18 / 19' : 'Level is set when the character is created (switch to Levelling or Main to change it)';
       lvlBtn.classList.toggle('opacity-60', !twinkLevel);
       const modeSel = document.getElementById('char-mode');
       if (document.activeElement !== modeSel) modeSel.value = mode;
       modeSel.disabled = !canEdit(state.char);
-      document.getElementById('char-subheader').textContent = `Level ${state.levels[state.char]} ${char.raceClass} · ${isMain ? 'Main' : 'Twink'}${specOf(char.class, char.spec) ? ' · ' + specOf(char.class, char.spec).name : ''}`;
+      document.getElementById('char-subheader').textContent = `Level ${state.levels[state.char]} ${char.raceClass} · ${MODE_LABEL[mode]}${specOf(char.class, char.spec) ? ' · ' + specOf(char.class, char.spec).name : ''}`;
       const specOpts = (cur, none) => `<option value="">${none}</option>` + specList(char.class)
         .map(s => `<option value="${esc(s.id)}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
       const specSel = document.getElementById('char-spec'), offSel = document.getElementById('char-offspec');
@@ -3360,7 +3365,7 @@
         <div class="space-y-2">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Our picks (click to equip)</div>
           ${cards || (twink ? '<div class="text-xs text-slate-400">No picks for this slot and class yet.</div>'
-            : `<div id="no-picks-60" class="text-xs text-slate-400">${modeOf(cid) === 'main' ? 'Our picks are for level-19 twinks; this is a Main character.' : 'Our picks are for level-19 twinks.'} Use the ranked list below.</div>`)}
+            : `<div id="no-picks-60" class="text-xs text-slate-400">${!isTwink(cid) ? `Our picks are for level-19 twinks; this is a ${MODE_LABEL[modeOf(cid)]} character.` : 'Our picks are for level-19 twinks.'} Use the ranked list below.</div>`)}
         </div>
 
         <div class="space-y-2">
@@ -4168,12 +4173,14 @@
     }
     function setMode(v) {
       const c = state.char; if (!guardEdit(c)) { renderPaperdoll(); return; }
-      if (v !== 'twink' && v !== 'main') return;
+      if (!MODE_LABEL[v]) return;
       CHARACTERS[c].mode = v;
       renderAll(); writeMode(c);
       showToast(v === 'main'
         ? `${charName(c)} is a Main: lists rank every item up to level ${planLevel(c)} for the spec.`
-        : `${charName(c)} is a Twink: our bracket picks come first.`);
+        : v === 'levelling'
+          ? `${charName(c)} is Levelling: Gear shows the best items at level ${planLevel(c)} and what unlocks next.`
+          : `${charName(c)} is a Twink: our bracket picks come first.`);
     }
     function setSpec(which, id) {
       const c = state.char; if (!guardEdit(c)) { renderPaperdoll(); return; }

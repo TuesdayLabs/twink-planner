@@ -1,14 +1,17 @@
-// P-53: levelling. A Main below 60 gets "Best gear at level N, and what's coming" in Gear: per slot the top
-// items it can wear now (spec ranking) and the best upgrade unlocking in the next 5 levels. A Main also sees our
-// picks' client copies in the slot list (equipped under the pick's key). Relics are gated by subtype.
+// P-53: levelling. A Levelling character below 60 gets "Best gear at level N, and what's coming" in Gear: per
+// slot the top items it can wear now (spec ranking) and the best upgrade unlocking in the next 5 levels. Levelling
+// is the third mode (characters.mode, 2026-12-05); a Main plans for 60 and doesn't get the panel. A Main also sees
+// our picks' client copies in the slot list (equipped under the pick's key). Relics are gated by subtype.
 import { test, expect } from '@playwright/test';
-import { openPlanner, SCENARIOS, openView, pickCharacter } from './helpers.mjs';
+import { openPlanner, SCENARIOS, openView, pickCharacter, writes } from './helpers.mjs';
 
-const mainAt = (level, who = 1) => () => {
+const atLevel = (level, mode, who = 1) => () => {
   const s = SCENARIOS.member();
-  Object.assign(s.tables.characters[who], { mode: 'main', level });
+  Object.assign(s.tables.characters[who], { mode, level });
   return s;
 };
+const mainAt = (level, who = 1) => atLevel(level, 'main', who);
+const levellingAt = (level, who = 1) => atLevel(level, 'levelling', who);
 
 async function openGear(page, scenario, id = 'warrior') {
   const run = await openPlanner(page, scenario);
@@ -18,8 +21,8 @@ async function openGear(page, scenario, id = 'warrior') {
   return run;
 }
 
-test('levelling: a level-12 Main sees the best per slot now and what unlocks by 17, and plans one', async ({ page }) => {
-  const { errors } = await openGear(page, mainAt(12));
+test('levelling: a level-12 Levelling character sees the best per slot now and what unlocks by 17, and plans one', async ({ page }) => {
+  const { errors } = await openGear(page, levellingAt(12));
   const panel = page.locator('#levelling');
   await expect(panel.locator('summary')).toHaveText("Best gear at level 12, and what's coming");
   await panel.locator('summary').click();
@@ -59,16 +62,37 @@ test('levelling: a level-12 Main sees the best per slot now and what unlocks by 
   expect(errors).toEqual([]);
 });
 
-test('levelling: not for a twink (a level-60 Main: tier.spec); read-only on someone else\'s Main', async ({ page }) => {
+test('levelling: not for a twink or a Main (a level-60 Main: tier.spec); read-only on someone else\'s', async ({ page }) => {
   await openGear(page, () => SCENARIOS.member());
   await expect(page.locator('#gear-charbar')).toBeVisible();
   await expect(page.locator('#levelling')).toHaveCount(0);   // the level-19 warrior is a Twink
 
-  await openGear(page, mainAt(30, 0), 'priest');   // the Owner's priest as a level-30 Main: read-only for Friend
+  await openGear(page, mainAt(30));   // a Main plans for 60: no levelling panel
+  await expect(page.locator('#gear-charbar')).toBeVisible();
+  await expect(page.locator('#levelling')).toHaveCount(0);
+
+  await openGear(page, levellingAt(30, 0), 'priest');   // the Owner's priest Levelling at 30: read-only for Friend
   await page.locator('#levelling summary').click();
   await expect(page.locator('#levelling [data-level-slot]').first()).toBeVisible();
   await expect(page.locator('#levelling [data-level-plan]')).toHaveCount(0);
   await expect.poll(() => page.evaluate(() => INV60)).not.toBe('idle');   // 30 + 5 reaches past 19
+});
+
+test('mode: switching to Levelling saves it, types the level, shows the panel and exports "levelling"', async ({ page }) => {
+  const { errors } = await openGear(page, mainAt(14));
+  await expect(page.locator('#char-mode')).toHaveValue('main');
+  await expect(page.locator('#levelling')).toHaveCount(0);
+  await page.locator('#char-mode').selectOption('levelling');
+  await expect.poll(async () => (await writes(page)).filter(w => w.table === 'characters' && w.op === 'update').pop()?.payload)
+    .toMatchObject({ mode: 'levelling' });
+  await expect(page.locator('#char-subheader')).toContainText('· Levelling');
+  await expect(page.locator('#char-level-input')).toBeVisible();   // types its level like a Main
+  await expect(page.locator('#levelling summary')).toHaveText("Best gear at level 14, and what's coming");
+  await expect(page.locator('#no-picks-60')).toContainText('this is a Levelling character');
+  expect(await page.evaluate(() => addonExport().builds.find(b => b.id === 'warrior').mode)).toBe('levelling');
+  await page.locator('#char-mode').selectOption('twink');   // back to a Twink: planning at 19 again, no panel
+  await expect(page.locator('#levelling')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });
 
 test('a Main sees our picks\' items in the slot list and equips them under the pick\'s key', async ({ page }) => {

@@ -130,6 +130,7 @@ begin
   perform rls_test.chk('co-editor renames A build', $$update public.characters set name = 'B was here' where id = 'rls-a'$$, 'rows=1');
   perform rls_test.chk('co-editor sets A spec',     $$update public.characters set spec = 'protection', offspec = 'holy' where id = 'rls-a'$$, 'rows=1');
   perform rls_test.chk('co-editor sets A mode',     $$update public.characters set mode = 'main' where id = 'rls-a'$$, 'rows=1');
+  perform rls_test.chk('co-editor sets A levelling', $$update public.characters set mode = 'levelling' where id = 'rls-a'$$, 'rows=1');
   perform rls_test.chk('mode outside the list',     $$update public.characters set mode = 'raid' where id = 'rls-a'$$, 'err=23514');
   perform rls_test.chk('co-editor adds A slot',    $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'neck', 'z')$$, 'rows=1');
   perform rls_test.chk('co-editor upserts A slot',  $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'head', 'w') on conflict (char_id, slot) do update set equipped_item = excluded.equipped_item$$, 'rows=1');

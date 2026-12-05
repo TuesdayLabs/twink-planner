@@ -158,8 +158,12 @@ create table if not exists public.characters (
 -- Added as columns so re-running this file reaches the live table.
 alter table public.characters add column if not exists spec    text check (spec    ~ '^[a-z_]{2,24}$');
 alter table public.characters add column if not exists offspec text check (offspec ~ '^[a-z_]{2,24}$');
--- Twink or Main (P-48, 2026-12-05). Null means "infer from level": 19 or below is a twink.
-alter table public.characters add column if not exists mode text check (mode in ('twink', 'main'));
+-- Twink, Levelling or Main (P-48, 2026-12-05; Levelling added by P-53 the same day). Null means "infer from
+-- level": 19 or below is a twink, above is a main; levelling is never inferred. The check is dropped and re-added
+-- so re-running this file widens it on the live table too.
+alter table public.characters add column if not exists mode text;
+alter table public.characters drop constraint if exists characters_mode_check;
+alter table public.characters add constraint characters_mode_check check (mode in ('twink', 'levelling', 'main'));
 
 create table if not exists public.slots (
   char_id        text not null references public.characters (id) on delete cascade,
