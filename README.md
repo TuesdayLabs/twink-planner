@@ -39,6 +39,28 @@ generated from the game's own client data replaces it in Sprint 3.
 - **The publishable key in `docs/index.html` is public by design.** Never put the secret key, the database password
   or the Discord client secret in this repo (the client secret lives in the Supabase dashboard and Vaultwarden).
 
+## What we've verified
+
+**Last verified:** 2026-12-04. Every assumption that a decision rests on, and how far it has been checked:
+**by effect** (seen working), **docs only** (read, not tested) or **unverified**. Re-check a row when a decision
+depends on it, and move it up only with evidence.
+
+| Assumption | Drives | Status |
+|---|---|---|
+| RLS lets members read all builds and only owners and co-editors write; anon gets nothing | The whole security model | **By effect:** `rls-test.sql`, 58/58 |
+| "Grant API access automatically: off" means no table grants | Grants in `schema.sql` | **Wrong, fixed:** Supabase's default privileges still granted ALL. rls-test check 32 caught it; `schema.sql` now revokes all first |
+| The request label is the Discord username (`full_name`), which members can't change | Admins can tell who is asking | **By effect:** first two real sign-ins |
+| Join requests file and show up for the admin | The friend flow | **By effect** for filing; Approve, Reject and Remove in the page are **unverified** |
+| Live updates reach a second signed-in member | "Shared live planner" | **Unverified:** only one member so far |
+| Removing a member ends their access at once | Kicking someone out | **By effect** in rls-test (database); **unverified** in the page |
+| Pages serves only `docs/` | Nothing else is published | **By effect:** site live 2026-12-04 |
+| No secrets in the repo, history included | Public repo | **By effect:** gitleaks, 8 commits, 2026-12-04 |
+| Supabase Storage can't host the page (HTML served as plain text) | Hosting on GitHub Pages | **Docs only** |
+| The built-in mailer reaches only the org's team, 2 per hour | Discord sign-in, not email | **Docs only** (moot: email sign-in is off) |
+| The free project pauses after about a week idle; a dashboard click restores it | Friends may hit a sleeping site | **Docs only.** What the page shows while paused is **unverified** |
+| Supabase gives us no restorable backup on the free plan | `pg_dump` is our backup (P-7) | **Unverified** |
+| jsDelivr's floating `supabase-js@2` stays safe | Every session runs it | **Unverified, a risk:** pin it with SRI (P-7) |
+
 ## Setup (once)
 
 1. Create the Supabase project with "Enable RLS on new tables automatically" ON and "Grant API access to new
