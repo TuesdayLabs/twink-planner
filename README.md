@@ -9,9 +9,11 @@ public too; nothing in it is secret, and Row Level Security is what protects the
 changes go to the live project as migrations, are mirrored in `supabase/schema.sql`, and `supabase/rls-test.sql`
 must pass after each one.
 
-**Status:** Sprint 2 (2026-12-04). The page reads the generated inventory in `docs/data/items.json` (below):
-stats, quality, item levels and icons come from client data. The hand-typed picks, drop locations, XP notes,
-enchant list and dungeon boss lists are still the first draft, labelled so on the page.
+**Status:** Sprint 2 (2026-12-04). The page reads the generated data in `docs/data/` (below): item stats,
+quality, item levels and icons, the enchant list, dungeon level bands and boss names, and the item buffs' values
+come from client data, and drop sources from the fact overlay where it has one. Still the first draft, labelled
+so on the page: our picks, their drop locations where no fact covers them, which boss drops which pick, XP
+notes, and the two spell buffs (camp chair, Fortitude).
 
 ## What the page has
 
@@ -25,6 +27,16 @@ enchant list and dungeon boss lists are still the first draft, labelled so on th
 - **Gear:** the character frame with item icons, the slot picker (our picks, then every client item that fits the
   slot and class, roughly ranked), stats and buffs. Base stats (no gear) are known only for the two seeded
   race-class pairs, as draft numbers; any other character shows what gear and buffs add, labelled so.
+- **Enchants** (`enchants.json`): permanent enchants only (stones, oils and lures are left out), named after the
+  recipe or item that applies them with the stats client data gives, since some client names are stale. Weapon
+  and off-hand options follow the item in the slot ("2H Weapon" needs a two-hander, "Shield" a shield,
+  "Off-Hand" a held item); an enchant that no longer fits the item stays shown but isn't counted. Picks saved
+  before this list (draft ids such as `stam9`) map to their client enchant; the two the game's data doesn't have
+  (neck +4 Stamina, chest +100 Health) show as an old pick that counts nothing. Whether a twink can get an
+  enchant's source (Zandalar signets, Argent Dawn mantles) is not checked.
+- **Dungeons** (`dungeons.json`): Group Finder level bands, boss names and faction limits from the client. A
+  client dungeon with no draft entry (Hall of Thanes, Ruins of Lordaeron) gets its own page; items whose
+  fact-overlay source names a dungeon appear there under "Drops with a checked source".
 - **Items:** every wearable client item up to required level 19, filterable by name, slot, class and quality. By
   default it hides BoP items with no real level requirement (0 or 1) above item level 30 that no source places
   in reach (data/README.md A10). An item opens a panel: full stats, Equip on the current character, Mark looted,
@@ -39,7 +51,8 @@ Generated JSON in **`docs/data/`** (served by Pages at `https://tuesdaylabs.gith
 carries `client_build` and `generated`. They are written by `scripts/build-inventory.py` in the WoW research repo
 from local client data, never by hand; field meanings, labels, how to rebuild and what has been checked are in
 `data/README.md`. Drops, quests, vendors and weapon damage are not client data and arrive later through the fact
-overlay (`data/facts.jsonl`).
+overlay (`data/facts.jsonl`). The page loads each file on its own: one that fails leaves its part of the page on
+the hand-typed draft, labelled "draft". `recipes.json` and `hotfixes.json` aren't read yet.
 
 ## How it fits together
 
@@ -118,7 +131,8 @@ tablet, and every page change follows this standard (WoW repo FUTURE_WORK P-19):
     import, and every real `*.supabase.co` request is blocked; icon requests get a 1x1 stand-in). It covers
     sign-in states, read-only guards, Approve, Realtime, escaping, the join banner, 12-hour times, and the site
     flow (`ux.spec.mjs`: Home roster, New character, delete, search, Items filters, the item panel, icons, and
-    client data winning over the draft).
+    client data winning over the draft), and the generated data (`data.spec.mjs`: enchants and old picks,
+    weapon-enchant fit, dungeon bands and bosses, buff values, sources, and the draft fallback when a file fails).
   - Every rule above is checked on each device profile, with a screenshot per tab in the run's artifact
     (14 days).
   - The `live` project checks that the public key reads no rows and can't call the admin functions. It asserts

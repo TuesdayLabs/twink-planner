@@ -12,8 +12,8 @@ test('P-10: Rumsey Rum adds 15 Stamina and the Elixir 27 health (the item values
   await openView(page, 'paperdoll');
   await pickCharacter(page, 'priest');   // not the Tauren: Endurance scales health by 5%
   const toggles = page.locator('#buff-toggles');
-  await expect(toggles).toContainText('Rumsey Rum Black Label (+15 Stam)');
-  await expect(toggles).toContainText('Elixir of Minor Fortitude (+27 HP)');
+  await expect(toggles).toContainText('Rumsey Rum Black Label (+15 Stamina)');
+  await expect(toggles).toContainText('Elixir of Minor Fortitude (+27 Health)');
 
   const stam = statValue(page, 'Stamina');
   const before = await num(stam);

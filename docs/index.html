@@ -463,7 +463,7 @@
           <div class="bg-slatepanel border border-wowborder rounded-xl p-4 shadow-xl space-y-2.5">
             <div class="flex items-center justify-between pb-1.5 border-b border-slate-800">
               <h3 class="font-serif text-xs font-bold text-wowgold uppercase tracking-wide">Buffs &amp; 1.60.1 Consumables</h3>
-              <span class="text-[10px] text-amber-300 font-semibold">+25% Boost</span>
+              <span class="text-[10px] text-slate-400" title="Blizzard's 2026-12-01 +25% covers health from bandages, food and healing potions and mana from drinks, not these buffs">Item values</span>
             </div>
             <div id="buff-toggles" class="space-y-2 text-xs"></div>
           </div>
@@ -842,7 +842,9 @@
     // Twinks plan for the level-19 bracket, so a level-18 character still sees its level-19 gear.
     const planLevel = id => Math.max(19, state.levels[id] || 19);
 
-    const ENCHANTS = {
+    // The hand-typed first draft. Shown only if docs/data/enchants.json fails to load; also names a saved
+    // pick that the game's data doesn't have (see resolveEnchant).
+    const DRAFT_ENCHANTS = {
       head: [
         { id: 'none', name: 'No Enchant', stats: {} },
         { id: 'hp100', name: 'Lesser Arcanum of Constitution (+100 HP)', stats: { hp: 100 } },
@@ -911,6 +913,7 @@
       ],
       ranged: [{ id: 'none', name: 'No Enchant', stats: {} }]
     };
+    let ENCHANTS = DRAFT_ENCHANTS;   // slot -> options; rebuilt from client data by applyEnchantData
 
     const ITEMS = {
       // HEAD
@@ -1418,15 +1421,17 @@
       }
     };
 
+    // Draft ids; resolveEnchant maps them to client enchants. Chest was +100 Health and the warrior's neck +4
+    // Stamina until P-38 found neither in the game's data (2026-12-04).
     const DEFAULT_ENCHANTS = {
       priest: {
-        head: 'hp100', neck: 'heal11', shoulder: 'none', back: 'armor70', chest: 'hp100',
+        head: 'hp100', neck: 'heal11', shoulder: 'none', back: 'armor70', chest: 'stats4',
         shirt: 'none', tabard: 'none', wrist: 'stam9', hands: 'heal35', waist: 'none',
         legs: 'hp100', feet: 'speed', finger1: 'none', finger2: 'none', trinket1: 'none',
         trinket2: 'none', mainhand: 'heal100', offhand: 'none', ranged: 'none'
       },
       warrior: {
-        head: 'hp100', neck: 'stam4', shoulder: 'none', back: 'armor70', chest: 'hp100',
+        head: 'hp100', neck: 'none', shoulder: 'none', back: 'armor70', chest: 'stats4',
         shirt: 'none', tabard: 'none', wrist: 'stam9', hands: 'str7', waist: 'none',
         legs: 'hp100', feet: 'speed', finger1: 'none', finger2: 'none', trinket1: 'none',
         trinket2: 'none', mainhand: 'crusader', offhand: 'stam7', ranged: 'none'
@@ -1447,6 +1452,7 @@
       'furbolg_medicine_pouch'   // ilvl 52, needs Timbermaw Honored (Felwood, 48+)
     ];
     RETIRED_ITEMS.forEach(id => delete ITEMS[id]);
+    Object.values(ITEMS).forEach(it => { it.sourceDraft = true; });   // until enrichPicks finds a sourced fact
     ITEMS.insignia_horde.classes = ['warrior'];   // this Insignia is Warrior-only
     ITEMS.battle_healers_cloak.stats = { armor: 22, stam: 4, spi: 2, heal: 9 };   // live tooltip values
 
@@ -1476,6 +1482,9 @@
       return out;
     }
     const SOURCE_KIND = { drop: 'Drop', quest: 'Quest', vendor: 'Vendor' };
+    // Sources come from the fact overlay (data/facts.jsonl), each with its own label.
+    const sourceText = sources => sources.map(s => [s.dungeon, s.npc, s.quest && 'Quest: ' + s.quest].filter(Boolean).join(' — ') +
+      (s.rare_spawn ? ' (rare spawn)' : '') || SOURCE_KIND[s.kind] || 'Source').join('; ');
     function fromClient(g) {
       const sources = g.sources || [];
       return {
@@ -1489,9 +1498,7 @@
         // them. BoE ones can come from the auction house, so they stay.
         obtainable: !(g.bind === 'BoP' && g.req <= 1 && g.ilvl > 30 && !sources.length && !g.skill),
         sourceType: sources.length ? (SOURCE_KIND[sources[0].kind] || 'Source') : '',
-        sourceDetail: sources.length
-          ? sources.map(s => [s.dungeon, s.npc, s.quest].filter(Boolean).join(' — ') || SOURCE_KIND[s.kind]).join('; ')
-          : 'Not in our data yet',
+        sourceDetail: sources.length ? sourceText(sources) : 'Not in our data yet',
         xpRisk: null, xpNote: '',
       };
     }
@@ -1506,8 +1513,11 @@
         const cands = byName.get(it.name) || [];
         const g = cands.find(c => c.slots.some(s => family(s) === family(it.slot)) && c.reqLevel <= 19) ||
                   cands.find(c => c.slots.some(s => family(s) === family(it.slot))) || null;
+        // A pick's source text is the draft's unless the fact overlay has one for its client item.
+        it.sourceDraft = !(g && g.sources.length);
         if (!g) { it.unverified = true; continue; }
         DRAFT_BY_GEN.set(g.id, key);
+        if (g.sources.length) { it.draftSourceDetail = it.sourceDetail; it.sourceType = g.sourceType; it.sourceDetail = g.sourceDetail; }
         const stats = { ...g.stats };
         it.draftOnly = [];
         for (const k of ['heal', 'sp', 'mp5']) if (!stats[k] && it.stats[k]) { stats[k] = it.stats[k]; it.draftOnly.push(k); }
@@ -1520,22 +1530,179 @@
       }
     }
 
+    async function fetchData(file) {
+      const res = await fetch('data/' + file, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(file + ': HTTP ' + res.status);
+      return res.json();
+    }
+
+    // Each file loads on its own: one that fails leaves its part of the page on the draft, labelled so.
     async function loadInventory() {
-      try {
-        const res = await fetch('data/items.json', { cache: 'no-cache' });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const j = await res.json();
+      const [items, ench, dung, cons] = await Promise.allSettled(
+        ['items.json', 'enchants.json', 'dungeons.json', 'consumables.json'].map(fetchData));
+      if (items.status === 'fulfilled') {
+        const j = items.value;
         INV_META = { client_build: j.client_build, generated: j.generated, stat_keys: j.stat_keys || {}, classes: j.classes || {} };
         INV = new Map(j.items.filter(g => !DEV_ITEM.test(g.name)).map(g => [String(g.id), fromClient(g)]));
         enrichPicks();
-      } catch (e) {
-        console.warn('Item data did not load; showing the hand-typed picks only.', e);
+      } else {
+        console.warn('Item data did not load; showing the hand-typed picks only.', items.reason);
         INV = new Map();
         INV_META = { client_build: null, generated: null, stat_keys: {}, classes: {}, failed: true };
       }
+      if (ench.status === 'fulfilled') applyEnchantData(ench.value);
+      else { console.warn('Enchant data did not load; showing the draft list.', ench.reason); ENCH_META = { failed: true }; }
+      if (dung.status === 'fulfilled') applyDungeonData(dung.value);
+      else console.warn('Dungeon data did not load; showing the draft bands.', dung.reason);
+      if (cons.status === 'fulfilled') applyConsumableData(cons.value);
+      else console.warn('Consumable data did not load; buffs use the draft values.', cons.reason);
       fillItemFilters();
       renderAll();
     }
+
+    /* ---------------- Enchants (docs/data/enchants.json, client data) ----------------
+       Permanent enchants only: oils, stones and lures last minutes and sit on top of the permanent one.
+       Options are named after the recipe or item that applies them, with the stats client data gives, because
+       some client enchant names are stale ("Agility +15" adds 9). On weapons and off-hands the item decides:
+       "2H Weapon" enchants need a two-hander, "Shield" ones a shield, "Off-Hand" ones a held-in-off-hand item. */
+    let ENCH_META = null;   // { client_build, generated } once loaded; { failed: true } if the file didn't load
+    // Saved draft ids -> client enchant ids. null: the game's data has no such enchant, so it counts nothing.
+    const LEGACY_ENCHANT = {
+      hp100: '1503', mana150: '1483', heal11: '8219', stam4: null, armor70: '1889', res5: '1888', agi3: '849',
+      stats4: '1891', stam9: '1886', heal24: '2566', int7: '1883', str9: '1885', heal35: '2617', agi7: '1887',
+      str7: '927', speed: '911', stam7: '929', heal100: '8212', sp30: '2504', int22: '2568', crusader: '1900',
+      agi15: '2564', str15: '2563', spi9: '1890',
+    };
+    const LEGACY_BY_SLOT = { 'chest:hp100': null };   // the draft's chest "Major Health" isn't in the game's data
+    const STAT_WORD = { stam: 'Stamina', int: 'Intellect', str: 'Strength', agi: 'Agility', spi: 'Spirit', armor: 'Armor',
+      hp: 'Health', mana: 'Mana', heal: 'Healing', sp: 'Spell Damage', mp5: 'Mana per 5 sec', crit: '% Crit', hit: '% Hit',
+      ap: 'Attack Power', rap: 'Ranged Attack Power', weapon_damage: 'Weapon Damage', defense: 'Defense' };
+    function statText(st) {
+      const s = { ...st }, parts = [];
+      const res = Object.keys(s).filter(k => /_res$/.test(k));
+      if (res.length === 6 && res.every(k => s[k] === s[res[0]])) { parts.push(`+${s[res[0]]} All Resistances`); res.forEach(k => delete s[k]); }
+      if (s.heal && s.heal === s.sp) { parts.push(`+${s.heal} Spell Power`); delete s.heal; delete s.sp; }
+      if (s.crit && s.crit === s.spell_crit) delete s.spell_crit;
+      for (const [k, v] of Object.entries(s)) {
+        const word = STAT_WORD[k] || (INV_META && INV_META.stat_keys[k]) || k.replace(/_/g, ' ');
+        parts.push(`+${v}${word.startsWith('%') ? word : ' ' + word}`);
+      }
+      return parts.join(', ');
+    }
+    function enchantKind(src) {
+      const n = src.name || '';
+      if ((src.weapon_types || []).includes('Fishing Pole')) return null;
+      if (/^Enchant 2H Weapon/.test(n)) return 'weapon2h';
+      if (src.weapon_types) return 'weapon';
+      if (/Shield/.test(n)) return 'shield';
+      if (/Off-Hand/.test(n)) return 'held';
+      return 'any';
+    }
+    function applyEnchantData(j) {
+      const out = {};
+      Object.keys(SLOTS).forEach(s => { out[s] = [{ id: 'none', name: 'No Enchant', stats: {} }]; });
+      for (const e of j.enchants || []) {
+        if (e.temporary) continue;
+        const stats = normStats(e.stats);
+        const effect = (e.spells || []).map(sp => sp.text).filter(Boolean).join(' ');
+        for (const slot of e.slots || []) {
+          if (!out[slot]) continue;
+          const srcs = (e.sources || []).filter(src => (src.slots || []).includes(slot) && !DEV_ITEM.test(src.name || ''));
+          const kinds = new Set(srcs.map(enchantKind).filter(Boolean));
+          if (!kinds.size) continue;
+          const main = srcs.find(src => src.kind === 'recipe') || srcs[0];
+          const how = srcs.map(src => src.kind === 'recipe' ? `${src.profession} ${src.yellow}` : `item, level ${src.req || 1}`);
+          const label = main.name.replace(/^Enchant /, '');
+          const st = statText(stats);
+          out[slot].push({
+            id: String(e.id), name: st ? `${label} (${st})` : label, stats, kinds, effect,
+            how: [...new Set(how)].join(' or '), sources: srcs, generated: true,
+          });
+        }
+      }
+      Object.values(out).forEach(list => list.sort((a, b) => a.id === 'none' ? -1 : b.id === 'none' ? 1 : a.name.localeCompare(b.name)));
+      ENCHANTS = out;
+      ENCH_META = { client_build: j.client_build, generated: j.generated };
+    }
+    // The enchant saved for a slot, or null. Draft ids from before P-38 are mapped; a saved enchant the game's
+    // data lacks comes back as { missing: true } and counts nothing.
+    function resolveEnchant(slotKey, raw) {
+      if (!raw || raw === 'none') return null;
+      const list = ENCHANTS[slotKey] || [];
+      const hit = list.find(e => e.id === raw);
+      if (hit) return hit;
+      if (!ENCH_META || ENCH_META.failed) return null;
+      const key = slotKey + ':' + raw;
+      const mapped = key in LEGACY_BY_SLOT ? LEGACY_BY_SLOT[key] : LEGACY_ENCHANT[raw];
+      const viaLegacy = mapped && list.find(e => e.id === mapped);
+      if (viaLegacy) return viaLegacy;
+      const old = (DRAFT_ENCHANTS[slotKey] || []).find(e => e.id === raw);
+      return { id: raw, name: old ? old.name : 'Unknown enchant', stats: {}, missing: true };
+    }
+    // Does this enchant go on the item in the slot? Always true off the weapon slots, or with nothing equipped.
+    function enchantFits(opt, slotKey, charId) {
+      if (!opt || !opt.kinds || !['mainhand', 'offhand', 'ranged'].includes(slotKey)) return true;
+      const item = getItem((state.equipped[charId] || {})[slotKey]);
+      if (!item) return true;
+      if (slotKey === 'ranged') return /Bow|Gun|Crossbow/.test(item.armorType || '');
+      const k = opt.kinds;
+      if (k.has('any')) return true;
+      if (item.inv === 'shield' || item.armorType === 'Shield') return k.has('shield');
+      if (item.inv === 'held in off-hand') return k.has('held');
+      return k.has('weapon') || (k.has('weapon2h') && !!item.isTwoHand);
+    }
+    // The enchant that counts for a character's slot: resolved, fits the item, and in the game's data.
+    function activeEnchant(charId, slotKey) {
+      const e = resolveEnchant(slotKey, (state.enchants[charId] || {})[slotKey]);
+      return e && !e.missing && enchantFits(e, slotKey, charId) ? e : null;
+    }
+
+    /* ---------------- Dungeons (docs/data/dungeons.json, client data) ----------------
+       Group Finder bands and boss names come from the client. Which boss drops which pick, and the run notes,
+       are still the hand-typed draft. A client dungeon with no draft entry gets a page of its own with no
+       picks, plus any item whose fact-overlay source names it. */
+    let DUNGEON_META = null;
+    const dungeonKey = n => String(n || '').toLowerCase().replace(/^the /, '');
+    function applyDungeonData(j) {
+      for (const g of j.dungeons || []) {
+        if (g.kind !== 'dungeon') continue;
+        const band = `${g.min}–${g.max}`;
+        const d = DUNGEONS[g.id] || (DUNGEONS[g.id] = {
+          id: g.id, name: g.name, priority: 'NO PICKS YET', protocol: 'No hand-picked gear for this dungeon yet.',
+          bosses: [], fromData: true,
+        });
+        Object.assign(d, {
+          bracket: band, minCarry: `Level ${g.max + 13}+`, carryUnconfirmed: true,
+          gameBosses: g.bosses || [], faction: (g.faction || '').replace(/\s*\(.*\)$/, ''), inBracket: !!g.in_bracket, bandFromData: true,
+        });
+      }
+      DUNGEON_META = { client_build: j.client_build, generated: j.generated };
+    }
+    // Client items whose fact-overlay sources name this dungeon (data/facts.jsonl, labelled per fact).
+    function sourcedDrops(d) {
+      if (!INV) return [];
+      const want = dungeonKey(d.name);
+      return [...INV.values()].filter(it => (it.sources || []).some(s => dungeonKey(s.dungeon) === want));
+    }
+
+    /* ---------------- Buffs (docs/data/consumables.json for the items) ----------------
+       An item buff reads its number from client data when the file loads; the draft value stands in until then.
+       Spell buffs (Fortitude) and the camp chair aren't in the consumables file and stay hand-typed. */
+    const BUFFS = [
+      { key: 'campChair', name: 'Skinning Camp Chair', stat: 'crit', value: 2, draft: true },
+      { key: 'fort', name: 'Power Word: Fortitude (Rank 2)', stat: 'stam', value: 8, draft: true },
+      { key: 'rumsey', name: 'Rumsey Rum Black Label', item: 21151, stat: 'stam', value: 15, draft: true },
+      { key: 'elixirFort', name: 'Elixir of Minor Fortitude', item: 2458, stat: 'hp', value: 27, draft: true },
+    ];
+    function applyConsumableData(j) {
+      const byId = new Map((j.consumables || []).map(c => [c.id, c]));
+      for (const b of BUFFS) {
+        const c = b.item && byId.get(b.item);
+        const v = c && (c.use || []).map(u => u.stats && u.stats[b.stat]).find(x => x != null);
+        if (v != null) Object.assign(b, { value: v, draft: false, icon: c.icon });
+      }
+    }
+    const buffLabel = b => `${b.name} (+${b.value}${b.stat === 'crit' ? '% Crit' : ' ' + (STAT_WORD[b.stat] || b.stat)})`;
 
     // Look up an item by pick key or client id.
     function getItem(id) {
@@ -2066,7 +2233,6 @@
     function calculateStats(charId) {
       const char = CHARACTERS[charId];
       const eq = state.equipped[charId] || {};
-      const en = state.enchants[charId] || {};
 
       const totals = {
         stam: char.baseStats.stam,
@@ -2081,10 +2247,12 @@
 
       // Active buffs. Item values from client data (1.60.1.71309). Blizzard's 2026-12-01 +25% covers only health
       // restored by bandages, food and healing potions and mana from drinks, not Stamina or max-health buffs (P-10).
-      if (state.buffs.campChair) totals.crit += 2.0;
-      if (state.buffs.fort) totals.stam += 8; // PW: Fortitude Rank 2
-      if (state.buffs.rumsey) totals.stam += 15; // Rumsey Rum Black Label, item 21151 (spell 25804: +15 Stamina)
-      if (state.buffs.elixirFort) totals.bonusHp += 27; // Elixir of Minor Fortitude, item 2458 (spell 2378: +27 max health)
+      // Item buffs read their values from consumables.json (Rumsey: item 21151, spell 25804; Elixir: item 2458, spell 2378).
+      for (const b of BUFFS) {
+        if (!state.buffs[b.key]) continue;
+        if (b.stat === 'hp') totals.bonusHp += b.value;
+        else totals[b.stat] += b.value;
+      }
 
       const mhItem = getItem(eq.mainhand);
       const is2H = !!(mhItem && mhItem.isTwoHand);
@@ -2111,8 +2279,7 @@
           }
         }
 
-        const enchId = en[slotKey] || 'none';
-        const ench = (ENCHANTS[slotKey] || []).find(e => e.id === enchId);
+        const ench = activeEnchant(charId, slotKey);
         if (ench && ench.stats) {
           if (ench.stats.hp) totals.bonusHp += ench.stats.hp;
           if (ench.stats.mana) totals.bonusMana += ench.stats.mana;
@@ -2248,7 +2415,8 @@
         ${enchantLine}
         <div class="text-slate-300 mt-1.5 text-[11px]">Requires Level ${item.reqLevel ?? '?'}${item.skill ? ` · ${esc(item.skill.name)} (${item.skill.rank})` : ''}</div>
         <div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[11px] space-y-0.5">
-          <div class="text-wowgoldlight font-medium">Source: ${esc(src)}${label ? ` <span class="text-slate-400">(${esc(label.status)})</span>` : ''}</div>
+          <div class="text-wowgoldlight font-medium" data-source>Source: ${esc(src)}${label ? ` <span class="text-slate-400">(${esc(label.status)})</span>`
+            : item.sourceDraft ? ' <span class="text-amber-300/80">(draft)</span>' : ''}</div>
           ${xp || note ? `<div>${xp}${xp && note ? ' — ' : ''}<span class="text-slate-300">${esc(note)}</span></div>` : ''}
           ${item.unverified ? '<div class="text-amber-300">Not found in the game\'s data: hand-typed draft, unverified.</div>'
             : item.genId != null ? `<div class="text-slate-500">Stats from client data${INV_META && INV_META.client_build ? ' ' + esc(INV_META.client_build) : ''}.</div>` : ''}
@@ -2261,9 +2429,8 @@
       if (!item) return false;
       let enchantLine = '';
       if (slotKeyForEnchant) {
-        const enchId = (state.enchants[state.char] || {})[slotKeyForEnchant];
-        const ench = (ENCHANTS[slotKeyForEnchant] || []).find(e => e.id === enchId);
-        if (ench && ench.id !== 'none') enchantLine = `<div class="text-wowEnchant mt-1">${ench.name}</div>`;
+        const ench = activeEnchant(state.char, slotKeyForEnchant);
+        if (ench) enchantLine = `<div class="text-wowEnchant mt-1">${esc(ench.name)}</div>`;
       }
       tooltipEl.innerHTML = tooltipHTML(item, enchantLine);
       return true;
@@ -2295,7 +2462,7 @@
     // ever goes through esc() into element content, never into a handler.
     function renderSlotButton(slotKey, isDisabledBy2H = false) {   // gitleaks:allow (parameter name)
       const item = getItem((state.equipped[state.char] || {})[slotKey]);
-      const enchId = (state.enchants[state.char] || {})[slotKey] || 'none';
+      const ench = activeEnchant(state.char, slotKey);
       const isSelected = state.selectedSlot === slotKey;
       const isObtained = item && !!state.obtained[item.id];
       return `
@@ -2310,7 +2477,7 @@
           title="${SLOTS[slotKey].label}"
         >
           ${item && item.icon ? iconImg(item.icon, 42, 'slot-icon') : getSlotSVG(slotKey, !!item, item?.quality)}
-          ${enchId !== 'none' ? '<span class="enchant-pip" title="Enchanted"></span>' : ''}
+          ${ench ? '<span class="enchant-pip" title="Enchanted"></span>' : ''}
           ${isObtained ? '<span class="obtained-pip" title="Obtained">✓</span>' : ''}
         </button>
       `;
@@ -2430,7 +2597,7 @@
       const slotKey = state.selectedSlot;
       const slot = SLOTS[slotKey];
       const currentItem = getItem((state.equipped[cid] || {})[slotKey]);
-      const currentEnch = (state.enchants[cid] || {})[slotKey] || 'none';
+      const savedEnch = resolveEnchant(slotKey, (state.enchants[cid] || {})[slotKey]);
       const isObtained = currentItem && !!state.obtained[currentItem.id];
 
       document.getElementById('inspector-title').textContent = `${slot.label} — ${state.names[cid]}`;
@@ -2441,9 +2608,20 @@
         </label>
       ` : '';
 
-      const enchantOptions = (ENCHANTS[slotKey] || []).map(e =>
-        `<option value="${e.id}" ${e.id === currentEnch ? 'selected' : ''}>${e.name}</option>`
-      ).join('');
+      // Options that fit the item in the slot, plus the saved one even if it doesn't (so the select shows it).
+      const curId = savedEnch ? savedEnch.id : 'none';
+      const fitting = (ENCHANTS[slotKey] || []).filter(e => e.id === 'none' || e.id === curId || enchantFits(e, slotKey, cid));
+      const optTitle = e => [e.how, e.effect].filter(Boolean).join(' · ');
+      const enchantOptions = (savedEnch && savedEnch.missing
+        ? `<option value="${esc(savedEnch.id)}" selected>Old pick: ${esc(savedEnch.name)} (not in the game's data, not counted)</option>` : '') +
+        fitting.map(e => `<option value="${esc(e.id)}" ${e.id === curId ? 'selected' : ''} title="${esc(optTitle(e))}">${esc(e.name)}</option>`).join('');
+      const enchNote = !savedEnch ? ''
+        : savedEnch.missing ? `<p id="enchant-note" class="text-[11px] text-amber-300">The saved pick, ${esc(savedEnch.name)}, isn't in the game's data, so it isn't counted. Pick another.</p>`
+        : !enchantFits(savedEnch, slotKey, cid) ? '<p id="enchant-note" class="text-[11px] text-amber-300">This enchant doesn\'t go on the item in this slot, so it isn\'t counted.</p>'
+        : savedEnch.how ? `<p id="enchant-note" class="text-[11px] text-slate-400">${esc(optTitle(savedEnch))}</p>` : '';
+      const enchFrom = ENCH_META && !ENCH_META.failed
+        ? `Enchant <span class="normal-case font-normal text-slate-500">(client data${ENCH_META.client_build ? ' ' + esc(ENCH_META.client_build) : ''})</span>`
+        : 'Enchant (draft list)';
 
       const picks = Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey))
         .sort((a, b) => scoreFor(b, ch.class) - scoreFor(a, ch.class));
@@ -2481,10 +2659,11 @@
       document.getElementById('inspector-body').innerHTML = `
         ${currentItem ? '' : '<div class="text-xs text-slate-400">Nothing equipped here yet. Pick one of ours below, or any item from the full list.</div>'}
         <div class="bg-obsidian border border-wowborder rounded-xl p-3 space-y-1.5">
-          <label for="enchant-select" class="block text-[10px] font-bold uppercase tracking-wider text-wowEnchant">Enchant (draft list)</label>
+          <label for="enchant-select" class="block text-[10px] font-bold uppercase tracking-wider text-wowEnchant">${enchFrom}</label>
           <select id="enchant-select" onchange="setEnchant('${slotKey}', this.value)" class="w-full bg-slatecard border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-wowgold">
             ${enchantOptions}
           </select>
+          ${enchNote}
         </div>
 
         <div class="space-y-2">
@@ -2570,16 +2749,11 @@
         </div>
       `;
 
-      const buff = (key, label) => `
-        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard">
-          <span class="text-slate-200">${label}</span>
-          <input type="checkbox" ${state.buffs[key] ? 'checked' : ''} onchange="toggleBuff('${key}')" class="accent-amber-500" />
-        </label>`;
-      document.getElementById('buff-toggles').innerHTML =
-        buff('campChair', 'Skinning Camp Chair (+2% Crit)') +
-        buff('fort', 'Power Word: Fortitude (+8 Stam)') +
-        buff('rumsey', 'Rumsey Rum Black Label (+15 Stam)') +
-        buff('elixirFort', 'Elixir of Minor Fortitude (+27 HP)');
+      document.getElementById('buff-toggles').innerHTML = BUFFS.map(b => `
+        <label class="flex items-center justify-between gap-2 cursor-pointer p-1.5 rounded hover:bg-slatecard" data-buff="${b.key}">
+          <span class="flex items-center gap-1.5 min-w-0">${b.icon ? iconImg(b.icon, 20) : ''}<span class="text-slate-200">${esc(buffLabel(b))}</span>${b.draft ? ' <span class="text-[10px] text-amber-300/80">draft</span>' : ''}</span>
+          <input type="checkbox" ${state.buffs[b.key] ? 'checked' : ''} onchange="toggleBuff('${b.key}')" class="accent-amber-500" />
+        </label>`).join('');
     }
 
     /* =========================================================================
@@ -2615,9 +2789,14 @@
         </button>
       `).join('');
 
-      const d = DUNGEONS[state.dungeon];
-      const bossCards = d.bosses.map(boss => {
-        const items = boss.items.map(id => ITEMS[id]).filter(item => item && (mode === 'all' || canWear(item, state.char)));
+      const d = DUNGEONS[state.dungeon] || DUNGEONS.dm;
+      // Items the fact overlay places here that aren't already on a draft boss card.
+      const onCards = new Set(d.bosses.flatMap(b => b.items));
+      const sourced = sourcedDrops(d).map(it => getItem(itemKey(it))).filter(it => it && !onCards.has(it.id));
+      const cardsData = [...d.bosses];
+      if (sourced.length) cardsData.push({ name: 'Drops with a checked source', items: sourced.map(it => it.id), sourcedCard: true });
+      const bossCards = cardsData.map(boss => {
+        const items = boss.items.map(id => getItem(id)).filter(item => item && (mode === 'all' || canWear(item, state.char)));
         if (!items.length) return '';
         const rows = items.map(item => {
           const got = !!state.obtained[item.id];
@@ -2642,8 +2821,8 @@
         }).join('');
 
         return `
-          <div class="bg-slatepanel border border-wowborder rounded-xl p-4 space-y-2">
-            <h3 class="font-serif text-sm font-bold text-wowgold">${boss.name}</h3>
+          <div class="bg-slatepanel border border-wowborder rounded-xl p-4 space-y-2" ${boss.sourcedCard ? 'data-testid="sourced-card"' : ''}>
+            <h3 class="font-serif text-sm font-bold text-wowgold">${esc(boss.name)}</h3>
             <div class="space-y-1.5">${rows}</div>
           </div>
         `;
@@ -2657,7 +2836,11 @@
               <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">${d.priority}</span>
             </div>
             <p class="text-xs text-slate-300 leading-relaxed">${d.protocol}</p>
-            <p class="text-[11px] text-slate-500">Boss lists and notes are a hand-typed draft; level ranges come from the Group Finder.</p>
+            ${d.gameBosses && d.gameBosses.length ? `<p class="text-[11px] text-slate-300" data-testid="game-bosses"><span class="text-slate-500">Bosses:</span> ${d.gameBosses.map(esc).join(' · ')}</p>` : ''}
+            ${d.faction ? `<p class="text-[11px] text-amber-300/90">${esc(d.faction)}</p>` : ''}
+            <p class="text-[11px] text-slate-500">${d.bandFromData
+              ? `Level band ${esc(d.bracket)} and boss names from the game's data${DUNGEON_META && DUNGEON_META.client_build ? ' ' + esc(DUNGEON_META.client_build) : ''} (the band is who the Group Finder suggests it to, not an entry limit). Which boss drops which pick, and the notes, are a hand-typed draft.`
+              : 'Boss lists, notes and level bands are a hand-typed draft.'}</p>
           </div>
           <div class="shrink-0 bg-obsidian border ${d.carryUnconfirmed ? 'border-amber-700/60' : 'border-emerald-700/60'} rounded-xl px-4 py-2 text-center md:max-w-[14rem]" data-testid="carry-box">
             <div class="text-[10px] uppercase tracking-wider ${d.carryUnconfirmed ? 'text-amber-400' : 'text-emerald-400'} font-bold">Min Carry (0-XP)</div>
@@ -2666,7 +2849,9 @@
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${bossCards || `<div class="col-span-2 text-center py-8 text-slate-400 text-xs">Nothing here ${esc(charName(state.char))} can wear. Try Everyone.</div>`}
+          ${bossCards || `<div class="col-span-2 text-center py-8 text-slate-400 text-xs">${cardsData.length
+            ? `Nothing here ${esc(charName(state.char))} can wear. Try Everyone.`
+            : 'No picks for this dungeon yet. Search the Items tab for its gear.'}</div>`}
         </div>
       `;
     }
