@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>WoW: Forever (1.60.1+) — Level 19 Twink Gear Planner & Dungeon Matrix</title>
+  <script>
+    // Touch device (phone, tablet, touch laptop): bigger tap targets and inputs (see .touch rules below).
+    if (matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window) {
+      document.documentElement.classList.add('touch');
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -141,6 +147,41 @@
       backdrop-filter: blur(4px);
     }
 
+    /* Tooltip opened by its button (tap or keyboard): stays until an outside tap, Escape or ✕ */
+    #wow-tooltip.pinned { pointer-events: auto; }
+    .tt-close { display: none; }
+    #wow-tooltip.pinned .tt-close { display: inline-flex; }
+    @media (max-width: 640px) {
+      /* Narrow screens: the pinned tooltip is a bottom sheet */
+      #wow-tooltip.pinned {
+        left: 0 !important; right: 0; top: auto !important; bottom: 0;
+        width: 100%; max-width: 100%; max-height: 70vh; overflow-y: auto;
+        border-radius: 12px 12px 0 0; font-size: 14px;
+        padding-bottom: calc(12px + env(safe-area-inset-bottom));
+      }
+    }
+
+    /* "Show stats" buttons next to every item */
+    .info-btn {
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      width: 22px; height: 22px; border-radius: 9999px;
+      border: 1px solid #7a6238; background: #0b0c10; color: #ffd100;
+      font: italic 700 12px Georgia, serif; cursor: pointer;
+    }
+    .info-btn:hover, .info-btn[aria-expanded="true"] { border-color: #ffd100; background: #2b2419; }
+    .tap-box { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; }
+
+    /* Phones and tablets (class set by script on touch devices): 44 px tap targets and
+       16 px inputs, so iOS Safari doesn't zoom. Planner README "Phones and tablets". */
+    .touch button, .touch select, .touch [role=button] { min-height: 44px; }
+    /* flex-shrink 0: a min-width replaces flex's min-width:auto, which would let labels overlap */
+    .touch button { min-width: 44px; flex-shrink: 0; }
+    .touch select, .touch textarea, .touch input:not([type=checkbox]):not([type=radio]) { min-height: 44px; font-size: 16px !important; }
+    .touch label:has(input[type=checkbox]) { min-height: 44px; }
+    .touch .tap-box { min-width: 44px; min-height: 44px; }
+    .touch input[type=checkbox] { width: 20px; height: 20px; }
+    .touch .info-btn { width: 44px; height: 44px; font-size: 16px; }
+
     ::-webkit-scrollbar { width: 7px; height: 7px; }
     ::-webkit-scrollbar-track { background: #0f1118; }
     ::-webkit-scrollbar-thumb { background: #303647; border-radius: 4px; }
@@ -192,7 +233,7 @@
             </button>
           </div>
 
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
             <span id="sync-status" class="px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-400">Offline</span>
             <span id="sync-time" class="hidden text-[10px] text-slate-400 whitespace-nowrap"></span>
             <span id="user-email" class="hidden md:inline text-[11px] text-slate-400"></span>
@@ -1626,10 +1667,59 @@
        ========================================================================= */
 
     const tooltipEl = document.getElementById('wow-tooltip');
+    let tooltipOpener = null;   // the "Show stats" button that pinned the tooltip, if any
+    const isPinned = () => tooltipEl.classList.contains('pinned');
+
+    // A real button next to every item, so stats are reachable by tap and keyboard,
+    // not only by mouse hover (P-19). Found by role in the Playwright tests.
+    function infoButton(itemId) {
+      const item = ITEMS[itemId];
+      if (!item) return '';
+      return `<button type="button" class="info-btn" aria-expanded="false" aria-controls="wow-tooltip"
+        aria-label="Show stats for ${esc(item.name)}" onclick="event.stopPropagation(); toggleTooltipFor(this, '${itemId}')">i</button>`;
+    }
+
+    function toggleTooltipFor(btn, itemId) {
+      const same = tooltipOpener === btn && isPinned();
+      closeTooltip();
+      if (same || !fillTooltip(itemId)) return;
+      tooltipOpener = btn;
+      btn.setAttribute('aria-expanded', 'true');
+      tooltipEl.classList.add('pinned');
+      tooltipEl.style.display = 'block';
+      if (window.innerWidth > 640) {   // wide screens: next to the button; narrow: bottom sheet (CSS)
+        const r = btn.getBoundingClientRect(), t = tooltipEl.getBoundingClientRect();
+        let left = r.right + 8;
+        if (left + t.width > window.innerWidth - 8) left = r.left - t.width - 8;
+        tooltipEl.style.left = Math.max(8, left) + 'px';
+        tooltipEl.style.top = Math.max(8, Math.min(r.top, window.innerHeight - t.height - 8)) + 'px';
+      }
+    }
+
+    function closeTooltip() {
+      if (tooltipOpener) tooltipOpener.setAttribute('aria-expanded', 'false');
+      tooltipOpener = null;
+      tooltipEl.classList.remove('pinned');
+      tooltipEl.style.display = 'none';
+    }
+
+    document.addEventListener('pointerdown', e => {
+      if (isPinned() && !tooltipEl.contains(e.target) && !e.target.closest('.info-btn')) closeTooltip();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && isPinned()) { const b = tooltipOpener; closeTooltip(); if (b && b.isConnected) b.focus(); }
+    });
 
     function showTooltip(event, itemId, slotKeyForEnchant = null) {
+      if (isPinned()) return;   // a tapped tooltip stays put; hover doesn't move or replace it
+      if (!fillTooltip(itemId, slotKeyForEnchant)) return;
+      tooltipEl.style.display = 'block';
+      moveTooltip(event);
+    }
+
+    function fillTooltip(itemId, slotKeyForEnchant = null) {
       const item = ITEMS[itemId];
-      if (!item) return;
+      if (!item) return false;
 
       let enchantLine = '';
       if (slotKeyForEnchant) {
@@ -1662,7 +1752,10 @@
       tooltipEl.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <span class="font-bold text-sm q-${item.quality}">${item.name}</span>
-          <span class="text-[10px] text-amber-300/80">iLvl ${item.ilvl || 18}</span>
+          <span class="flex items-center gap-2">
+            <span class="text-[10px] text-amber-300/80">iLvl ${item.ilvl || 18}</span>
+            <button type="button" class="tt-close items-center justify-center w-7 h-7 rounded text-slate-300 hover:text-white border border-slate-700" aria-label="Close stats" onclick="closeTooltip()">✕</button>
+          </span>
         </div>
         <div class="text-slate-300 text-[11px]">${item.binding}</div>
         <div class="flex justify-between text-slate-300 text-[11px] mb-1">
@@ -1677,13 +1770,11 @@
           <div class="mt-0.5">${xpBadge} — <span class="text-slate-300">${item.xpNote}</span></div>
         </div>
       `;
-
-      tooltipEl.style.display = 'block';
-      moveTooltip(event);
+      return true;
     }
 
     function moveTooltip(event) {
-      if (tooltipEl.style.display === 'none') return;
+      if (tooltipEl.style.display === 'none' || isPinned()) return;
       const pad = 14;
       const rect = tooltipEl.getBoundingClientRect();
       let left = event.clientX + pad;
@@ -1695,6 +1786,7 @@
     }
 
     function hideTooltip() {
+      if (isPinned()) return;
       tooltipEl.style.display = 'none';
     }
 
@@ -1865,7 +1957,10 @@
                 <div class="font-bold text-xs sm:text-sm truncate q-${item.quality}">${item.name}</div>
                 <div class="text-[11px] text-slate-400 truncate">${item.sourceDetail}</div>
               </div>
-              ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-obsidian text-slate-300 border border-wowborder shrink-0">Equip</span>'}
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-obsidian text-slate-300 border border-wowborder shrink-0">Equip</span>'}
+                ${infoButton(item.id)}
+              </div>
             </div>
             <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-slate-800/80 text-[11px]">
               <div class="flex items-center gap-2 flex-wrap">${xpTag} ${deltas.join(' · ')}</div>
@@ -1986,13 +2081,13 @@
               class="flex items-center justify-between gap-2 p-2 rounded-lg bg-obsidian/80 border border-slate-800 hover:border-wowgold/60 transition"
             >
               <div class="flex items-center gap-2 min-w-0">
-                <input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" class="accent-amber-500 w-4 h-4 cursor-pointer shrink-0" />
+                <label class="tap-box"><input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" aria-label="Looted ${esc(item.name)}" class="accent-amber-500 w-4 h-4 cursor-pointer" /></label>
                 <div class="min-w-0">
                   <div class="text-xs font-bold truncate q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${item.name}</div>
                   <div class="text-[10px] text-slate-400">${SLOTS[item.slot]?.label} • Req ${item.reqLevel}</div>
                 </div>
               </div>
-              ${badge}
+              <div class="flex items-center gap-1.5 shrink-0">${badge}${infoButton(item.id)}</div>
             </div>
           `;
         }).join('');
@@ -2068,11 +2163,16 @@
         return `
           <tr onmouseenter="showTooltip(event, '${item.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()" class="hover:bg-slatecard/80 transition">
             <td class="py-2 px-3 text-center">
-              <input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" class="accent-amber-500 w-4 h-4 cursor-pointer" />
+              <label class="tap-box"><input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" aria-label="Looted ${esc(item.name)}" class="accent-amber-500 w-4 h-4 cursor-pointer" /></label>
             </td>
             <td class="py-2 px-3">
-              <div class="font-bold q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${item.name}</div>
-              <div class="text-[10px] text-slate-400">${SLOTS[item.slot]?.label} • Req ${item.reqLevel}</div>
+              <div class="flex items-center gap-2">
+                ${infoButton(item.id)}
+                <div>
+                  <div class="font-bold q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${item.name}</div>
+                  <div class="text-[10px] text-slate-400">${SLOTS[item.slot]?.label} • Req ${item.reqLevel}</div>
+                </div>
+              </div>
             </td>
             <td class="py-2 px-3 text-slate-300">${item.classes.length === 2 ? 'Both' : item.classes[0] === 'priest' ? 'Priest' : 'Warrior'}</td>
             <td class="py-2 px-3">

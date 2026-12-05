@@ -61,6 +61,40 @@ depends on it, and move it up only with evidence.
 | Supabase gives us no restorable backup on the free plan | `pg_dump` is our backup (P-7) | **Unverified** |
 | jsDelivr's floating `supabase-js@2` stays safe | Every session runs it | **Unverified, a risk:** pin it with SRI (P-7) |
 
+## Phones and tablets
+
+**Last verified:** 2026-12-04, by CI. There is no native app: the public page has to work well on a phone or
+tablet, and every page change follows this standard (WoW repo FUTURE_WORK P-19):
+
+1. Mobile-first layout, checked at 360 px (small Android), 390x844 (iPhone), 820x1180 and 1180x820 (iPad) and
+   1440 (desktop).
+2. The page never scrolls sideways. Wide tables scroll inside their own box.
+3. Tap targets are at least 44x44 px (Apple's guideline; WCAG 2.2's floor is 24 px). On touch devices the page
+   adds a `touch` class to `<html>`, and the `.touch` CSS rules enforce this.
+4. Inputs and selects are 16 px or more on touch devices, because iOS Safari zooms in on smaller ones.
+5. No information only reachable by hover. Every item has a "Show stats" button (`.info-btn`, a real `<button>`
+   with `aria-expanded`). It opens the tooltip on tap or with the keyboard, as a bottom sheet on narrow screens,
+   and an outside tap, Escape or ✕ closes it.
+6. No visible text below 10 px.
+
+## Tests and CI
+
+`.github/workflows/ci.yml` runs on every push to `main` and on every pull request:
+
+- **gitleaks**, scanning the whole history.
+- **Playwright** (`tests/`):
+  - The UI logic runs against a fake Supabase (`tests/fake-supabase.mjs` is served in place of the supabase-js
+    import, and every real `*.supabase.co` request is blocked). It covers sign-in states, read-only guards,
+    Approve, Realtime, escaping, the join banner and 12-hour times.
+  - Every rule above is checked on each device profile, with a screenshot per tab in the run's artifact
+    (14 days).
+  - The `live` project checks that the public key reads no rows and can't call the admin functions. It asserts
+    counts only and keeps no traces, so a failure can't publish real data.
+- WebKit (iPhone, iPad) runs only in CI. Locally, run the Chromium projects from the repo folder:
+  `npm ci`, then `npx playwright install chromium`, then `npx playwright test`.
+- A known gap is marked `test.fail(...)` with its backlog row in the note. Fixing the gap turns that test red
+  until the mark is removed.
+
 ## Setup (once)
 
 1. Create the Supabase project with "Enable RLS on new tables automatically" ON and "Grant API access to new
