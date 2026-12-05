@@ -17,8 +17,12 @@ test('the project is up and the key is valid (so the checks below mean something
 for (const t of TABLES) {
   test(`anon reads no rows from ${t}`, async ({ request }) => {
     const r = await request.get(`${URL_}/rest/v1/${t}?select=*&limit=5`, { headers });
-    if (r.ok()) expect(await r.json()).toEqual([]);
-    else expect(r.status()).toBeGreaterThanOrEqual(400);
+    // Counts only: if RLS ever broke, the failure message must not print friends' rows
+    // into a public CI log (home-security review 2026-12-04).
+    if (r.ok()) {
+      const rows = await r.json();
+      expect(Array.isArray(rows) ? rows.length : -1, 'anon read returned rows').toBe(0);
+    } else expect(r.status()).toBeGreaterThanOrEqual(400);
   });
 }
 

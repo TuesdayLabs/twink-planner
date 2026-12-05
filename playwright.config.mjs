@@ -36,7 +36,8 @@ export default defineConfig({
   projects: [
     ...(CI ? browserProjects : browserProjects.filter(p => engine(p) === 'chromium')),
     // Real project, anon key, no browser: proves the public key reaches nothing.
-    { name: 'live', testMatch: /live\.spec\.mjs/ },
+    // No traces or screenshots: a failure must never put real responses into a public artifact.
+    { name: 'live', testMatch: /live\.spec\.mjs/, use: { trace: 'off', screenshot: 'off', video: 'off' } },
   ],
   webServer: {
     command: 'node tests/serve.mjs',
