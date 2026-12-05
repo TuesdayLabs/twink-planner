@@ -2109,7 +2109,8 @@
     }
 
     /* ---- Group panel ---- */
-    function openGroup() { renderGroup(); document.getElementById('group-overlay').classList.remove('hidden'); }
+    // Un-hide first: renderGroup() skips drawing while the overlay is hidden (so Realtime refreshes stay cheap).
+    function openGroup() { document.getElementById('group-overlay').classList.remove('hidden'); renderGroup(); }
     function closeGroup() { document.getElementById('group-overlay').classList.add('hidden'); }
 
     function renderGroup() {
