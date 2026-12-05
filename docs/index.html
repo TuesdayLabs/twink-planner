@@ -1661,7 +1661,7 @@
       });
 
       // Hotfix 2026-12-01: 15 health per point of Stamina above 20 (was 10). Blizzard says nothing about the first
-      // 20 points; 10 each here is unsourced (Classic gives about 1 each). FUTURE_WORK P-10 (5).
+      // 20 points; 10 each here is unsourced (Classic gives about 1 each). FUTURE_WORK P-33.
       const stamHp = totals.stam <= 20 ? totals.stam * 10 : (200 + (totals.stam - 20) * 15);
       let totalHp = char.baseStats.hp + stamHp + totals.bonusHp;
       if (char.isTauren) totalHp = Math.round(totalHp * 1.05);
