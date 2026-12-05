@@ -52,6 +52,26 @@ test('side column: picking a drop puts it in the plan (replacing the slot), pick
   await expect(page.locator('#toast')).toContainText('Removed Golemguard Chest');
   await expect(picks).not.toContainText('Golemguard Chest');
   await expect(side.getByRole('button', { name: 'Pick: Golemguard Chest' })).toBeVisible();
+
+  // Undo on the toast puts it back.
+  await page.locator('#toast-undo').click();
+  await expect(picks).toContainText('Golemguard Chest');
+  await expect(side.getByRole('button', { name: 'Picked: Golemguard Chest' })).toBeVisible();
+});
+
+test('Undo after a pick restores the item it replaced', async ({ page }) => {
+  await openPlanner(page, SCENARIOS.member);
+  await pickCharacter(page, 'warrior');
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
+  const picks = page.getByTestId('dungeon-picks');
+  await page.getByTestId('boss-drops').getByRole('button', { name: 'Pick: Golemguard Chest' }).click();
+  await expect(picks).not.toContainText('Blackened Defias Armor');
+  await page.locator('#toast-undo').click();
+  await expect(picks).toContainText('Blackened Defias Armor');
+  await expect(picks).not.toContainText('Golemguard Chest');
+  await expect.poll(async () => (await writes(page)).filter(w => w.table === 'slots' && w.payload.slot === 'chest').at(-1)?.payload.equipped_item)
+    .toBe('blackened_defias_armor');
 });
 
 test("someone else's character: picks and acquired state show, nothing is editable", async ({ page }) => {
@@ -74,4 +94,6 @@ test('Everyone still lists every drop with who can wear it', async ({ page }) =>
   await expect(page.getByTestId('dungeon-picks')).toHaveCount(0);
   await expect(page.locator('#dungeon-content')).toContainText('Golemguard Chest');
   await expect(page.locator('#dungeon-content')).toContainText('Dark Ritual Leggings');
+  // Read-only: acquired is marked in a character's own view, not here.
+  await expect(page.locator('#dungeon-content input[type="checkbox"]')).toHaveCount(0);
 });

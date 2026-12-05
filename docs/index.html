@@ -2322,12 +2322,20 @@
       showToast(`${name} deleted.`);
     }
 
-    function showToast(msg) {
+    // undo: optional function; the toast then carries an Undo button and stays a little longer.
+    function showToast(msg, undo = null) {
       const el = document.getElementById('toast');
       el.textContent = msg;
+      if (undo) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.id = 'toast-undo'; b.textContent = 'Undo';
+        b.className = 'ml-3 px-2 py-0.5 rounded border border-wowgold text-wowgold hover:bg-wowgold hover:text-obsidian';
+        b.onclick = () => { el.classList.add('hidden'); undo(); };
+        el.appendChild(b);
+      }
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), undo ? 6000 : 2600);
     }
 
     function exportSave() {
@@ -3003,17 +3011,22 @@
       if (!item || !guardEdit(cid)) return;
       const eq = state.equipped[cid] || {};
       const pickedIn = Object.keys(eq).find(s => eq[s] === id);
+      // Undo puts the slot back as it was, only if the character and slot haven't changed since.
+      const undoTo = (slot, prev, now) => () => {
+        if (state.char !== cid || (state.equipped[cid] || {})[slot] !== now) return;
+        equipItem(slot, prev);
+      };
       if (pickedIn) {
         equipItem(pickedIn, '');
-        showToast(`Removed ${item.name} from ${charName(cid)}'s plan (${SLOTS[pickedIn].label} is empty).`);
+        showToast(`Removed ${item.name} from ${charName(cid)}'s plan (${SLOTS[pickedIn].label} is empty).`, undoTo(pickedIn, id, ''));
         return;
       }
       const slots = (item.slots || [item.slot]).filter(s => SLOTS[s] && canWear(item, cid, s));
       const target = slots.find(s => !eq[s]) || slots[0];
       if (!target) return;
-      const was = getItem(eq[target]);
+      const prev = eq[target] || '', was = getItem(prev);
       equipItem(target, id);
-      showToast(`Picked ${item.name} for ${SLOTS[target].label}${was ? ` (replaced ${was.name})` : ''}.`);
+      showToast(`Picked ${item.name} for ${SLOTS[target].label}${was ? ` (replaced ${was.name})` : ''}.`, undoTo(target, prev, id));
     }
 
     function renderDungeonRunner() {
@@ -3043,8 +3056,8 @@
       const bossCards = dropCards(d).map(boss => {
         const items = boss.items.map(id => getItem(id)).filter(Boolean);
         if (!items.length) return '';
+        // Read-only: acquired is marked per character, in that character's view.
         const rows = items.map(item => {
-          const got = !!state.obtained[item.id];
           return `
             <div
               onmouseenter="showTooltip(event, '${item.id}')"
@@ -3053,10 +3066,9 @@
               class="flex items-center justify-between gap-2 p-2 rounded-lg bg-obsidian/80 border border-slate-800 hover:border-wowgold/60 transition"
             >
               <div class="flex items-center gap-2 min-w-0">
-                <label class="tap-box"><input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" aria-label="Looted ${esc(item.name)}" class="accent-amber-500 w-4 h-4 cursor-pointer" /></label>
                 ${itemIcon(item, 32)}
                 <div class="min-w-0">
-                  <div class="text-xs font-bold truncate q-${item.quality} ${got ? 'line-through opacity-60' : ''}">${esc(item.name)}</div>
+                  <div class="text-xs font-bold truncate q-${item.quality}">${esc(item.name)}</div>
                   <div class="text-[10px] text-slate-400">${esc(slotLabel(item))} • Req ${item.reqLevel}</div>
                 </div>
               </div>
