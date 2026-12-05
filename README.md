@@ -22,11 +22,18 @@ notes, and the two spell buffs (camp chair, Fortitude).
   Checklist, Items.
 - **Home:** your characters and the group's as cards (class icon, level, race and class, role, slots filled,
   looted count), a New character card, and how the site works.
-- **New character:** name, faction, race, class, level and role. Any member can create builds; the creator owns
-  them and can delete them. Every class is offered for every race (the page doesn't check Forever's pairs).
-- **Gear:** the character frame with item icons, the slot picker (our picks, then every client item that fits the
-  slot and class, roughly ranked), stats and buffs. Base stats (no gear) are known only for the two seeded
-  race-class pairs, as draft numbers; any other character shows what gear and buffs add, labelled so.
+- **New character:** name, faction, race, class, level, role, and a spec and off-spec (optional). Any member can
+  create builds; the creator owns them and can delete them. Every class is offered for every race (the page
+  doesn't check Forever's pairs).
+- **Gear:** the character frame with item icons, Spec and Off-spec pickers under the name (owner and co-editors),
+  the slot picker (our picks, then every client item that fits the slot and class), stats and buffs. With a spec
+  set, the list ranks by that spec's rough weights (`specs.json`, ours, not simulations), with a "Ranked for"
+  switch to the off-spec; items in a set carry a "Best for <spec>" chip, so the spec versions of one set (Soulforge
+  Chestguards for Protection, Embrace for Holy) are easy to tell apart. Without a spec it ranks by class. A
+  character above 19 also gets `items-60.json` (loaded on first use) and no-requirement endgame gear that the twink
+  rule (A10) hides; our hand picks are the twinks' kit, so they show only up to 19. The level button is the twink's
+  18/19 switch and does nothing at other levels. Base stats (no gear) are known only for the two seeded race-class
+  pairs, as draft numbers; any other character shows what gear and buffs add, labelled so.
 - **Enchants** (`enchants.json`): permanent enchants only (stones, oils and lures are left out), named after the
   recipe or item that applies them with the stats client data gives, since some client names are stale. Weapon
   and off-hand options follow the item in the slot ("2H Weapon" needs a two-hander, "Shield" a shield,
@@ -47,8 +54,9 @@ notes, and the two spell buffs (camp chair, Fortitude).
 ## Item data
 
 Generated JSON in **`docs/data/`** (served by Pages at `https://tuesdaylabs.github.io/twink-planner/data/<file>`):
-`items.json`, `enchants.json`, `consumables.json`, `recipes.json`, `dungeons.json` and `manifest.json`. Every file
-carries `client_build` and `generated`. They are written by `scripts/build-inventory.py` in the WoW research repo
+`items.json`, `items-60.json` (required level 20-60), `enchants.json`, `consumables.json`, `recipes.json`,
+`dungeons.json`, `specs.json` (copied from the hand-written `data/specs.json` after its stat keys are checked) and
+`manifest.json`. Every file carries `client_build` and `generated`. They are written by `scripts/build-inventory.py` in the WoW research repo
 from local client data, never by hand; field meanings, labels, how to rebuild and what has been checked are in
 `data/README.md`. Drops, quests, vendors and weapon damage are not client data and arrive later through the fact
 overlay (`data/facts.jsonl`). The page loads each file on its own: one that fails leaves its part of the page on
@@ -57,7 +65,7 @@ the hand-typed draft, labelled "draft". `recipes.json` and `hotfixes.json` aren'
 ## How it fits together
 
 - **Page:** `docs/index.html`, plain JavaScript with no build step. It loads `supabase-js` v2 from jsDelivr.
-- **Shared state** (Supabase Postgres): `characters` (one row per build, with its owner), `slots` (equipped and
+- **Shared state** (Supabase Postgres): `characters` (one row per build, with its owner, level, and spec and off-spec ids from `specs.json`), `slots` (equipped and
   target item and enchant per slot), `owned` (looted items per build) and `build_editors` (co-editors the owner
   added). Live updates use Supabase Realtime `postgres_changes`.
 - **Local state** (browser only): the tab, character and slot you're viewing, and buff toggles.
@@ -89,7 +97,7 @@ depends on it, and move it up only with evidence.
 
 | Assumption | Drives | Status |
 |---|---|---|
-| RLS lets members read all builds and only owners and co-editors write; anon gets nothing | The whole security model | **By effect:** `rls-test.sql`, 58/58 |
+| RLS lets members read all builds and only owners and co-editors write; anon gets nothing | The whole security model | **By effect:** `rls-test.sql`, 61/61 (2026-12-04, after the spec columns: a member can't set another's spec, a co-editor can, a malformed id is refused) |
 | "Grant API access automatically: off" means no table grants | Grants in `schema.sql` | **Wrong, fixed:** Supabase's default privileges still granted ALL. rls-test check 32 caught it; `schema.sql` now revokes all first |
 | The request label is the Discord username (`full_name`), which members can't change | Admins can tell who is asking | **By effect:** first two real sign-ins |
 | Join requests file and show up for the admin | The friend flow | **By effect** 2026-12-04: filed, shown in Group, Approve let the second account into the planner. Reject and Remove in the page are **unverified** |

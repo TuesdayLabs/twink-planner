@@ -1,0 +1,518 @@
+{
+  "schema": 1,
+  "client_build": "1.60.1.71309",
+  "hotfix_build": "1.60.1.71309",
+  "source": "hand",
+  "generator": "scripts/build-inventory.py",
+  "generated": "2026-12-04",
+  "facts_checked": "2026-12-04",
+  "label": "rough",
+  "updated": "2026-12-04",
+  "what": "Talent specs per class and the stats each one wants, for ranking gear by spec. Our own rough weights (value per point), not simulations and not client data: Forever's client lists one specialization per class (ChrSpecialization, checked 2026-12-04 on 1.60.1.71309), so the specs are the three Classic talent trees, with Feral split into tank and damage. A stat a spec doesn't list counts 0. scripts/build-inventory.py checks every stat key against items.json's stat_keys and copies this file to docs/data/specs.json; the page and `wowq.py fit` both read it.",
+  "classes": {
+    "warrior": [
+      {
+        "id": "arms",
+        "name": "Arms",
+        "role": "damage",
+        "weights": {
+          "str": 1.0,
+          "ap": 0.5,
+          "agi": 0.6,
+          "crit_rating": 0.9,
+          "hit_rating": 1.0,
+          "expertise": 0.8,
+          "haste_rating": 0.6,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "fury",
+        "name": "Fury",
+        "role": "damage",
+        "weights": {
+          "str": 1.0,
+          "ap": 0.5,
+          "agi": 0.6,
+          "crit_rating": 1.0,
+          "hit_rating": 1.1,
+          "expertise": 0.8,
+          "haste_rating": 0.7,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "protection",
+        "name": "Protection",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "def_rating": 1.2,
+          "dodge_rating": 1.0,
+          "parry_rating": 0.9,
+          "block_rating": 0.6,
+          "block_value": 0.4,
+          "armor": 0.02,
+          "str": 0.6,
+          "agi": 0.6,
+          "hit_rating": 0.8,
+          "expertise": 0.9,
+          "ap": 0.2,
+          "hp": 0.08,
+          "hp5": 0.5,
+          "crit_rating": 0.2
+        }
+      }
+    ],
+    "paladin": [
+      {
+        "id": "holy",
+        "name": "Holy",
+        "role": "healer",
+        "weights": {
+          "int": 1.0,
+          "spi": 0.3,
+          "heal": 1.0,
+          "spell_power": 1.0,
+          "holy_sp": 0.1,
+          "sp": 0.05,
+          "mp5": 2.0,
+          "crit_rating": 1.0,
+          "haste_rating": 0.6,
+          "stam": 0.4
+        }
+      },
+      {
+        "id": "protection",
+        "name": "Protection",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "def_rating": 1.2,
+          "dodge_rating": 1.0,
+          "parry_rating": 0.9,
+          "block_rating": 0.6,
+          "block_value": 0.3,
+          "armor": 0.02,
+          "expertise": 0.8,
+          "hit_rating": 0.7,
+          "spell_power": 0.7,
+          "sp": 0.6,
+          "holy_sp": 0.6,
+          "str": 0.5,
+          "agi": 0.5,
+          "int": 0.4,
+          "mp5": 0.6,
+          "ap": 0.15,
+          "hp": 0.08,
+          "hp5": 0.5,
+          "crit_rating": 0.2
+        }
+      },
+      {
+        "id": "retribution",
+        "name": "Retribution",
+        "role": "damage",
+        "weights": {
+          "str": 1.0,
+          "ap": 0.5,
+          "agi": 0.5,
+          "crit_rating": 0.9,
+          "hit_rating": 1.0,
+          "expertise": 0.8,
+          "haste_rating": 0.6,
+          "int": 0.3,
+          "spell_power": 0.35,
+          "sp": 0.3,
+          "holy_sp": 0.3,
+          "mp5": 0.4,
+          "stam": 0.3
+        }
+      }
+    ],
+    "hunter": [
+      {
+        "id": "beast_mastery",
+        "name": "Beast Mastery",
+        "role": "damage",
+        "weights": {
+          "agi": 1.0,
+          "rap": 0.45,
+          "ap": 0.2,
+          "int": 0.3,
+          "crit_rating": 0.8,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.4,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "marksmanship",
+        "name": "Marksmanship",
+        "role": "damage",
+        "weights": {
+          "agi": 1.0,
+          "rap": 0.45,
+          "ap": 0.2,
+          "int": 0.3,
+          "crit_rating": 0.9,
+          "hit_rating": 1.0,
+          "haste_rating": 0.6,
+          "mp5": 0.4,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "survival",
+        "name": "Survival",
+        "role": "damage",
+        "weights": {
+          "agi": 1.1,
+          "rap": 0.4,
+          "ap": 0.2,
+          "int": 0.3,
+          "crit_rating": 0.9,
+          "hit_rating": 1.0,
+          "haste_rating": 0.6,
+          "mp5": 0.4,
+          "stam": 0.35
+        }
+      }
+    ],
+    "rogue": [
+      {
+        "id": "assassination",
+        "name": "Assassination",
+        "role": "damage",
+        "weights": {
+          "agi": 1.0,
+          "str": 0.5,
+          "ap": 0.5,
+          "crit_rating": 1.0,
+          "hit_rating": 1.0,
+          "expertise": 0.8,
+          "haste_rating": 0.6,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "combat",
+        "name": "Combat",
+        "role": "damage",
+        "weights": {
+          "agi": 1.0,
+          "str": 0.5,
+          "ap": 0.5,
+          "crit_rating": 0.8,
+          "hit_rating": 1.1,
+          "expertise": 0.9,
+          "haste_rating": 0.7,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "subtlety",
+        "name": "Subtlety",
+        "role": "damage",
+        "weights": {
+          "agi": 1.0,
+          "str": 0.5,
+          "ap": 0.5,
+          "crit_rating": 0.9,
+          "hit_rating": 1.0,
+          "expertise": 0.8,
+          "haste_rating": 0.6,
+          "stam": 0.35
+        }
+      }
+    ],
+    "priest": [
+      {
+        "id": "discipline",
+        "name": "Discipline",
+        "role": "healer",
+        "weights": {
+          "int": 1.0,
+          "spi": 0.7,
+          "heal": 1.0,
+          "spell_power": 1.0,
+          "sp": 0.1,
+          "mp5": 2.0,
+          "crit_rating": 0.6,
+          "haste_rating": 0.6,
+          "stam": 0.4
+        }
+      },
+      {
+        "id": "holy",
+        "name": "Holy",
+        "role": "healer",
+        "weights": {
+          "int": 0.9,
+          "spi": 0.8,
+          "heal": 1.0,
+          "spell_power": 1.0,
+          "holy_sp": 0.05,
+          "sp": 0.05,
+          "mp5": 2.0,
+          "crit_rating": 0.6,
+          "haste_rating": 0.6,
+          "stam": 0.4
+        }
+      },
+      {
+        "id": "shadow",
+        "name": "Shadow",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "shadow_sp": 0.95,
+          "int": 0.5,
+          "spi": 0.3,
+          "crit_rating": 0.6,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.6,
+          "stam": 0.3
+        }
+      }
+    ],
+    "shaman": [
+      {
+        "id": "elemental",
+        "name": "Elemental",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "nature_sp": 0.9,
+          "fire_sp": 0.3,
+          "frost_sp": 0.1,
+          "int": 0.5,
+          "spi": 0.1,
+          "crit_rating": 0.8,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.8,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "enhancement",
+        "name": "Enhancement",
+        "role": "damage",
+        "weights": {
+          "str": 1.0,
+          "agi": 0.7,
+          "ap": 0.5,
+          "crit_rating": 0.8,
+          "hit_rating": 1.0,
+          "expertise": 0.7,
+          "haste_rating": 0.6,
+          "int": 0.3,
+          "spell_power": 0.3,
+          "sp": 0.3,
+          "nature_sp": 0.2,
+          "mp5": 0.4,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "restoration",
+        "name": "Restoration",
+        "role": "healer",
+        "weights": {
+          "int": 1.0,
+          "spi": 0.4,
+          "heal": 1.0,
+          "spell_power": 1.0,
+          "sp": 0.05,
+          "mp5": 2.2,
+          "crit_rating": 0.7,
+          "haste_rating": 0.6,
+          "stam": 0.4
+        }
+      }
+    ],
+    "mage": [
+      {
+        "id": "arcane",
+        "name": "Arcane",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "arcane_sp": 0.9,
+          "int": 0.7,
+          "spi": 0.3,
+          "crit_rating": 0.7,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.7,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "fire",
+        "name": "Fire",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "fire_sp": 0.95,
+          "int": 0.5,
+          "spi": 0.2,
+          "crit_rating": 0.9,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.6,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "frost",
+        "name": "Frost",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "frost_sp": 0.95,
+          "int": 0.5,
+          "spi": 0.2,
+          "crit_rating": 0.8,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.6,
+          "stam": 0.35
+        }
+      }
+    ],
+    "warlock": [
+      {
+        "id": "affliction",
+        "name": "Affliction",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "shadow_sp": 0.95,
+          "int": 0.4,
+          "spi": 0.3,
+          "crit_rating": 0.5,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.5,
+          "stam": 0.45
+        }
+      },
+      {
+        "id": "demonology",
+        "name": "Demonology",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "shadow_sp": 0.8,
+          "fire_sp": 0.3,
+          "int": 0.4,
+          "spi": 0.2,
+          "crit_rating": 0.6,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.5,
+          "stam": 0.5
+        }
+      },
+      {
+        "id": "destruction",
+        "name": "Destruction",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "shadow_sp": 0.8,
+          "fire_sp": 0.5,
+          "int": 0.4,
+          "spi": 0.2,
+          "crit_rating": 0.8,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.5,
+          "stam": 0.4
+        }
+      }
+    ],
+    "druid": [
+      {
+        "id": "balance",
+        "name": "Balance",
+        "role": "damage",
+        "weights": {
+          "sp": 1.0,
+          "spell_power": 1.0,
+          "nature_sp": 0.6,
+          "arcane_sp": 0.4,
+          "int": 0.5,
+          "spi": 0.3,
+          "crit_rating": 0.8,
+          "hit_rating": 1.0,
+          "haste_rating": 0.7,
+          "mp5": 0.7,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "feral_tank",
+        "name": "Feral (tank)",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "agi": 1.0,
+          "armor": 0.03,
+          "def_rating": 1.0,
+          "dodge_rating": 1.0,
+          "str": 0.6,
+          "hit_rating": 0.7,
+          "expertise": 0.8,
+          "ap": 0.2,
+          "hp": 0.08,
+          "hp5": 0.5,
+          "crit_rating": 0.3
+        }
+      },
+      {
+        "id": "feral_damage",
+        "name": "Feral (cat)",
+        "role": "damage",
+        "weights": {
+          "agi": 1.0,
+          "str": 0.8,
+          "ap": 0.5,
+          "crit_rating": 0.9,
+          "hit_rating": 1.0,
+          "expertise": 0.8,
+          "haste_rating": 0.5,
+          "stam": 0.3
+        }
+      },
+      {
+        "id": "restoration",
+        "name": "Restoration",
+        "role": "healer",
+        "weights": {
+          "int": 0.9,
+          "spi": 0.8,
+          "heal": 1.0,
+          "spell_power": 1.0,
+          "sp": 0.05,
+          "mp5": 2.0,
+          "crit_rating": 0.5,
+          "haste_rating": 0.6,
+          "stam": 0.4
+        }
+      }
+    ]
+  }
+}

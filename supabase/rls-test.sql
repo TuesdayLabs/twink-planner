@@ -105,6 +105,7 @@ begin
   perform rls_test.chk('member sees A slots',     $$select count(*) from public.slots where char_id = 'rls-a'$$, 'count=1');
   perform rls_test.chk('member sees A editors',   $$select count(*) from public.build_editors where char_id = 'rls-a'$$, 'count=1');
   perform rls_test.chk('member renames A build',  $$update public.characters set name = 'x' where id = 'rls-a'$$, 'rows=0');
+  perform rls_test.chk('member sets A spec',      $$update public.characters set spec = 'holy' where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member changes A slot',   $$update public.slots set equipped_item = 'y' where char_id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member adds A slot',      $$insert into public.slots (char_id, slot) values ('rls-a', 'neck')$$, 'err=42501');
   perform rls_test.chk('member upserts A slot',   $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'head', 'y') on conflict (char_id, slot) do update set equipped_item = excluded.equipped_item$$, 'err=42501');
@@ -125,6 +126,7 @@ begin
   -- B: co-editor of rls-a, owner of rls-b ---------------------------------------
   perform rls_test.act_as(b);
   perform rls_test.chk('co-editor renames A build', $$update public.characters set name = 'B was here' where id = 'rls-a'$$, 'rows=1');
+  perform rls_test.chk('co-editor sets A spec',     $$update public.characters set spec = 'protection', offspec = 'holy' where id = 'rls-a'$$, 'rows=1');
   perform rls_test.chk('co-editor adds A slot',     $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'neck', 'z')$$, 'rows=1');
   perform rls_test.chk('co-editor upserts A slot',  $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'head', 'w') on conflict (char_id, slot) do update set equipped_item = excluded.equipped_item$$, 'rows=1');
   perform rls_test.chk('co-editor deletes A build', $$delete from public.characters where id = 'rls-a'$$, 'rows=0');
@@ -139,6 +141,7 @@ begin
   perform rls_test.chk('owner removes C as editor', format($$delete from public.build_editors where char_id = 'rls-a' and user_id = %L$$, c), 'rows=1');
   perform rls_test.chk('owner fakes updated_by',    format($$update public.slots set updated_by = %L where char_id = 'rls-a' and slot = 'head'$$, b), 'rows=1');
   perform rls_test.chk('owner changes build id',    $$update public.characters set id = 'rls-z' where id = 'rls-a'$$, 'err=42501');
+  perform rls_test.chk('owner sets malformed spec', $$update public.characters set spec = 'Prot<script>' where id = 'rls-a'$$, 'err=23514');
   perform rls_test.chk('owner deletes C build',     $$delete from public.characters where id = 'rls-c'$$, 'rows=0');
 
   -- A is also the admin: approve D, then remove D -------------------------------

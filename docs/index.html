@@ -385,6 +385,16 @@
             <div id="char-subheader" class="text-center text-xs font-semibold text-wowgoldlight tracking-wide mt-0.5">
               Level 19 Undead Priest
             </div>
+            <div id="char-spec-row" class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 mt-1.5 text-[11px] text-wowgoldlight">
+              <span class="inline-flex items-center gap-1.5">
+                <label for="char-spec">Spec</label>
+                <select id="char-spec" onchange="setSpec('spec', this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
+              </span>
+              <span class="inline-flex items-center gap-1.5">
+                <label for="char-offspec">Off-spec</label>
+                <select id="char-offspec" onchange="setSpec('offspec', this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
+              </span>
+            </div>
           </div>
 
           <!-- Paperdoll Stage (Exact 19-Slot In-Game Layout) -->
@@ -684,6 +694,17 @@
           </select>
         </div>
       </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="space-y-1">
+          <label for="nc-spec" class="block text-xs font-semibold text-slate-300">Spec</label>
+          <select id="nc-spec" class="w-full bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-wowgold"></select>
+        </div>
+        <div class="space-y-1">
+          <label for="nc-offspec" class="block text-xs font-semibold text-slate-300">Off-spec</label>
+          <select id="nc-offspec" class="w-full bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-wowgold"></select>
+        </div>
+      </div>
+      <p class="text-[11px] text-slate-500 -mt-2">The spec ranks gear for this character. Stat weights are our rough ones, not simulations.</p>
       <p id="nc-error" class="hidden text-xs text-rose-300" role="alert"></p>
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" onclick="closeNewCharacter()" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatecard border border-wowborder text-slate-200 hover:border-slate-500">Cancel</button>
@@ -809,6 +830,9 @@
       const base = BASE_STATS[`${race}_${cls}`];
       CHARACTERS[r.id] = {
         id: r.id, class: cls, race, profile: r.profile || seed.profile || '',
+        // Spec ids are checked like the database's own check; a stale id just shows "No spec".
+        spec: /^[a-z_]{2,24}$/.test(r.spec || '') ? r.spec : null,
+        offspec: /^[a-z_]{2,24}$/.test(r.offspec || '') ? r.offspec : null,
         defaultName: seed.name || 'New character',
         raceClass: `${race ? RACES[race].name + ' ' : ''}${CLASSES[cls].name}`,
         baseStats: base || NO_BASE, baseKnown: !!base,
@@ -1516,7 +1540,8 @@
       };
     }
     // Developer test items the generator's junk filter misses (reported to the inventory chat, 2026-12-04).
-    const DEV_ITEM = /^QA|\bCritical Testing\b|^Alex's Ring of Audacity$|^PVP Plate Helm /;
+    // "90 Epic Rogue Cap" and the like (ids 20135-20336, item level 90) came up with level-60 gear (P-41).
+    const DEV_ITEM = /^QA|\bCritical Testing\b|^Alex's Ring of Audacity$|^PVP Plate Helm |^\d+ Epic /;
 
     function enrichPicks() {
       const byName = new Map();
@@ -1539,6 +1564,8 @@
           armorType: g.armorType, isTwoHand: g.isTwoHand, inv: g.inv, slots: g.slots, usable: g.usable,
           stats, effects: g.effects, dmg: g.dmg, speed: g.speed, sources: g.sources, labels: g.labels,
           equipText: '', useText: '', obtainable: true,
+          // Spec ranking reads raw stats; a line only the draft has (A3) is added as written.
+          rawStats: Object.assign({ ...g.rawStats }, ...it.draftOnly.map(k => ({ [k]: stats[k] }))), set: g.set,
         });
       }
     }
@@ -1551,12 +1578,14 @@
 
     // Each file loads on its own: one that fails leaves its part of the page on the draft, labelled so.
     async function loadInventory() {
-      const [items, ench, dung, cons] = await Promise.allSettled(
-        ['items.json', 'enchants.json', 'dungeons.json', 'consumables.json'].map(fetchData));
+      const [items, ench, dung, cons, specs] = await Promise.allSettled(
+        ['items.json', 'enchants.json', 'dungeons.json', 'consumables.json', 'specs.json'].map(fetchData));
+      if (specs.status === 'fulfilled') SPECS = specs.value.classes || null;
+      else console.warn('Spec data did not load; lists rank by class.', specs.reason);
       if (items.status === 'fulfilled') {
         const j = items.value;
         INV_META = { client_build: j.client_build, generated: j.generated, stat_keys: j.stat_keys || {}, classes: j.classes || {} };
-        INV = new Map(j.items.filter(g => !DEV_ITEM.test(g.name)).map(g => [String(g.id), fromClient(g)]));
+        INV = new Map(j.items.filter(g => !DEV_ITEM.test(g.name)).map(g => [String(g.id), fromClientRaw(g)]));
         enrichPicks();
       } else {
         console.warn('Item data did not load; showing the hand-typed picks only.', items.reason);
@@ -1759,6 +1788,70 @@
         s += v * w * (focus.includes(k) ? 1.5 : 0.4);
       }
       return s + (item.ilvl || 0) * 0.02;
+    }
+
+    /* ---------------- Specs (docs/data/specs.json, our rough weights; P-41) ----------------
+       Each character can have a spec and an off-spec. With one set, lists rank by that spec's weights over the
+       item's raw client stats (spell power counted once, not split into damage and healing); without one, by the
+       class's rough focus above. The weights are ours, labelled rough on the page, not simulations. */
+    let SPECS = null;            // { paladin: [{ id, name, role, weights }], ... } or null until loaded
+    const specList = cls => (SPECS && SPECS[cls]) || [];
+    const specOf = (cls, id) => specList(cls).find(s => s.id === id) || null;
+    function specScore(item, spec) {
+      let s = 0;
+      for (const [k, v] of Object.entries(item.rawStats || item.stats || {})) s += v * (spec.weights[k] || 0);
+      return s + (item.ilvl || 0) * 0.02;
+    }
+    // The spec lists rank by for this character: its spec, or its off-spec while "Rank for" says so.
+    let rankForOff = false;
+    function rankSpec(cid) {
+      const ch = CHARACTERS[cid];
+      if (!ch) return null;
+      return (rankForOff && specOf(ch.class, ch.offspec)) || specOf(ch.class, ch.spec);
+    }
+    function rankScore(item, cid) {
+      const sp = rankSpec(cid);
+      return sp ? specScore(item, sp) : scoreFor(item, CHARACTERS[cid].class);
+    }
+    // Which of the class's specs an item suits best (armor left out: it says more about armor type than spec).
+    function bestSpecFor(item, cls) {
+      let best = null, bestScore = 0;
+      for (const sp of specList(cls)) {
+        let s = 0;
+        for (const [k, v] of Object.entries(item.rawStats || item.stats || {})) if (k !== 'armor') s += v * (sp.weights[k] || 0);
+        if (s > bestScore) { best = sp; bestScore = s; }
+      }
+      return best;
+    }
+    function specChip(item, cid) {
+      const ch = CHARACTERS[cid];
+      const best = ch && bestSpecFor(item, ch.class);
+      if (!best) return '';
+      const mine = best.id === ch.spec || best.id === ch.offspec;
+      return `<span class="chip spec-chip ${mine ? 'text-wowgold border-wowgold/50' : 'text-slate-400'}" title="Rough fit by our stat weights">Best for ${esc(best.name)}</span>`;
+    }
+    // fromClient plus the raw client stats the spec weights read, and the item set (spec versions share one).
+    const fromClientRaw = g => Object.assign(fromClient(g), { rawStats: g.stats || {}, set: g.set || null });
+
+    /* items-60.json (required level 20-60) loads the first time a character above 19 is open, into INV. */
+    let INV60 = 'idle';          // idle | loading | done | failed
+    function needInv60(cid) {
+      if (INV60 !== 'idle' || !INV || !CHARACTERS[cid] || planLevel(cid) <= 19) return;
+      INV60 = 'loading';
+      fetchData('items-60.json').then(j => {
+        for (const g of j.items) if (!DEV_ITEM.test(g.name) && !INV.has(String(g.id))) INV.set(String(g.id), fromClientRaw(g));
+        INV60 = 'done';
+      }).catch(e => { console.warn('Level 20-60 item data did not load.', e); INV60 = 'failed'; })
+        .finally(() => renderAll());
+    }
+
+    // A10 is a twink rule. Above the bracket, no-requirement BoP gear from high content is in reach: all of it at
+    // 60, and up to 5 item levels over the character's level in between. A14's unknown-source epics stay out.
+    function reachableFor(item, cid) {
+      if (item.obtainable) return true;
+      if (item.unreachable !== 'high') return false;
+      const lvl = planLevel(cid);
+      return lvl >= 60 || (lvl > 19 && (item.ilvl || 0) <= lvl + 5);
     }
 
     /* Icons: Blizzard's own icon server (render.worldofwarcraft.com), the one its armory uses. Names come from
@@ -2029,7 +2122,7 @@
 
     async function loadShared() {
       const [c, s, o] = await Promise.all([
-        sb.from('characters').select('id,name,class,race,profile,level,owner_id'),
+        sb.from('characters').select('id,name,class,race,profile,level,spec,offspec,owner_id'),
         sb.from('slots').select('char_id,slot,equipped_item,enchant'),
         sb.from('owned').select('char_id,item_id')
       ]);
@@ -2124,6 +2217,15 @@
       if (error) writeFailed(error);
     }
 
+    async function writeSpec(charId) {
+      if (!sb || !signedInAs) return;
+      const ch = CHARACTERS[charId];
+      const { error } = await sb.from('characters')
+        .update({ spec: ch.spec, offspec: ch.offspec, updated_at: new Date().toISOString() })
+        .eq('id', charId);
+      if (error) writeFailed(error);
+    }
+
     async function writeOwned(charId, itemId, isOwned) {
       if (!sb || !signedInAs) return;
       const { error } = isOwned
@@ -2141,6 +2243,7 @@
       document.getElementById('nc-name').value = '';
       document.getElementById('nc-level').value = 19;
       document.getElementById('nc-role').value = '';
+      document.getElementById('nc-spec').dataset.cls = '-';   // forces a refill (and disable) on first render
       document.getElementById('nc-error').classList.add('hidden');
       renderNewCharacter();
       document.getElementById('newchar-overlay').classList.remove('hidden');
@@ -2165,6 +2268,16 @@
           style="color:${c.color}" aria-pressed="${nc.class === id}" onclick="ncSet('class','${id}')">
           ${classIcon(id, 28)}<span class="truncate">${c.name}</span>
         </button>`).join('');
+      // Spec choices follow the class; refilled only when the class changes, so a pick survives other clicks.
+      const specSel = document.getElementById('nc-spec'), offSel = document.getElementById('nc-offspec');
+      if (specSel.dataset.cls !== (nc.class || '')) {
+        specSel.dataset.cls = nc.class || '';
+        const opts = (none) => `<option value="">${none}</option>` +
+          specList(nc.class).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');
+        specSel.innerHTML = opts(nc.class ? 'Not sure yet' : 'Pick a class first');
+        offSel.innerHTML = opts('None');
+        specSel.disabled = offSel.disabled = !nc.class || !specList(nc.class).length;
+      }
     }
     function ncError(msg) {
       const el = document.getElementById('nc-error');
@@ -2180,7 +2293,10 @@
       if (!nc.race) return ncError('Pick a race.');
       if (!nc.class) return ncError('Pick a class.');
       if (!sb || !signedInAs) return ncError('Not connected. Reload and sign in.');
-      const row = { id: newCharId(), name, class: nc.class, race: nc.race, profile, level, owner_id: signedInAs };
+      const pickSpec = el => specOf(nc.class, document.getElementById(el).value) ? document.getElementById(el).value : null;
+      const spec = pickSpec('nc-spec'), offspec = pickSpec('nc-offspec');
+      if (spec && spec === offspec) return ncError('Pick a different off-spec, or None.');
+      const row = { id: newCharId(), name, class: nc.class, race: nc.race, profile, level, spec, offspec, owner_id: signedInAs };
       const btn = document.getElementById('nc-create');
       btn.disabled = true;
       const { error } = await sb.from('characters').insert(row);
@@ -2544,8 +2660,20 @@
       const nameInput = document.getElementById('char-name-input');
       if (document.activeElement !== nameInput) nameInput.value = state.names[state.char];   // don't clobber typing on live updates
       nameInput.readOnly = !canEdit(state.char);
-      document.getElementById('btn-level-toggle').textContent = `Lvl ${state.levels[state.char]}`;
-      document.getElementById('char-subheader').textContent = `Level ${state.levels[state.char]} ${char.raceClass}`;
+      const lvlBtn = document.getElementById('btn-level-toggle');
+      lvlBtn.textContent = `Lvl ${state.levels[state.char]}`;
+      // The toggle is the twink's 18/19 switch; at any other level it would move the character to 18 (P-41).
+      const twinkLevel = [18, 19].includes(state.levels[state.char]);
+      lvlBtn.disabled = !twinkLevel;
+      lvlBtn.title = twinkLevel ? 'Toggle Level 18 / 19' : 'Level is set when the character is created';
+      lvlBtn.classList.toggle('opacity-60', !twinkLevel);
+      document.getElementById('char-subheader').textContent = `Level ${state.levels[state.char]} ${char.raceClass}${specOf(char.class, char.spec) ? ' · ' + specOf(char.class, char.spec).name : ''}`;
+      const specOpts = (cur, none) => `<option value="">${none}</option>` + specList(char.class)
+        .map(s => `<option value="${esc(s.id)}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+      const specSel = document.getElementById('char-spec'), offSel = document.getElementById('char-offspec');
+      if (document.activeElement !== specSel) specSel.innerHTML = specOpts(char.spec, 'None');
+      if (document.activeElement !== offSel) offSel.innerHTML = specOpts(char.offspec, 'None');
+      specSel.disabled = offSel.disabled = !canEdit(state.char) || !specList(char.class).length;
 
       document.getElementById('stage-backdrop').innerHTML =
         `<div class="w-full h-full" style="background: radial-gradient(circle at 50% 30%, ${color}30 0%, #0b0c10 72%)"></div>`;
@@ -2636,8 +2764,20 @@
         ? `Enchant <span class="normal-case font-normal text-slate-500">(client data${ENCH_META.client_build ? ' ' + esc(ENCH_META.client_build) : ''})</span>`
         : 'Enchant (draft list)';
 
-      const picks = Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey))
-        .sort((a, b) => scoreFor(b, ch.class) - scoreFor(a, ch.class));
+      // Our picks are the level-19 twinks' kit; above the bracket they would only crowd the list (P-41).
+      const twink = planLevel(cid) <= 19;
+      const picks = !twink ? [] : Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey))
+        .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
+      // What the lists are ranked for: the spec, a main/off-spec switch when both are set, or the class.
+      const mainSpec = specOf(ch.class, ch.spec), offSpec = specOf(ch.class, ch.offspec);
+      if (!offSpec) rankForOff = false;
+      const rankFor = mainSpec && offSpec
+        ? `<label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400">Ranked for
+            <select id="slot-rank-for" onchange="setRankFor(this.value === 'off')" class="bg-obsidian border border-wowborder rounded px-1.5 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-wowgold">
+              <option value="main" ${rankForOff ? '' : 'selected'}>${esc(mainSpec.name)} (spec)</option>
+              <option value="off" ${rankForOff ? 'selected' : ''}>${esc(offSpec.name)} (off-spec)</option>
+            </select></label>`
+        : `<span id="slot-rank-for" class="text-[11px] text-slate-400">${rankSpec(cid) ? `Ranked for ${esc(rankSpec(cid).name)}` : 'Ranked by class: set a spec above to rank for it'}</span>`;
       const cards = picks.map(item => {
         const isEq = currentItem && item.id === currentItem.id;
         return `
@@ -2681,13 +2821,18 @@
 
         <div class="space-y-2">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Our picks (click to equip)</div>
-          ${cards || '<div class="text-xs text-slate-400">No picks for this slot and class yet.</div>'}
+          ${cards || (twink ? '<div class="text-xs text-slate-400">No picks for this slot and class yet.</div>'
+            : '<div id="no-picks-60" class="text-xs text-slate-400">Our picks are for level-19 twinks. Use the ranked list below.</div>')}
         </div>
 
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Every item that fits</div>
             <span id="slot-all-count" class="text-[10px] text-slate-500"></span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            ${rankFor}
+            <span class="text-[10px] text-slate-500">rough stat weights</span>
           </div>
           <input id="slot-q" type="search" autocomplete="off" aria-label="Filter items for this slot" placeholder="Filter by name…" value="${esc(slotQuery)}"
             oninput="slotQuery = this.value; slotShown = 20; renderSlotAll()"
@@ -2705,14 +2850,16 @@
       if (!INV) { el.innerHTML = '<div class="text-xs text-slate-400">Loading item data…</div>'; return; }
       const cid = state.char, ch = CHARACTERS[cid], slotKey = state.selectedSlot;
       if (!ch) { el.innerHTML = ''; return; }
+      needInv60(cid);
       const q = slotQuery.trim().toLowerCase();
       const current = getItem((state.equipped[cid] || {})[slotKey]);
       const cosmetic = slotKey === 'shirt' || slotKey === 'tabard';
-      const list = [...INV.values()].filter(it => !DRAFT_BY_GEN.has(it.genId) && it.obtainable &&
+      const list = [...INV.values()].filter(it => !DRAFT_BY_GEN.has(it.genId) && reachableFor(it, cid) &&
           (cosmetic || QUALITY_RANK[it.quality] >= 1) && fitsSlot(it, slotKey) && canWear(it, cid, slotKey) &&
           (!q || it.name.toLowerCase().includes(q)))
-        .sort((a, b) => scoreFor(b, ch.class) - scoreFor(a, ch.class));
-      document.getElementById('slot-all-count').textContent = `${list.length.toLocaleString()} items`;
+        .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
+      const more60 = INV60 === 'loading' ? ' · loading level 20-60 items…' : INV60 === 'failed' && planLevel(cid) > 19 ? ' · level 20-60 items failed to load' : '';
+      document.getElementById('slot-all-count').textContent = `${list.length.toLocaleString()} items${more60}`;
       el.innerHTML = list.slice(0, slotShown).map(it => {
         const isEq = current && current.id === it.id;
         return `
@@ -2720,7 +2867,7 @@
           class="flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-obsidian/70 border-slate-800 hover:border-wowgold/60'}">
           ${itemIcon(it, 32)}
           <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</div>
+            <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${it.set ? specChip(it, cid) : ''}</div>
             <div class="text-[11px] text-slate-400 truncate">iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${isEq ? '' : '· ' + (deltaChips(it, current, ch.class) || 'no change on key stats')}</div>
           </div>
           ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : ''}
@@ -3243,6 +3390,7 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-1.5">
+            ${specOf(ch.class, ch.spec) ? `<span class="chip text-wowgold border-wowgold/50">${esc(specOf(ch.class, ch.spec).name)}${specOf(ch.class, ch.offspec) ? ' / ' + esc(specOf(ch.class, ch.offspec).name) : ''}</span>` : ''}
             ${ch.profile ? `<span class="chip">${esc(ch.profile)}</span>` : ''}
             <span class="chip">${s.filled} of 19 slots</span>
             <span class="chip">${looted} looted</span>
@@ -3327,7 +3475,21 @@
       clearTimeout(nameTimer);
       nameTimer = setTimeout(() => { writeCharacter(c); updateHeaderUI(); }, 600);
     }
-    function toggleCharLevel() { const c = state.char; if (!guardEdit(c)) return; state.levels[c] = state.levels[c] === 18 ? 19 : 18; renderPaperdoll(); writeCharacter(c); }
+    function toggleCharLevel() {
+      const c = state.char; if (!guardEdit(c)) return;
+      if (![18, 19].includes(state.levels[c])) return;   // only the twink's 18/19 switch (P-41)
+      state.levels[c] = state.levels[c] === 18 ? 19 : 18; renderPaperdoll(); writeCharacter(c);
+    }
+    function setSpec(which, id) {
+      const c = state.char; if (!guardEdit(c)) { renderPaperdoll(); return; }
+      const ch = CHARACTERS[c];
+      ch[which] = specOf(ch.class, id) ? id : null;
+      // A spec can't also be the off-spec: the other one steps aside.
+      const other = which === 'spec' ? 'offspec' : 'spec';
+      if (ch[which] && ch[other] === ch[which]) ch[other] = null;
+      renderAll(); writeSpec(c);
+    }
+    function setRankFor(off) { rankForOff = !!off; renderSlotInspector(); }
 
     function promptReset() {
       if (!guardEdit(state.char)) return;

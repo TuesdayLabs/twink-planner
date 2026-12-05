@@ -21,6 +21,8 @@ the date), so `git diff docs/data/` is the patch log. `--check` writes nothing a
 | File | Made by | Source |
 |---|---|---|
 | `../docs/data/items.json` | Generator | Wearable items, required level <= 19, common and up, every class: stats and armor computed, `usable` (each class's level from which it can wear it), `effects` (Use/Equip spells), icon name, set, faction evidence, plus a `classes` block (skill gates) and a `stat_keys` legend |
+| `../docs/data/items-60.json` | Generator (P-41, 2026-12-04) | The same fields for required level 20-60 (7,931 items on 71309); the page loads it only for a character above 19. No-requirement level-60 gear (Soulforge Armor, raid drops) is in `items.json` because its required level is 0 |
+| `specs.json` (this folder) | Hand-written (P-41, 2026-12-04) | Talent specs per class (the three Classic trees; Feral split into tank and cat) with **our rough stat weights**, not simulations. Forever's client lists one specialization per class, so nothing here is client data. The generator checks every stat key against `stat_keys` and copies it to `../docs/data/specs.json`; the page ranks gear with it and `wowq.py fit` answers chat questions with the same numbers |
 | `../docs/data/enchants.json` | Generator | Enchants a level-19 item can carry, each with its sources (recipe or item) and target slots |
 | `../docs/data/consumables.json` | Generator | Potions, elixirs, scrolls, food, bandages, item enhancements, explosives, devices; required level <= 19 |
 | `../docs/data/recipes.json` | Generator | Recipes that make any of the above: profession, skill-up thresholds, reagents, tools, the pattern items that teach them |

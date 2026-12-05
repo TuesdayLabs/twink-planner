@@ -154,6 +154,10 @@ create table if not exists public.characters (
   updated_at  timestamptz not null default now(),
   updated_by  uuid default auth.uid()
 );
+-- Talent spec and off-spec (P-41, 2026-12-04): ids from docs/data/specs.json, e.g. 'protection'.
+-- Added as columns so re-running this file reaches the live table.
+alter table public.characters add column if not exists spec    text check (spec    ~ '^[a-z_]{2,24}$');
+alter table public.characters add column if not exists offspec text check (offspec ~ '^[a-z_]{2,24}$');
 
 create table if not exists public.slots (
   char_id        text not null references public.characters (id) on delete cascade,
@@ -332,7 +336,7 @@ grant select, insert, delete on public.join_requests to authenticated;
 grant select, insert, delete on public.characters to authenticated;
 -- Column-level UPDATE: id and owner_id are not in the list, so nobody can move or steal a build.
 revoke update on public.characters from authenticated;
-grant update (name, class, race, profile, level, updated_at, updated_by) on public.characters to authenticated;
+grant update (name, class, race, profile, level, spec, offspec, updated_at, updated_by) on public.characters to authenticated;
 grant select, insert, update, delete on public.slots, public.owned to authenticated;
 grant select, insert, delete on public.build_editors to authenticated;
 
