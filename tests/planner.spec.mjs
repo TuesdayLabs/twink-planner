@@ -114,7 +114,7 @@ test('P-43: Export for the in-game addon downloads class, picks as client ids an
   expect(doc).toMatchObject({ format: 'twink-planner-addon', schema: 1 });
   expect(doc.client_build).toMatch(/^1\.\d+/);
   const priest = doc.builds.find(b => b.id === 'priest'), warrior = doc.builds.find(b => b.id === 'warrior');
-  expect(priest).toMatchObject({ name: 'Pastor Bedtime', class: 'priest', race: 'undead', level: 18, mine: true });
+  expect(priest).toMatchObject({ name: 'Pastor Bedtime', class: 'priest', race: 'undead', level: 18, mode: 'twink', mine: true });
   expect(warrior).toMatchObject({ class: 'warrior', mine: false });
   const back = priest.targets.find(t => t.slot === 'back');
   expect(back).toMatchObject({ pick: 'battle_healers_cloak', name: "Battle Healer's Cloak", have: true });

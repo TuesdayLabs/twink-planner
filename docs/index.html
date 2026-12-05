@@ -2398,8 +2398,11 @@
         });
         const looted = [...new Set(Object.keys(owned).filter(k => owned[k]).map(clientId).filter(n => n != null))].sort((a, b) => a - b);
         const sp = specOf(ch.class, ch.spec);
+        const level = state.levels[id] || null;
         return {
-          id, name: charName(id), class: ch.class, race: ch.race, level: state.levels[id] || null,
+          id, name: charName(id), class: ch.class, race: ch.race, level,
+          // Twink or Main: P-48's per-character mode once it lands; until then, as the page infers it (19 or below).
+          mode: ch.mode === 'twink' || ch.mode === 'main' ? ch.mode : ((level || 19) <= 19 ? 'twink' : 'main'),
           spec: ch.spec, spec_name: sp ? sp.name : null, offspec: ch.offspec,
           mine: !!signedInAs && group.owners[id] === signedInAs, targets, looted,
         };
