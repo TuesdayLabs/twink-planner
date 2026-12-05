@@ -1588,8 +1588,9 @@
     function unreachableWhy(g, sources) {
       if (sources.length || g.skill) return null;
       // A10: many BoP drops from high content have no level requirement (0, sometimes 1); a twink can't get
-      // them. BoE ones can come from the auction house, so they stay.
-      if (g.bind === 'BoP' && g.req <= 1 && g.ilvl > 30) return 'high';
+      // them. BoE ones can come from the auction house, so they stay. From item level 25, quest rewards too:
+      // the quest carries the level gate the item lacks (Brutal Hauberk, item level 30, quest needs 20; P-56).
+      if (g.bind === 'BoP' && g.req <= 1 && g.ilvl >= 25) return 'high';
       // A14: Forever added level-1 epic copies of Molten Core's loot (item level 30-40, ids 288823-289303,
       // hotfix 1.60.1.71309) with no known drop, vendor or quest. Rule, not id range, so new ones are caught.
       // Shirts and tabards carry no stats, so they can't skew a pick (and some are real rewards).

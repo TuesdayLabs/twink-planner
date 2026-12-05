@@ -45,7 +45,7 @@ notes, and the two spell buffs (camp chair, Fortitude).
   client dungeon with no draft entry (Hall of Thanes, Ruins of Lordaeron) gets its own page; items whose
   fact-overlay source names a dungeon appear there under "Drops with a checked source".
 - **Items:** every wearable client item up to required level 19, filterable by name, slot, class and quality. By
-  default it hides BoP items with no real level requirement (0 or 1) above item level 30 that no source places
+  default it hides BoP items with no real level requirement (0 or 1) from item level 25 up that no source places
   in reach (data/README.md A10), and level-1 epics with no known source, labelled "Source unknown" (A14). An item opens a panel: full stats, Equip on the current character, Mark looted,
   and a link to its Wowhead Forever page.
 - **Icons** load from Blizzard's own icon server (`render.worldofwarcraft.com`, the one its armory uses), so each

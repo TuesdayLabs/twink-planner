@@ -95,6 +95,22 @@ test('a level-19 twink does not get Soulforge or the level 20-60 file', async ({
   expect(await page.evaluate(() => INV60)).toBe('idle');
 });
 
+test('A10 from item level 25: no-requirement BoP quest rewards leave a 19 twink, stay for a 60 (P-56)', async ({ page }) => {
+  await openPlanner(page, withPaladins);
+  await page.waitForFunction(() => INV && INV.size > 1000);
+  const reach = await page.evaluate(() => {
+    const it = id => [...INV.values()].find(x => x.genId === id);
+    const r = id => ({ why: it(id).unreachable, twink: reachableFor(it(id), 'warrior'), main: reachableFor(it(id), 'c-prot01') });
+    // Brutal Hauberk 7133 (item level 30, the quest needs 20), Warsong Gauntlets 16978 (27), Wingblade 6504 (24).
+    return { hauberk: r(7133), gauntlets: r(16978), wingblade: r(6504) };
+  });
+  expect(reach.hauberk).toEqual({ why: 'high', twink: false, main: true });
+  expect(reach.gauntlets).toEqual({ why: 'high', twink: false, main: true });
+  // Below item level 25 the rule doesn't reach: a Wailing Caverns quest reward a 19 can earn.
+  expect(reach.wingblade.why).toBeFalsy();
+  expect(reach.wingblade.twink).toBe(true);
+});
+
 test('the gear header edits the spec; read-only characters cannot; a 60 has no 18/19 toggle',async ({ page }) => {
   await openPlanner(page, withPaladins);
   await openChest(page, 'c-pal02');
