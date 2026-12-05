@@ -62,6 +62,35 @@ test('escaping: hostile names render as text, never as markup', async ({ page })
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
 });
 
+test('P-20: admin sees a gold banner for waiting requests; Review opens Group', async ({ page }) => {
+  await openPlanner(page, SCENARIOS.admin);
+  await expect(page.locator('#join-banner')).toBeVisible();
+  await expect(page.locator('#join-banner-text')).toHaveText('1 person waiting to join');
+  await page.getByRole('button', { name: 'Review' }).click();
+  await expect(page.locator('#group-overlay')).toBeVisible();
+  await expect(page.locator('#group-body')).toContainText('Newbie');
+  // Request time is 12-hour: 20:00 UTC is 1:00 PM in America/Denver.
+  await expect(page.locator('#group-body')).toContainText('asked Dec 4, 1:00 PM');
+});
+
+test('P-20: a non-admin never sees the banner (the page asks for requests only as admin)', async ({ page }) => {
+  const s = SCENARIOS.member();
+  s.tables.join_requests = [{ user_id: NEWBIE, display_name: 'Newbie', account_label: 'x', requested_at: '2026-12-04T20:00:00Z' }];
+  await openPlanner(page, s);
+  await expect(page.locator('#join-banner')).toBeHidden();
+  await expect(page.locator('#group-pending')).toBeHidden();
+});
+
+test('P-20: sync stamp is 12-hour and moves on a Realtime event', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-04T21:20:00-07:00'));   // project timezone is America/Denver
+  await openPlanner(page, SCENARIOS.member);
+  const stamp = page.locator('#sync-time');
+  await expect(stamp).toHaveText('Live data synced 9:20 PM');
+  await page.clock.setFixedTime(new Date('2026-12-04T09:05:00-07:00'));
+  await page.evaluate(() => window.__FAKE_SB__.emit('owned', { eventType: 'INSERT', new: { char_id: 'warrior', item_id: 'x' } }));
+  await expect(stamp).toHaveText('Live data synced 9:05 AM');
+});
+
 test('console: no errors on load', async ({ page }) => {
   const { errors } = await openPlanner(page, SCENARIOS.member);
   await page.waitForTimeout(300);

@@ -58,7 +58,6 @@ for (const tab of TABS) {
     });
 
     test('no visible text below 10 px', async ({ page }) => {
-      test.fail(tab === 'paperdoll', 'P-20 (3): the 9 px obtained badge; flip when fixed');
       await openTab(page, tab);
       const tiny = await page.evaluate(() => {
         const out = [];

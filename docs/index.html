@@ -110,12 +110,12 @@
       position: absolute;
       top: -4px;
       left: -4px;
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
       border-radius: 9999px;
       background: #c8a258;
       color: #0b0c10;
-      font-size: 9px;
+      font-size: 11px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -194,6 +194,7 @@
 
           <div class="flex items-center gap-1.5">
             <span id="sync-status" class="px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-400">Offline</span>
+            <span id="sync-time" class="hidden text-[10px] text-slate-400 whitespace-nowrap"></span>
             <span id="user-email" class="hidden md:inline text-[11px] text-slate-400"></span>
             <span id="access-badge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-600 text-slate-300"></span>
             <button id="btn-group" onclick="openGroup()" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition">
@@ -226,6 +227,14 @@
 
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4">
+
+    <!-- Admins only: someone is waiting to join (the count comes from admin-only RLS on join_requests) -->
+    <div id="join-banner" class="hidden mb-4 px-3 py-2 rounded-lg border border-wowgold bg-amber-500/15 text-sm text-amber-100" role="status">
+      <div class="flex items-center justify-between gap-3">
+        <span id="join-banner-text" class="font-semibold"></span>
+        <button type="button" onclick="openGroup()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400 transition">Review</button>
+      </div>
+    </div>
 
     <div class="mb-4 px-3 py-2 rounded-lg border border-amber-700/60 bg-amber-950/40 text-[11px] text-amber-200">
       <b>Heads-up:</b> the item list, stats and stat rules come from an unchecked draft. Items already proven unusable at 19
@@ -1236,6 +1245,18 @@
       return false;
     }
 
+    // Times are always 12-hour ("9:20 PM"). Newer ICU puts a narrow no-break space before AM/PM; use a plain one.
+    const time12 = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }).replace(/[\u202f\u00a0]/g, ' ');
+    const dateTime12 = d => d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).replace(/[\u202f\u00a0]/g, ' ');
+
+    // "Live data synced 9:20 PM": the last successful load or Realtime event, so a stale
+    // connection or a paused project shows its age (P-6 (6)).
+    function markSynced() {
+      const el = document.getElementById('sync-time');
+      el.textContent = 'Live data synced ' + time12(new Date());
+      el.classList.remove('hidden');
+    }
+
     function setSync(label, tone) {
       const el = document.getElementById('sync-status');
       el.textContent = label;
@@ -1300,6 +1321,8 @@
       group = { isAdmin: false, members: [], requests: [], owners: {}, editors: {} };
       document.getElementById('btn-group').classList.add('hidden');
       document.getElementById('access-badge').classList.add('hidden');
+      document.getElementById('join-banner').classList.add('hidden');
+      document.getElementById('sync-time').classList.add('hidden');
       closeGroup();
       if (channel) { sb.removeChannel(channel); channel = null; }
       document.getElementById('user-email').textContent = '';
@@ -1387,6 +1410,9 @@
       const pend = document.getElementById('group-pending');
       pend.textContent = group.requests.length;
       pend.classList.toggle('hidden', !group.requests.length);
+      const n = group.requests.length;
+      document.getElementById('join-banner').classList.toggle('hidden', !n);
+      document.getElementById('join-banner-text').textContent = n === 1 ? '1 person waiting to join' : `${n} people waiting to join`;
       return true;
     }
 
@@ -1406,6 +1432,7 @@
       c.data.forEach(applyCharacterRow);
       s.data.forEach(applySlotRow);
       o.data.forEach(r => applyOwnedRow(r, true));
+      markSynced();
       updateHeaderUI();
       renderAll();
       return true;
@@ -1432,9 +1459,9 @@
     function subscribeLive() {
       if (channel) sb.removeChannel(channel);
       let pending = null;
-      const rerender = () => { clearTimeout(pending); pending = setTimeout(() => { updateHeaderUI(); renderAll(); renderGroup(); }, 60); };
+      const rerender = () => { markSynced(); clearTimeout(pending); pending = setTimeout(() => { updateHeaderUI(); renderAll(); renderGroup(); }, 60); };
       let groupPending = null;
-      const regroup = () => { clearTimeout(groupPending); groupPending = setTimeout(async () => { if (await loadGroup()) rerender(); }, 120); };
+      const regroup = () => { markSynced(); clearTimeout(groupPending); groupPending = setTimeout(async () => { if (await loadGroup()) rerender(); }, 120); };
       channel = sb.channel('planner')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, regroup)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'build_editors' }, regroup)
@@ -2117,7 +2144,7 @@
       const body = document.getElementById('group-body');
       if (!body || document.getElementById('group-overlay').classList.contains('hidden')) return;
       const btn = 'px-2 py-0.5 rounded text-[11px] font-semibold border transition';
-      const when = t => t ? new Date(t).toLocaleString() : '';
+      const when = t => t ? dateTime12(new Date(t)) : '';
       let html = '';
 
       if (group.isAdmin) {
