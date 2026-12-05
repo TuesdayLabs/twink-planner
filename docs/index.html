@@ -491,7 +491,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 class="font-serif text-lg font-bold text-wowgold">Dungeons</h2>
-            <p class="text-xs text-slate-400">Pick a dungeon to see boss drops, carry notes and quest warnings.</p>
+            <p class="text-xs text-slate-400">Pick a dungeon to see where your picks drop, what you've already got, and every boss drop.</p>
           </div>
           <!-- This character / everyone -->
           <div class="flex items-center gap-1 bg-obsidian p-1 rounded-lg border border-wowborder self-start md:self-auto min-w-0">
@@ -2931,6 +2931,48 @@
       return shown + (ids.length > 3 ? `<span class="chip">+${ids.length - 3}</span>` : '');
     }
 
+    // Where in dungeon d this item drops (boss card, else a fact-overlay source, else the pick's draft dungeon), or null.
+    function dropSpot(d, id) {
+      const boss = d.bosses.find(b => b.items.includes(id));
+      if (boss) return boss.name;
+      const item = getItem(id);
+      if (!item) return null;
+      const want = dungeonKey(d.name);
+      const s = (item.sources || []).find(src => dungeonKey(src.dungeon) === want);
+      if (s) return [s.npc, s.quest && 'Quest: ' + s.quest].filter(Boolean).join(' — ') + (s.rare_spawn ? ' (rare spawn)' : '') || 'Drops in ' + d.name;
+      if (item.dungeonId === d.id) return item.sourceDetail || d.name;
+      return null;
+    }
+    // This character's picks that come from dungeon d: [{ slots, item, where }], one row per item.
+    function picksIn(d, cid) {
+      const byId = new Map();
+      for (const [slot, id] of Object.entries(state.equipped[cid] || {})) {
+        if (!id || !SLOTS[slot]) continue;
+        if (byId.has(id)) { byId.get(id).slots.push(slot); continue; }
+        const item = getItem(id), where = item && dropSpot(d, id);
+        if (where) byId.set(id, { slots: [slot], item, where });
+      }
+      return [...byId.values()];
+    }
+    // Pick or un-pick a drop from the dungeon page. A ring or trinket goes into the empty one of its pair.
+    function togglePickFromDungeon(id) {
+      const cid = state.char, item = getItem(id);
+      if (!item || !guardEdit(cid)) return;
+      const eq = state.equipped[cid] || {};
+      const pickedIn = Object.keys(eq).find(s => eq[s] === id);
+      if (pickedIn) {
+        equipItem(pickedIn, '');
+        showToast(`Removed ${item.name} from ${charName(cid)}'s plan (${SLOTS[pickedIn].label} is empty).`);
+        return;
+      }
+      const slots = (item.slots || [item.slot]).filter(s => SLOTS[s] && canWear(item, cid, s));
+      const target = slots.find(s => !eq[s]) || slots[0];
+      if (!target) return;
+      const was = getItem(eq[target]);
+      equipItem(target, id);
+      showToast(`Picked ${item.name} for ${SLOTS[target].label}${was ? ` (replaced ${was.name})` : ''}.`);
+    }
+
     function renderDungeonRunner() {
       const hasChar = !!CHARACTERS[state.char];
       const mode = hasChar ? state.dungeonMode : 'all';
@@ -2943,20 +2985,20 @@
           : 'px-2.5 py-1 rounded text-xs font-semibold text-slate-300 hover:text-white transition') + ' min-w-0';
       });
 
-      document.getElementById('dungeon-pills').innerHTML = Object.values(DUNGEONS).map(d => `
+      // For one character, each pill counts the picks still to get there.
+      const need = d => mode === 'char' ? picksIn(d, state.char).filter(p => !state.obtained[p.item.id]).length : 0;
+      document.getElementById('dungeon-pills').innerHTML = Object.values(DUNGEONS).map(d => {
+        const n = need(d);
+        return `
         <button type="button" onclick="selectDungeon('${d.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${d.id === state.dungeon ? 'bg-amber-500/20 border-wowgold text-amber-200' : 'bg-slatecard border-wowborder text-slate-300 hover:border-slate-500'}">
-          ${d.name} <span class="opacity-70 ml-1">(${d.bracket})</span>
-        </button>
-      `).join('');
+          ${d.name} <span class="opacity-70 ml-1">(${d.bracket})</span>${n ? ` <span class="ml-1 px-1.5 rounded-full bg-wowgold text-obsidian text-[10px] font-bold" title="${n} pick${n > 1 ? 's' : ''} still to get here" data-testid="pill-need">${n}</span>` : ''}
+        </button>`;
+      }).join('');
 
       const d = DUNGEONS[state.dungeon] || DUNGEONS.dm;
-      // Items the fact overlay places here that aren't already on a draft boss card.
-      const onCards = new Set(d.bosses.flatMap(b => b.items));
-      const sourced = sourcedDrops(d).map(it => getItem(itemKey(it))).filter(it => it && !onCards.has(it.id));
-      const cardsData = [...d.bosses];
-      if (sourced.length) cardsData.push({ name: 'Drops with a checked source', items: sourced.map(it => it.id), sourcedCard: true });
-      const bossCards = cardsData.map(boss => {
-        const items = boss.items.map(id => getItem(id)).filter(item => item && (mode === 'all' || canWear(item, state.char)));
+      if (mode === 'char') { renderDungeonForChar(d); return; }
+      const bossCards = dropCards(d).map(boss => {
+        const items = boss.items.map(id => getItem(id)).filter(Boolean);
         if (!items.length) return '';
         const rows = items.map(item => {
           const got = !!state.obtained[item.id];
@@ -2975,7 +3017,7 @@
                   <div class="text-[10px] text-slate-400">${esc(slotLabel(item))} • Req ${item.reqLevel}</div>
                 </div>
               </div>
-              <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end">${mode === 'all' ? `<span class="hidden sm:inline-flex gap-1">${wearerChips(item)}</span>` : ''}${infoButton(item.id)}</div>
+              <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end"><span class="hidden sm:inline-flex gap-1">${wearerChips(item)}</span>${infoButton(item.id)}</div>
             </div>
           `;
         }).join('');
@@ -2989,6 +3031,103 @@
       }).join('');
 
       document.getElementById('dungeon-content').innerHTML = `
+        ${dungeonHeaderHTML(d)}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${bossCards || `<div class="col-span-2 text-center py-8 text-slate-400 text-xs">No picks for this dungeon yet. Search the Items tab for its gear.</div>`}
+        </div>
+      `;
+    }
+
+    // Boss cards for dungeon d: the draft's, plus one for fact-overlay drops not already on a card.
+    function dropCards(d) {
+      const onCards = new Set(d.bosses.flatMap(b => b.items));
+      const sourced = sourcedDrops(d).map(it => getItem(itemKey(it))).filter(it => it && !onCards.has(it.id));
+      const cards = [...d.bosses];
+      if (sourced.length) cards.push({ name: 'Drops with a checked source', items: sourced.map(it => it.id), sourcedCard: true });
+      return cards;
+    }
+
+    // One character: their picks from this dungeon first (where each drops, acquired or not), then every boss
+    // drop they can wear in a side column, each one pickable.
+    function renderDungeonForChar(d) {
+      const cid = state.char, name = esc(charName(cid)), editable = canEdit(cid);
+      const picks = picksIn(d, cid).sort((a, b) => (!!state.obtained[a.item.id] - !!state.obtained[b.item.id]));
+      const gotN = picks.filter(p => state.obtained[p.item.id]).length;
+      const hover = id => `onmouseenter="showTooltip(event, '${id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"`;
+
+      const pickRows = picks.map(({ slots, item, where }) => {
+        const got = !!state.obtained[item.id];
+        const toggle = editable
+          ? `<button type="button" onclick="toggleObtained('${item.id}')" aria-pressed="${got}" aria-label="${got ? 'Acquired' : 'Mark acquired'}: ${esc(item.name)}"
+               class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${got ? 'bg-emerald-600/25 border-emerald-500/70 text-emerald-200' : 'border-wowborder text-slate-300 hover:border-wowgold'}">${got ? '✓ Acquired' : 'Mark acquired'}</button>`
+          : `<span class="chip ${got ? 'text-emerald-300' : 'text-slate-400'}">${got ? '✓ Acquired' : 'Needed'}</span>`;
+        return `
+          <div ${hover(item.id)} data-testid="dungeon-pick" class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-obsidian/80 border ${got ? 'border-emerald-800/60 opacity-70' : 'border-slate-800 hover:border-wowgold/60'} transition">
+            <div class="flex items-center gap-2 min-w-0">
+              ${itemIcon(item, 36)}
+              <div class="min-w-0">
+                <div class="text-sm font-bold truncate q-${item.quality} ${got ? 'line-through' : ''}">${esc(item.name)}</div>
+                <div class="text-[11px] text-slate-300 truncate"><span class="text-slate-500">From:</span> ${esc(where)}</div>
+                <div class="text-[10px] text-slate-500">${slots.map(s => esc(SLOTS[s].label)).join(', ')} • Req ${item.reqLevel}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">${toggle}${infoButton(item.id)}</div>
+          </div>`;
+      }).join('');
+
+      // Side column: every boss drop this character can wear, each one pickable.
+      const eq = state.equipped[cid] || {};
+      const picked = new Set(Object.values(eq).filter(Boolean));
+      const sideCards = dropCards(d).map(boss => {
+        const items = boss.items.map(id => getItem(id)).filter(item => item && canWear(item, cid));
+        if (!items.length) return '';
+        return `
+          <div class="space-y-1" ${boss.sourcedCard ? 'data-testid="sourced-card"' : ''}>
+            <h4 class="text-[11px] font-bold text-wowgold/90 uppercase tracking-wide">${esc(boss.name)}</h4>
+            ${items.map(item => {
+              const on = picked.has(item.id), got = !!state.obtained[item.id];
+              const btn = editable
+                ? `<button type="button" onclick="togglePickFromDungeon('${item.id}')" aria-pressed="${on}" aria-label="${on ? 'Picked' : 'Pick'}: ${esc(item.name)}"
+                     class="px-2 py-0.5 rounded text-[10px] font-bold border transition ${on ? 'bg-amber-500/20 border-wowgold text-amber-200' : 'border-wowborder text-slate-300 hover:border-wowgold'}">${on ? '✓ Picked' : '+ Pick'}</button>`
+                : (on ? '<span class="chip text-amber-200">Picked</span>' : '');
+              return `
+              <div ${hover(item.id)} class="flex items-center justify-between gap-1.5 p-1.5 rounded bg-obsidian/60 border border-slate-800/80">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  ${itemIcon(item, 22)}
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-semibold truncate q-${item.quality}">${esc(item.name)}${got ? ' <span class="text-emerald-300" title="Acquired">✓</span>' : ''}</div>
+                    <div class="text-[10px] text-slate-500">${esc(slotLabel(item))} • Req ${item.reqLevel}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">${btn}${infoButton(item.id)}</div>
+              </div>`;
+            }).join('')}
+          </div>`;
+      }).join('');
+
+      document.getElementById('dungeon-content').innerHTML = `
+        ${dungeonHeaderHTML(d)}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+          <section class="lg:col-span-2 bg-slatepanel border border-wowborder rounded-xl p-4 space-y-2" data-testid="dungeon-picks">
+            <div class="flex items-baseline justify-between gap-2 flex-wrap">
+              <h3 class="font-serif text-sm font-bold text-wowgold">${name}'s picks from ${esc(d.name)}</h3>
+              ${picks.length ? `<span class="text-[11px] text-slate-400">${gotN} of ${picks.length} acquired</span>` : ''}
+            </div>
+            ${pickRows || `<p class="text-xs text-slate-400 py-4 text-center">None of ${name}'s picks drop here.${sideCards ? ' Pick from the boss drops to add one.' : ''}</p>`}
+          </section>
+          <aside class="bg-slatepanel/70 border border-wowborder rounded-xl p-3 space-y-3" data-testid="boss-drops">
+            <div>
+              <h3 class="font-serif text-xs font-bold text-slate-200">All boss drops</h3>
+              <p class="text-[10px] text-slate-500">What ${name} can wear here.${editable ? ' Pick one to put it in the plan.' : ''}</p>
+            </div>
+            ${sideCards || '<p class="text-[11px] text-slate-500">Nothing listed here that ' + name + ' can wear.</p>'}
+          </aside>
+        </div>
+      `;
+    }
+
+    function dungeonHeaderHTML(d) {
+      return `
         <div class="bg-gradient-to-r from-slatepanel to-slatecard border border-wowgold/50 rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div class="space-y-1">
             <div class="flex items-center gap-2 flex-wrap">
@@ -3007,13 +3146,7 @@
             <div class="text-sm font-extrabold text-white">${d.minCarry}${d.carryUnconfirmed ? ' <span class="text-amber-300 font-bold">(unconfirmed)</span>' : ''}</div>
             ${d.carryUnconfirmed ? '<div class="text-[11px] text-slate-400 leading-snug mt-1">Blizzard: no XP if an enemy is trivial to anyone in the party, no level given. This number is a fan site\'s 12-level rule. A level 60 carry is far past any rule.</div>' : ''}
           </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${bossCards || `<div class="col-span-2 text-center py-8 text-slate-400 text-xs">${cardsData.length
-            ? `Nothing here ${esc(charName(state.char))} can wear. Try Everyone.`
-            : 'No picks for this dungeon yet. Search the Items tab for its gear.'}</div>`}
-        </div>
-      `;
+        </div>`;
     }
 
     // "Any class", or the classes that can wear it at 19.

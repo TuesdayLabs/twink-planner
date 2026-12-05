@@ -1,0 +1,77 @@
+// Dungeon page, one character: only that character's picks from the dungeon (where each drops, acquired or
+// not), with every wearable boss drop in a side column that can add or remove a pick.
+import { test, expect } from '@playwright/test';
+import { openPlanner, SCENARIOS, openView, pickCharacter, writes } from './helpers.mjs';
+
+test('one character: picks from this dungeon only, with their boss and an acquired toggle', async ({ page }) => {
+  const { errors } = await openPlanner(page, SCENARIOS.member);
+  await pickCharacter(page, 'warrior');   // Friend owns the warrior
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
+
+  const picks = page.getByTestId('dungeon-picks');
+  await expect(picks).toContainText("picks from The Deadmines");
+  const rows = picks.getByTestId('dungeon-pick');
+  await expect(rows).toHaveCount(4);   // chest, legs, a ring and the main hand come from here
+  await expect(picks).toContainText('Cruel Barb');
+  await expect(rows.filter({ hasText: 'Blackened Defias Armor' })).toContainText('From: Edwin VanCleef & Trash');
+  await expect(picks).not.toContainText('Golemguard Chest');   // wearable here, but not picked
+  await expect(picks).not.toContainText("Silverlaine's Family Seal");   // picked, but from Shadowfang Keep
+
+  const dmPill = page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ });
+  await expect(dmPill.getByTestId('pill-need')).toHaveText('4');
+
+  await picks.getByRole('button', { name: 'Mark acquired: Cruel Barb' }).click();
+  await expect(picks).toContainText('1 of 4 acquired');
+  await expect(picks.getByRole('button', { name: 'Acquired: Cruel Barb' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(dmPill.getByTestId('pill-need')).toHaveText('3');
+  await expect.poll(async () => (await writes(page)).some(w => w.table === 'owned' && JSON.stringify(w.payload || '').includes('cruel_barb'))).toBe(true);
+
+  // The side column lists the wearable drops; unpicked ones show "+ Pick".
+  const side = page.getByTestId('boss-drops');
+  await expect(side.getByRole('button', { name: 'Pick: Golemguard Chest' })).toBeVisible();
+  await expect(side.getByRole('button', { name: 'Picked: Cruel Barb' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('side column: picking a drop puts it in the plan (replacing the slot), picking again removes it', async ({ page }) => {
+  await openPlanner(page, SCENARIOS.member);
+  await pickCharacter(page, 'warrior');
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
+  const picks = page.getByTestId('dungeon-picks'), side = page.getByTestId('boss-drops');
+
+  await side.getByRole('button', { name: 'Pick: Golemguard Chest' }).click();
+  await expect(page.locator('#toast')).toContainText('Picked Golemguard Chest for Chest (replaced Blackened Defias Armor)');
+  await expect(picks).toContainText('Golemguard Chest');
+  await expect(picks).not.toContainText('Blackened Defias Armor');
+  await expect.poll(async () => (await writes(page)).find(w => w.table === 'slots' && w.payload.slot === 'chest')?.payload.equipped_item)
+    .toBe('golemguard_chest');
+
+  await side.getByRole('button', { name: 'Picked: Golemguard Chest' }).click();
+  await expect(page.locator('#toast')).toContainText('Removed Golemguard Chest');
+  await expect(picks).not.toContainText('Golemguard Chest');
+  await expect(side.getByRole('button', { name: 'Pick: Golemguard Chest' })).toBeVisible();
+});
+
+test("someone else's character: picks and acquired state show, nothing is editable", async ({ page }) => {
+  await openPlanner(page, SCENARIOS.member);
+  await pickCharacter(page, 'priest');   // owned by Owner, read-only for Friend
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
+  const picks = page.getByTestId('dungeon-picks');
+  await expect(picks).toContainText('Dark Ritual Leggings');
+  await expect(picks).toContainText('Needed');
+  await expect(picks.getByRole('button', { name: /acquired/i })).toHaveCount(0);
+  await expect(page.getByTestId('boss-drops').getByRole('button', { name: /^Pick/ })).toHaveCount(0);
+});
+
+test('Everyone still lists every drop with who can wear it', async ({ page }) => {
+  await openPlanner(page, SCENARIOS.member);
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
+  await page.locator('#btn-dmode-all').click();
+  await expect(page.getByTestId('dungeon-picks')).toHaveCount(0);
+  await expect(page.locator('#dungeon-content')).toContainText('Golemguard Chest');
+  await expect(page.locator('#dungeon-content')).toContainText('Dark Ritual Leggings');
+});
