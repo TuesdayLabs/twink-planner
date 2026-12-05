@@ -29,6 +29,7 @@ the date), so `git diff docs/data/` is the patch log. `--check` writes nothing a
 | `hotfixes.json` | Written by hand | Blizzard's hotfix posts |
 | `guide-picks.json` | Written by hand | Our verdicts on items a published fan guide pointed us to, with client checks and a credit link. Not the guide's list or layout (its Terms) |
 | `build-undead-priest-19.json` | Written by hand (P-23; seed for P-13's build) | The owner's priest twink: gear per slot, dungeon route. Labelled per fact, including `fan_addon` (ForeverDungeonJournal tables read locally, a few facts only) |
+| `facts.jsonl` | Written by hand (P-14, the fact store), one fact per line, sorted by id; checked by `py -I C:/Users/blink/Documents/WoW/scripts/factstore.py check` | Facts client data lacks: Blizzard hotfixes (mirrors `hotfixes.json`), tooltip-only stats, corroborated drop and quest sources. Each fact has a status: `confirmed` (Blizzard, client, tooltip or owner), `corroborated` (two fan sites), `logged` (one loot log), `lead` and `wrong` (kept, never shown). The generator joins only the first three; client data wins any conflict. warcraftdb's loot logs (R-45) are local only (its terms forbid public display, owner 2026-12-04): they live in the WoW repo's gitignored `cache/warcraftdb/` and are read only with `--local`, never into this repo |
 | Sources (drops, quests, vendors), weapon damage, missing Equip lines | Not built yet: P-4 (b), through P-14's fact overlay | Tooltips, owner checks, corroborated fan facts |
 
 ## Labels
