@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "what": "Group Finder level bands for the dungeons a 10-19 twink uses. Client data only (GroupFinderActivity, 5-player rows: MinLevel and MaxLevelSuggestion). Unchanged from beta 70338 to live 71139.",
+  "generated": "2026-12-04",
+  "client_build": "1.60.1.71139",
+  "source": "client",
+  "note": "The band is who the Group Finder suggests the dungeon to, not a hard entry limit (research/horde-leveling.md). Fan 'recommended' ranges can differ: Mobalytics still lists Shadowfang Keep at Classic's 22-30.",
+  "dungeons": [
+    { "id": "rfc", "name": "Ragefire Chasm", "gf_activity": 798, "min": 13, "max": 18, "faction": "Horde only (PlayerCondition 923)" },
+    { "id": "wc", "name": "Wailing Caverns", "gf_activity": 796, "min": 15, "max": 24 },
+    { "id": "rol", "name": "Ruins of Lordaeron", "gf_activity": 1982, "min": 15, "max": 22 },
+    { "id": "dm", "name": "Deadmines", "gf_activity": 799, "min": 17, "max": 26 },
+    { "id": "sfk", "name": "Shadowfang Keep", "gf_activity": 800, "min": 20, "max": 30 },
+    { "id": "bfd", "name": "Blackfathom Deeps", "gf_activity": 801, "min": 24, "max": 32 }
+  ]
+}
