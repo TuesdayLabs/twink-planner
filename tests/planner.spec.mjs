@@ -95,6 +95,42 @@ test('P-20: sync stamp is 12-hour and moves on a Realtime event', async ({ page 
   await expect(stamp).toHaveText('Live data synced 9:05 AM');
 });
 
+test('P-43: Export for the in-game addon downloads class, picks as client ids and looted ids, no account data', async ({ page }) => {
+  const s = SCENARIOS.admin();
+  s.tables.join_requests = [];
+  s.tables.owned = [{ char_id: 'priest', item_id: 'battle_healers_cloak' }];
+  await openPlanner(page, s);
+  await expect.poll(() => page.evaluate(() => !!INV && INV.size > 0)).toBe(true);
+  await page.locator('#btn-user').click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('menuitem', { name: 'Export for the in-game addon' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('wow-forever-twink-addon.json');
+  // Set ADDON_EXPORT_OUT to keep the file, e.g. to try the WoW repo's build-companion-data.py on real page output.
+  if (process.env.ADDON_EXPORT_OUT) await download.saveAs(process.env.ADDON_EXPORT_OUT);
+  const text = await readUtf8(await download.createReadStream());
+  const doc = JSON.parse(text);
+  expect(doc).toMatchObject({ format: 'twink-planner-addon', schema: 1 });
+  expect(doc.client_build).toMatch(/^1\.\d+/);
+  const priest = doc.builds.find(b => b.id === 'priest'), warrior = doc.builds.find(b => b.id === 'warrior');
+  expect(priest).toMatchObject({ name: 'Pastor Bedtime', class: 'priest', race: 'undead', level: 18, mine: true });
+  expect(warrior).toMatchObject({ class: 'warrior', mine: false });
+  const back = priest.targets.find(t => t.slot === 'back');
+  expect(back).toMatchObject({ pick: 'battle_healers_cloak', name: "Battle Healer's Cloak", have: true });
+  expect(typeof back.item).toBe('number');
+  expect(priest.looted).toEqual([back.item]);
+  // Every pick is either a client id or marked unverified, never both or neither.
+  for (const t of priest.targets) expect(typeof t.item === 'number').toBe(!t.unverified);
+  expect(text).not.toMatch(/u-owner|u-friend|@/);
+});
+
+async function readUtf8(stream) {
+  const chunks = [];
+  for await (const c of stream) chunks.push(c);
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 test('console: no errors on load', async ({ page }) => {
   const { errors } = await openPlanner(page, SCENARIOS.member);
   await page.waitForTimeout(300);

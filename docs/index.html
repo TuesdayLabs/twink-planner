@@ -309,6 +309,7 @@
               </div>
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); openGroup()">Group and access</button>
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); exportSave()">Export save (JSON)</button>
+              <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); exportForAddon()">Export for the in-game addon</button>
               <button id="btn-signout" type="button" role="menuitem" class="hidden menu-item text-rose-300" onclick="closeMenus(); signOut()">Sign out</button>
             </div>
           </div>
@@ -2353,6 +2354,48 @@
       } catch (e) {}
 
       showToast('Save copied to clipboard & downloaded (.json)!');
+    }
+
+    // P-43 (b): the file the PlannerCompanion addon is built from (WoW repo: scripts/build-companion-data.py
+    // --addon). Every build in the group with its class, race, spec and level, each pick as a client item id, and
+    // the looted items as client ids. Build names only: no account names, ids or emails. "mine" marks the builds
+    // the signed-in member owns, so the addon can tell a character's own build from a friend's of the same class.
+    function addonExport() {
+      const clientId = key => { const it = getItem(key); return it && it.genId != null ? it.genId : null; };
+      const builds = sortedCharIds().map(id => {
+        const ch = CHARACTERS[id], eq = state.equipped[id] || {}, owned = state.ownedByChar[id] || {};
+        const targets = Object.keys(SLOTS).filter(s => eq[s]).map(slot => {
+          const key = String(eq[slot]), it = getItem(key), t = { slot, pick: key, name: it ? it.name : key, have: !!owned[key] };
+          const gid = clientId(key);
+          if (gid != null) t.item = gid; else t.unverified = true;
+          if (it && it.sourceDetail) t.source = it.sourceDetail;
+          return t;
+        });
+        const looted = [...new Set(Object.keys(owned).filter(k => owned[k]).map(clientId).filter(n => n != null))].sort((a, b) => a - b);
+        const sp = specOf(ch.class, ch.spec);
+        return {
+          id, name: charName(id), class: ch.class, race: ch.race, level: state.levels[id] || null,
+          spec: ch.spec, spec_name: sp ? sp.name : null, offspec: ch.offspec,
+          mine: !!signedInAs && group.owners[id] === signedInAs, targets, looted,
+        };
+      });
+      return {
+        format: 'twink-planner-addon', schema: 1, exported: new Date().toISOString(),
+        client_build: (INV_META && INV_META.client_build) || null, builds,
+      };
+    }
+    function exportForAddon() {
+      if (!INV || !INV.size) { showToast('Item data has not loaded yet: try again in a moment.'); return; }
+      const json = JSON.stringify(addonExport(), null, 2);
+      try {
+        const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'wow-forever-twink-addon.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Downloaded wow-forever-twink-addon.json for the in-game addon.');
+      } catch (e) { showToast('Could not download: ' + e.message); }
     }
 
     /* =========================================================================
