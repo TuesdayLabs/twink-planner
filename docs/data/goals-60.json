@@ -5,7 +5,7 @@
   "generator": "scripts/build-goals.py",
   "generated": "2026-12-05",
   "facts_checked": "2026-12-04",
-  "what": "Best level-60 pre-raid items per slot for each class and spec (FUTURE_WORK P-52), best first. Only items client data or a confirmed/corroborated fact proves obtainable without a raid: Tier 0 and 0.5 set pieces (where they come from is not in client data yet, P-54), crafted gear, and reputation rewards. Dungeon drops join once sourced (P-52 option A). Ranked by specs.json's rough weights, not simulations. Each slot keeps the top 5 per faction (an entry with `faction` is that side's only) plus the spec's best Tier 0 and Tier 0.5 piece. `excluded` counts items left out on purpose; `excluded_items` lists them.",
+  "what": "Best level-60 pre-raid items per slot for each class and spec (FUTURE_WORK P-52), best first. Only items client data or a confirmed/corroborated fact proves obtainable without a raid: Tier 0 and 0.5 set pieces (where they come from is not in client data yet, P-54), crafted gear, and reputation rewards. Dungeon drops join once sourced (P-52 option A). Ranked by specs.json's rough weights, not simulations. Each slot keeps the top 5 per faction (an entry with `faction` is that side's only) plus the spec's best Tier 0 and Tier 0.5 piece. An entry with `needs` takes that profession rank to wear, says so in its source, and is never a slot's first entry. `excluded` counts items left out on purpose; `excluded_items` lists them.",
   "rules": {"min_ilvl": 50, "per_slot": 5, "raid_factions": ["Brood of Nozdormu", "Hydraxian Waterlords", "Zandalar Tribe"], "raid_materials": {"Bloodvine": "Zul'Gurub", "Core Leather": "Molten Core", "Elementium Ore": "Blackwing Lair", "Fiery Core": "Molten Core", "Frozen Rune": "Naxxramas", "Large Obsidian Shard": "Ahn'Qiraj", "Lava Core": "Molten Core", "Primal Tiger Leather": "Zul'Gurub", "Scale of Onyxia": "Onyxia's Lair", "Small Obsidian Shard": "Ahn'Qiraj", "Sulfuron Ingot": "Molten Core", "Wartorn Plate Scrap": "Naxxramas"}, "tier_sets": {"druid": {"T0": [185], "T0.5": [1667], "T0.5_classic_fallback": [513]}, "hunter": {"T0": [186, 1668], "T0.5": [1669], "T0.5_classic_fallback": [515]}, "mage": {"T0": [181, 1670], "T0.5": [1671], "T0.5_classic_fallback": [517]}, "paladin": {"T0": [188, 1672], "T0.5": [1673], "T0.5_classic_fallback": [516]}, "priest": {"T0": [182, 1674], "T0.5": [1675], "T0.5_classic_fallback": [514]}, "rogue": {"T0": [184, 1677], "T0.5": [1676], "T0.5_classic_fallback": [512]}, "shaman": {"T0": [187, 1678], "T0.5": [1679], "T0.5_classic_fallback": [519]}, "warlock": {"T0": [183, 1680], "T0.5": [1681], "T0.5_classic_fallback": [518]}, "warrior": {"T0": [189], "T0.5": [1778], "T0.5_classic_fallback": [511]}}},
   "excluded": {"pvp rank": 919, "raid faction": 50, "raid material": 62},
   "excluded_items": [
@@ -1520,7 +1520,7 @@
           {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":5.1,"faction":"horde"},
-          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy","label":"client","tier":null,"score":4.2}
+          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy; needs Alchemy 275 to wear","label":"client","tier":null,"score":4.2,"needs":"Alchemy 275"}
         ],
         "mainhand": [
           {"id":20069,"name":"Ironbark Staff","ilvl":60,"reqLevel":55,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":35.9,"faction":"alliance","two_hand":true},
@@ -1673,8 +1673,8 @@
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":13.2},
           {"id":15995,"name":"Thorium Rifle","ilvl":52,"reqLevel":47,"source":"Crafted: Engineering","label":"client","tier":null,"score":8.7},
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":8.4},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.5},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.5,"needs":"Engineering 285"}
         ]
       },
       "marksmanship": {
@@ -1805,8 +1805,8 @@
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":13.2},
           {"id":15995,"name":"Thorium Rifle","ilvl":52,"reqLevel":47,"source":"Crafted: Engineering","label":"client","tier":null,"score":8.7},
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":8.4},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.5},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.5,"needs":"Engineering 285"}
         ]
       },
       "survival": {
@@ -1935,8 +1935,8 @@
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":12.5},
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":8.4},
           {"id":15995,"name":"Thorium Rifle","ilvl":52,"reqLevel":47,"source":"Crafted: Engineering","label":"client","tier":null,"score":7.8},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.9},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.9,"needs":"Engineering 285"}
         ]
       }
     },
@@ -2070,7 +2070,7 @@
           {"id":226941,"name":"Sorcerer's Helm","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":44.9},
           {"id":16686,"name":"Magister's Crown","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":30.2},
           {"id":10041,"name":"Dreamweave Circlet","ilvl":50,"reqLevel":45,"source":"Crafted: Tailoring","label":"client","tier":null,"score":29.4},
-          {"id":15999,"name":"Spellpower Goggles Xtreme Plus","ilvl":54,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":28.1}
+          {"id":15999,"name":"Spellpower Goggles Xtreme Plus","ilvl":54,"reqLevel":0,"source":"Crafted: Engineering; needs Engineering 270 to wear","label":"client","tier":null,"score":28.1,"needs":"Engineering 270"}
         ],
         "neck": [
           {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":10.8,"faction":"alliance"},
@@ -2191,7 +2191,7 @@
           {"id":226941,"name":"Sorcerer's Helm","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":44.3},
           {"id":16686,"name":"Magister's Crown","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":30.7},
           {"id":10041,"name":"Dreamweave Circlet","ilvl":50,"reqLevel":45,"source":"Crafted: Tailoring","label":"client","tier":null,"score":29.4},
-          {"id":15999,"name":"Spellpower Goggles Xtreme Plus","ilvl":54,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":28.1}
+          {"id":15999,"name":"Spellpower Goggles Xtreme Plus","ilvl":54,"reqLevel":0,"source":"Crafted: Engineering; needs Engineering 270 to wear","label":"client","tier":null,"score":28.1,"needs":"Engineering 270"}
         ],
         "neck": [
           {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":11.5,"faction":"alliance"},
@@ -2414,7 +2414,7 @@
           {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":5.1,"faction":"horde"},
-          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy","label":"client","tier":null,"score":2.2}
+          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy; needs Alchemy 275 to wear","label":"client","tier":null,"score":2.2,"needs":"Alchemy 275"}
         ],
         "mainhand": [
           {"id":279260,"name":"Forest Defender's Axe","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":40.1,"two_hand":true},
@@ -2553,12 +2553,12 @@
         ],
         "offhand": [
           {"id":279262,"name":"Evergreen Shield","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":74.3},
-          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":63.3},
           {"id":271932,"name":"Insurgent's Manifesto","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":26.7,"faction":"alliance"},
           {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":26.7,"faction":"horde"},
           {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":21.0,"faction":"alliance"},
           {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":21.0,"faction":"horde"},
-          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":19.2}
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":19.2},
+          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":63.3,"needs":"Engineering 300"}
         ],
         "ranged": [
           {"id":279247,"name":"Steadfast Libram","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
@@ -2800,7 +2800,7 @@
           {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":5.1,"faction":"horde"},
-          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy","label":"client","tier":null,"score":3.8}
+          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy; needs Alchemy 275 to wear","label":"client","tier":null,"score":3.8,"needs":"Alchemy 275"}
         ],
         "mainhand": [
           {"id":20069,"name":"Ironbark Staff","ilvl":60,"reqLevel":55,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":40.2,"faction":"alliance","two_hand":true},
@@ -2926,7 +2926,7 @@
           {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":5.1,"faction":"horde"},
-          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy","label":"client","tier":null,"score":4.2}
+          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy; needs Alchemy 275 to wear","label":"client","tier":null,"score":4.2,"needs":"Alchemy 275"}
         ],
         "mainhand": [
           {"id":20069,"name":"Ironbark Staff","ilvl":60,"reqLevel":55,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":38.7,"faction":"alliance","two_hand":true},
@@ -3200,11 +3200,11 @@
           {"id":249456,"name":"Twisting Essence Jar","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":3.4}
         ],
         "ranged": [
-          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":4.1},
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.9},
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.7},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.5},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":4.1,"needs":"Blacksmithing 270"},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.5,"needs":"Engineering 285"}
         ]
       },
       "combat": {
@@ -3326,11 +3326,11 @@
           {"id":249456,"name":"Twisting Essence Jar","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":3.4}
         ],
         "ranged": [
-          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":4.1},
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.9},
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.7},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.5},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":4.1,"needs":"Blacksmithing 270"},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.5,"needs":"Engineering 285"}
         ]
       },
       "subtlety": {
@@ -3455,9 +3455,9 @@
         "ranged": [
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":4.4},
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":4.1},
-          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":4.1},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.9},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":4.1,"needs":"Blacksmithing 270"},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.9,"needs":"Engineering 285"}
         ]
       }
     },
@@ -3819,7 +3819,7 @@
           {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":5.1,"faction":"alliance"},
           {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":5.1,"faction":"horde"},
-          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy","label":"client","tier":null,"score":2.6}
+          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy; needs Alchemy 275 to wear","label":"client","tier":null,"score":2.6,"needs":"Alchemy 275"}
         ],
         "mainhand": [
           {"id":20069,"name":"Ironbark Staff","ilvl":60,"reqLevel":55,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":43.0,"faction":"alliance","two_hand":true},
@@ -4344,15 +4344,15 @@
           {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":6.4,"faction":"horde"},
           {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":5.3,"faction":"alliance"},
           {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":5.3,"faction":"horde"},
-          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":4.6},
-          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":3.4}
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":3.4},
+          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":4.6,"needs":"Engineering 300"}
         ],
         "ranged": [
-          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":7.1},
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.9},
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.7},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.5},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":7.1,"needs":"Blacksmithing 270"},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.5,"needs":"Engineering 285"}
         ]
       },
       "fury": {
@@ -4484,15 +4484,15 @@
           {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":6.4,"faction":"horde"},
           {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":5.3,"faction":"alliance"},
           {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":5.3,"faction":"horde"},
-          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":4.6},
-          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":3.4}
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":3.4},
+          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":4.6,"needs":"Engineering 300"}
         ],
         "ranged": [
-          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":7.1},
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.9},
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.7},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":3.5},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":7.1,"needs":"Blacksmithing 270"},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.5,"needs":"Engineering 285"}
         ]
       },
       "protection": {
@@ -4603,19 +4603,19 @@
         ],
         "offhand": [
           {"id":279262,"name":"Evergreen Shield","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":69.5},
-          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":63.3},
           {"id":271932,"name":"Insurgent's Manifesto","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":18.3,"faction":"alliance"},
           {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":18.3,"faction":"horde"},
           {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":15.1,"faction":"alliance"},
           {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":15.1,"faction":"horde"},
-          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.0}
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.0},
+          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":63.3,"needs":"Engineering 300"}
         ],
         "ranged": [
           {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":10.2},
           {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":9.3},
-          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering","label":"client","tier":null,"score":9.1},
-          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":4.7},
-          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1}
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":9.1,"needs":"Engineering 285"},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":4.7,"needs":"Blacksmithing 270"}
         ]
       }
     }
