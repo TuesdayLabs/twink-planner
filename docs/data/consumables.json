@@ -6,7 +6,7 @@
   "generator": "scripts/build-inventory.py",
   "generated": "2026-12-04",
   "facts_checked": "2026-12-04",
-  "what": "Consumables with required level <= 19 and a Use effect: potions, elixirs, flasks, scrolls, food and drink, item enhancements, bandages, explosives and devices. Values are the client's; Blizzard's 2026-12-01 boost to health and mana restored (data/hotfixes.json) is not applied.",
+  "what": "Consumables with required level <= 19 and a Use effect: potions, elixirs, flasks, scrolls, food and drink, item enhancements, bandages, explosives and devices. Values are the client's; Blizzard's 2026-12-01 boost to health and mana restored (hotfixes.json) is not applied.",
   "rules": {"junk_names_dropped": 47, "no_use_effect_dropped": 300, "other_without_stat_buff_dropped": 589},
   "conflicts": [],
   "consumables": [
