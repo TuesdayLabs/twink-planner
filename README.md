@@ -51,7 +51,9 @@ depends on it, and move it up only with evidence.
 | "Grant API access automatically: off" means no table grants | Grants in `schema.sql` | **Wrong, fixed:** Supabase's default privileges still granted ALL. rls-test check 32 caught it; `schema.sql` now revokes all first |
 | The request label is the Discord username (`full_name`), which members can't change | Admins can tell who is asking | **By effect:** first two real sign-ins |
 | Join requests file and show up for the admin | The friend flow | **By effect** 2026-12-04: filed, shown in Group, Approve let the second account into the planner. Reject and Remove in the page are **unverified** |
-| Live updates reach a second signed-in member | "Shared live planner" | **Unverified:** only one member so far |
+| Live updates reach a second signed-in member | "Shared live planner" | **Unverified** end to end (only one real member so far). The page's handling of an incoming change is **by effect in CI** against a mocked Realtime event |
+| Anon (public key, no sign-in) gets no data over Realtime | The public key stays harmless | **By effect** 2026-12-04 (`tests/anon-realtime.mjs` plus a throwaway insert and delete as admin): the anon subscription is accepted, but the INSERT notice arrives as `Error 401: Unauthorized` with an empty record, and the DELETE notice with an empty old record. Anon learns only that a table changed, and when. Accepted; revisit before open sign-up (P-9) |
+| The page works on phones and tablets | Friends use it on phones | **By effect, emulated:** CI on Chromium and WebKit at 360, 390x844, 820x1180, 1180x820 and 1440 ("Phones and tablets" above). A real-device check is pending (home-security's iOS simulators) |
 | Removing a member ends their access at once | Kicking someone out | **By effect** in rls-test (database); **unverified** in the page |
 | Pages serves only `docs/` | Nothing else is published | **By effect:** site live 2026-12-04 |
 | No secrets in the repo, history included | Public repo | **By effect:** gitleaks, 8 commits, 2026-12-04 |
