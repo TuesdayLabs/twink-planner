@@ -195,6 +195,10 @@
           <div class="flex items-center gap-1.5">
             <span id="sync-status" class="px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-400">Offline</span>
             <span id="user-email" class="hidden md:inline text-[11px] text-slate-400"></span>
+            <span id="access-badge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-600 text-slate-300"></span>
+            <button id="btn-group" onclick="openGroup()" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition">
+              Group <span id="group-pending" class="hidden ml-1 px-1 rounded bg-rose-600 text-white text-[10px]"></span>
+            </button>
             <button onclick="exportSave()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition" title="Copy & download JSON backup">
               Export Save
             </button>
@@ -458,8 +462,28 @@
         <button type="submit" class="w-full px-3.5 py-2 rounded-lg text-xs font-bold bg-[#5865F2] text-white hover:bg-[#4752c4] transition">Sign in with Discord</button>
         <p class="text-[10px] text-slate-500">Anyone can sign in, but only people the group owner has added can see or change anything.</p>
       </div>
+      <div id="waiting-fields" class="hidden space-y-2">
+        <div id="waiting-ask" class="space-y-2">
+          <label class="block text-[11px] text-slate-400" for="waiting-name">Name the group will see (1–32 characters)</label>
+          <input id="waiting-name" type="text" maxlength="32"
+            class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-wowgold" />
+          <button type="button" onclick="requestAccess()" class="w-full px-3.5 py-2 rounded-lg text-xs font-bold bg-wowgold text-obsidian hover:bg-amber-400 transition">Ask to join</button>
+        </div>
+        <button type="button" id="waiting-withdraw" onclick="withdrawRequest()" class="hidden w-full px-3.5 py-2 rounded-lg text-xs font-semibold bg-slatecard border border-wowborder hover:border-rose-500 text-slate-200 transition">Withdraw my request</button>
+      </div>
       <button type="button" id="login-signout" onclick="signOut()" class="hidden text-[11px] text-slate-400 underline hover:text-slate-200">Sign out</button>
     </form>
+  </div>
+
+  <!-- Group panel: members, join requests (admin), build owners and co-editors -->
+  <div id="group-overlay" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-sm flex items-start justify-center p-4 overflow-y-auto" onclick="if (event.target === this) closeGroup()">
+    <div class="w-full max-w-lg bg-slatepanel border border-wowgold rounded-xl p-5 space-y-4 shadow-2xl mt-10">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif text-base font-bold text-wowgold">Group</h3>
+        <button onclick="closeGroup()" class="text-slate-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div id="group-body" class="space-y-4 text-xs text-slate-300"></div>
+    </div>
   </div>
 
   <script>
@@ -1191,6 +1215,26 @@
     let sb = null;
     let signedInAs = null;
     let channel = null;
+    let waitTimer = null;
+
+    // Who's in the group and who may edit what. Display only: the database (RLS)
+    // enforces every one of these rules on its own.
+    let group = { isAdmin: false, members: [], requests: [], owners: {}, editors: {} };
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    function memberName(uid) {
+      const m = group.members.find(x => x.user_id === uid);
+      return m ? m.display_name : (uid ? 'a former member' : 'nobody yet');
+    }
+    function canEdit(charId) {
+      if (!signedInAs) return false;
+      return group.owners[charId] === signedInAs || (group.editors[charId] || []).includes(signedInAs);
+    }
+    function guardEdit(charId) {
+      if (canEdit(charId)) return true;
+      showToast(`Read-only: ${state.names[charId]} belongs to ${memberName(group.owners[charId])}. Ask them to add you as a co-editor.`);
+      return false;
+    }
 
     function setSync(label, tone) {
       const el = document.getElementById('sync-status');
@@ -1208,6 +1252,7 @@
       document.getElementById('login-overlay').classList.remove('hidden');
       document.getElementById('login-msg').textContent = msg;
       document.getElementById('login-fields').classList.toggle('hidden', !withForm);
+      document.getElementById('waiting-fields').classList.add('hidden');
     }
 
     function hideLogin() { document.getElementById('login-overlay').classList.add('hidden'); }
@@ -1251,6 +1296,11 @@
 
     function onSignedOut() {
       signedInAs = null;
+      clearInterval(waitTimer); waitTimer = null;
+      group = { isAdmin: false, members: [], requests: [], owners: {}, editors: {} };
+      document.getElementById('btn-group').classList.add('hidden');
+      document.getElementById('access-badge').classList.add('hidden');
+      closeGroup();
       if (channel) { sb.removeChannel(channel); channel = null; }
       document.getElementById('user-email').textContent = '';
       document.getElementById('btn-signout').classList.add('hidden');
@@ -1268,24 +1318,87 @@
       document.getElementById('login-signout').classList.remove('hidden');
       showLogin('Loading shared plan…', false);
 
-      const { data: me, error } = await sb.from('members').select('user_id').eq('user_id', session.user.id);
-      if (error || !me || !me.length) {
-        showLogin('Signed in as ' + who + ', but you are not on the planner\'s member list yet. '
-          + 'Ask the group owner to add "' + who + '", then reload this page.', false);
-        setSync('No access', 'bad');
-        return;
-      }
+      if (!(await isMemberNow())) { await showWaiting(who); return; }
+      clearInterval(waitTimer); waitTimer = null;
       if (await loadShared()) { hideLogin(); subscribeLive(); }
+    }
+
+    async function isMemberNow() {
+      const { data, error } = await sb.from('members').select('user_id').eq('user_id', signedInAs);
+      return !error && data && data.length > 0;
+    }
+
+    /* ---- Not a member yet: ask to join, wait for an admin to approve ---- */
+    async function showWaiting(who) {
+      setSync('Waiting', 'warn');
+      const { data } = await sb.from('join_requests').select('display_name,requested_at').eq('user_id', signedInAs);
+      const req = data && data[0];
+      showLogin(req
+        ? `Signed in as ${who}. Your request to join as "${req.display_name}" is waiting for the group admin to approve it. This page opens the planner by itself once you're approved.`
+        : `Signed in as ${who}. You're not in the group yet. Pick the name the group will see, then ask to join. The group admin approves requests.`, false);
+      document.getElementById('waiting-fields').classList.remove('hidden');
+      document.getElementById('waiting-ask').classList.toggle('hidden', !!req);
+      document.getElementById('waiting-withdraw').classList.toggle('hidden', !req);
+      const nameInput = document.getElementById('waiting-name');
+      if (!req && !nameInput.value) nameInput.value = who.slice(0, 32);
+      // Poll for approval: simple and works whatever Realtime does for non-members.
+      if (!waitTimer) waitTimer = setInterval(async () => {
+        if (!signedInAs) return;
+        if (await isMemberNow()) { const s = (await sb.auth.getSession()).data.session; signedInAs = null; if (s) onSignedIn(s); }
+      }, 15000);
+    }
+
+    async function requestAccess() {
+      const name = document.getElementById('waiting-name').value.trim().slice(0, 32);
+      if (!name) { showToast('Enter a name first.'); return; }
+      const { error } = await sb.from('join_requests').insert({ display_name: name });
+      if (error && error.code !== '23505') { showToast('Could not send the request: ' + error.message); return; }
+      const s = (await sb.auth.getSession()).data.session;
+      await showWaiting(s ? displayNameOf(s.user) : name);
+    }
+
+    async function withdrawRequest() {
+      const { error } = await sb.from('join_requests').delete().eq('user_id', signedInAs);
+      if (error) { showToast('Could not withdraw: ' + error.message); return; }
+      const s = (await sb.auth.getSession()).data.session;
+      await showWaiting(s ? displayNameOf(s.user) : 'you');
+    }
+
+    /* ---- Group data: members, owners, co-editors, join requests (admins) ---- */
+    async function loadGroup() {
+      const [m, e] = await Promise.all([
+        sb.from('members').select('user_id,display_name,is_admin,added_at').order('added_at'),
+        sb.from('build_editors').select('char_id,user_id')
+      ]);
+      if (m.error || e.error) { console.error(m.error || e.error); return false; }
+      group.members = m.data;
+      const me = group.members.find(x => x.user_id === signedInAs);
+      if (!me) { location.reload(); return false; }   // removed from the group while the page was open
+      group.isAdmin = !!me.is_admin;
+      group.editors = {};
+      e.data.forEach(r => (group.editors[r.char_id] ||= []).push(r.user_id));
+      group.requests = [];
+      if (group.isAdmin) {
+        const r = await sb.from('join_requests').select('user_id,display_name,account_label,requested_at').order('requested_at');
+        if (!r.error) group.requests = r.data;
+      }
+      document.getElementById('user-email').textContent = me.display_name + (group.isAdmin ? ' (admin)' : '');
+      document.getElementById('btn-group').classList.remove('hidden');
+      const pend = document.getElementById('group-pending');
+      pend.textContent = group.requests.length;
+      pend.classList.toggle('hidden', !group.requests.length);
+      return true;
     }
 
     async function loadShared() {
       const [c, s, o] = await Promise.all([
-        sb.from('characters').select('id,name,level'),
+        sb.from('characters').select('id,name,level,owner_id'),
         sb.from('slots').select('char_id,slot,equipped_item,enchant'),
         sb.from('owned').select('char_id,item_id')
       ]);
       const err = c.error || s.error || o.error;
       if (err) { showLogin('Could not load the shared plan: ' + err.message, false); setSync('Error', 'bad'); return false; }
+      if (!(await loadGroup())) { showLogin('Could not load the group list. Reload the page.', false); setSync('Error', 'bad'); return false; }
 
       state.equipped = clone(DEFAULT_EQUIPPED);
       state.enchants = clone(DEFAULT_ENCHANTS);
@@ -1293,6 +1406,7 @@
       c.data.forEach(applyCharacterRow);
       s.data.forEach(applySlotRow);
       o.data.forEach(r => applyOwnedRow(r, true));
+      updateHeaderUI();
       renderAll();
       return true;
     }
@@ -1301,6 +1415,7 @@
       if (!CHARACTERS[r.id]) return;   // characters this page doesn't know yet (Sprint 2 adds "add character")
       state.names[r.id] = r.name;
       state.levels[r.id] = r.level;
+      if ('owner_id' in r) group.owners[r.id] = r.owner_id;
     }
 
     function applySlotRow(r) {
@@ -1317,8 +1432,13 @@
     function subscribeLive() {
       if (channel) sb.removeChannel(channel);
       let pending = null;
-      const rerender = () => { clearTimeout(pending); pending = setTimeout(renderAll, 60); };
+      const rerender = () => { clearTimeout(pending); pending = setTimeout(() => { updateHeaderUI(); renderAll(); renderGroup(); }, 60); };
+      let groupPending = null;
+      const regroup = () => { clearTimeout(groupPending); groupPending = setTimeout(async () => { if (await loadGroup()) rerender(); }, 120); };
       channel = sb.channel('planner')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, regroup)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'build_editors' }, regroup)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'join_requests' }, regroup)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'characters' }, p => { if (p.new && p.new.id) applyCharacterRow(p.new); rerender(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'slots' }, p => { if (p.new && p.new.slot) applySlotRow(p.new); rerender(); })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'owned' }, p => {
@@ -1951,20 +2071,24 @@
     function setDungeonMode(m) { state.dungeonMode = m; saveLocal(); renderDungeonRunner(); }
 
     // Shared changes: update the screen at once, then save; the other player sees it live.
-    function equipItem(s, id) { const c = state.char; state.equipped[c][s] = id; renderPaperdoll(); renderChecklist(); writeSlot(c, s); }
-    function setEnchant(s, id) { const c = state.char; state.enchants[c][s] = id; renderPaperdoll(); writeSlot(c, s); }
-    function toggleObtained(id) { const c = state.char; const now = !state.obtained[id]; state.obtained[id] = now; renderAll(); writeOwned(c, id, now); }
+    // Each one checks canEdit first so a read-only viewer gets a clear message
+    // instead of a refused write (the database refuses it either way).
+    function equipItem(s, id) { const c = state.char; if (!guardEdit(c)) return; state.equipped[c][s] = id; renderPaperdoll(); renderChecklist(); writeSlot(c, s); }
+    function setEnchant(s, id) { const c = state.char; if (!guardEdit(c)) return; state.enchants[c][s] = id; renderPaperdoll(); writeSlot(c, s); }
+    function toggleObtained(id) { const c = state.char; if (!guardEdit(c)) return; const now = !state.obtained[id]; state.obtained[id] = now; renderAll(); writeOwned(c, id, now); }
     let nameTimer = null;
     function updateCharName(val) {
       const c = state.char;
+      if (!guardEdit(c)) { renderPaperdoll(); return; }
       state.names[c] = val;
       renderSlotInspector();
       clearTimeout(nameTimer);
       nameTimer = setTimeout(() => writeCharacter(c), 600);
     }
-    function toggleCharLevel() { const c = state.char; state.levels[c] = state.levels[c] === 18 ? 19 : 18; renderPaperdoll(); writeCharacter(c); }
+    function toggleCharLevel() { const c = state.char; if (!guardEdit(c)) return; state.levels[c] = state.levels[c] === 18 ? 19 : 18; renderPaperdoll(); writeCharacter(c); }
 
     function promptReset() {
+      if (!guardEdit(state.char)) return;
       document.getElementById('btn-reset-confirm').classList.add('hidden');
       document.getElementById('reset-inline-confirm').classList.remove('hidden');
       document.getElementById('reset-inline-confirm').classList.add('flex');
@@ -1984,9 +2108,91 @@
       if (error) writeFailed(error);
     }
 
+    /* ---- Group panel ---- */
+    function openGroup() { renderGroup(); document.getElementById('group-overlay').classList.remove('hidden'); }
+    function closeGroup() { document.getElementById('group-overlay').classList.add('hidden'); }
+
+    function renderGroup() {
+      const body = document.getElementById('group-body');
+      if (!body || document.getElementById('group-overlay').classList.contains('hidden')) return;
+      const btn = 'px-2 py-0.5 rounded text-[11px] font-semibold border transition';
+      const when = t => t ? new Date(t).toLocaleString() : '';
+      let html = '';
+
+      if (group.isAdmin) {
+        html += `<section><h4 class="font-bold text-slate-100 mb-1.5">Waiting for approval (${group.requests.length})</h4>`;
+        html += group.requests.length ? group.requests.map(r => `
+          <div class="flex items-center justify-between gap-2 py-1.5 border-b border-slate-800">
+            <div><div class="text-slate-100">${esc(r.display_name)}</div>
+              <div class="text-[10px] text-slate-500">Discord: ${esc(r.account_label || 'unknown')} · asked ${esc(when(r.requested_at))}</div></div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="approveRequest('${esc(r.user_id)}')" class="${btn} border-emerald-600 text-emerald-300 hover:bg-emerald-900/40">Approve</button>
+              <button onclick="rejectRequest('${esc(r.user_id)}')" class="${btn} border-rose-700 text-rose-300 hover:bg-rose-900/40">Reject</button>
+            </div></div>`).join('')
+          : '<p class="text-slate-500">Nobody is waiting. Friends sign in with Discord and ask to join; they show up here.</p>';
+        html += '</section>';
+      }
+
+      html += `<section><h4 class="font-bold text-slate-100 mb-1.5">Members (${group.members.length})</h4>`;
+      html += group.members.map(m => `
+        <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-800">
+          <span>${esc(m.display_name)}${m.is_admin ? ' <span class="text-[10px] text-wowgold">admin</span>' : ''}${m.user_id === signedInAs ? ' <span class="text-[10px] text-slate-500">(you)</span>' : ''}</span>
+          ${group.isAdmin && m.user_id !== signedInAs ? `<button onclick="removeMember('${esc(m.user_id)}')" class="${btn} border-slate-600 text-slate-300 hover:border-rose-500 hover:text-rose-300">Remove</button>` : ''}
+        </div>`).join('');
+      html += '</section>';
+
+      html += '<section><h4 class="font-bold text-slate-100 mb-1.5">Builds</h4>';
+      html += Object.keys(CHARACTERS).map(cid => {
+        const owner = group.owners[cid];
+        const eds = group.editors[cid] || [];
+        const mine = owner === signedInAs;
+        const candidates = group.members.filter(m => m.user_id !== owner && !eds.includes(m.user_id));
+        return `<div class="py-1.5 border-b border-slate-800 space-y-1">
+          <div><span class="text-slate-100">${esc(state.names[cid])}</span>
+            <span class="text-slate-500"> · owner ${esc(memberName(owner))}</span>
+            ${canEdit(cid) ? '<span class="text-[10px] text-emerald-400"> · you can edit</span>' : '<span class="text-[10px] text-slate-500"> · read-only for you</span>'}</div>
+          <div class="text-[11px] text-slate-400">Co-editors: ${eds.length ? eds.map(u => `${esc(memberName(u))}${mine || u === signedInAs ? ` <button onclick="removeEditor('${cid}','${esc(u)}')" class="text-rose-400 hover:text-rose-300" title="Remove">✕</button>` : ''}`).join(', ') : 'none'}</div>
+          ${mine && candidates.length ? `<div class="flex gap-1">
+            <select id="add-editor-${cid}" class="bg-obsidian border border-wowborder rounded px-1.5 py-0.5 text-[11px] text-slate-200">
+              ${candidates.map(m => `<option value="${esc(m.user_id)}">${esc(m.display_name)}</option>`).join('')}
+            </select>
+            <button onclick="addEditor('${cid}')" class="${btn} border-wowborder text-slate-200 hover:border-wowgold">Add co-editor</button></div>` : ''}
+        </div>`;
+      }).join('');
+      html += '<p class="text-[10px] text-slate-500 mt-1">Everyone in the group sees every build. Only the owner and co-editors can change one.</p></section>';
+      body.innerHTML = html;
+    }
+
+    async function groupAction(promise, okMsg) {
+      const { error } = await promise;
+      if (error) { showToast('That did not work: ' + error.message); return; }
+      showToast(okMsg);
+      if (await loadGroup()) { updateHeaderUI(); renderAll(); renderGroup(); }
+    }
+    function approveRequest(uid) { groupAction(sb.rpc('approve_member', { p_user_id: uid }), 'Approved.'); }
+    function rejectRequest(uid) { groupAction(sb.from('join_requests').delete().eq('user_id', uid), 'Request rejected.'); }
+    function removeMember(uid) {
+      if (!confirm(`Remove ${memberName(uid)} from the group? They lose all access, including to builds they own (the builds stay).`)) return;
+      groupAction(sb.rpc('remove_member', { p_user_id: uid }), 'Removed.');
+    }
+    function addEditor(cid) {
+      const uid = document.getElementById('add-editor-' + cid).value;
+      if (uid) groupAction(sb.from('build_editors').insert({ char_id: cid, user_id: uid }), 'Co-editor added.');
+    }
+    function removeEditor(cid, uid) { groupAction(sb.from('build_editors').delete().match({ char_id: cid, user_id: uid }), 'Co-editor removed.'); }
+
     function updateHeaderUI() {
       const pBtn = document.getElementById('btn-char-priest');
       const wBtn = document.getElementById('btn-char-warrior');
+      if (signedInAs) {
+        pBtn.textContent = `${state.names.priest} · ${memberName(group.owners.priest)}`;
+        wBtn.textContent = `${state.names.warrior} · ${memberName(group.owners.warrior)}`;
+        const badge = document.getElementById('access-badge');
+        badge.textContent = canEdit(state.char) ? 'You can edit' : 'Read-only';
+        badge.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold border ' + (canEdit(state.char) ? 'border-emerald-700 text-emerald-300' : 'border-slate-600 text-slate-400');
+        const nameInput = document.getElementById('char-name-input');
+        if (nameInput) nameInput.readOnly = !canEdit(state.char);
+      }
       pBtn.className = state.char === 'priest'
         ? 'px-3 py-1 rounded-md text-xs font-semibold bg-sky-500/20 text-sky-200 border border-sky-500/50 transition'
         : 'px-3 py-1 rounded-md text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition';

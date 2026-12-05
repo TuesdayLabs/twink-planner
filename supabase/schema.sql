@@ -1,10 +1,14 @@
--- Twink Planner: shared state schema (Sprint 1 MVP).
--- Paste into Supabase > SQL Editor and run once. Safe to re-run.
+-- Twink Planner: shared state schema.
+-- Paste into Supabase > SQL Editor and run. Safe to re-run, including on a
+-- database that already has the Sprint 1 version (it drops the old policies).
 --
 -- Security model: the ONE authorization boundary is Row Level Security below.
--- Only users listed in public.members can read or write anything. The publishable
--- key in the web page is not a secret; without a member login it reaches nothing.
--- anon gets no grants at all.
+-- Sign-in is Discord, with sign-ups ON, so anyone with a Discord account can get
+-- a login; that login reaches nothing until an admin approves its join request.
+-- Only users listed in public.members can read planner data. Every member reads
+-- every build; a build is edited only by its owner and the co-editors the owner
+-- adds (public.build_editors). The publishable key in the web page is not a
+-- secret; without a member login it reaches nothing. anon gets no grants at all.
 
 -- 1. Allowlist ------------------------------------------------------------
 create table if not exists public.members (
@@ -12,6 +16,9 @@ create table if not exists public.members (
   display_name text not null default 'Player' check (char_length(display_name) between 1 and 32),
   added_at     timestamptz not null default now()
 );
+-- Admins approve join requests. Set only from the SQL editor (add-members.sql):
+-- authenticated has no UPDATE or INSERT grant on members, so nobody self-promotes.
+alter table public.members add column if not exists is_admin boolean not null default false;
 alter table public.members enable row level security;
 
 -- SECURITY DEFINER so policies can check membership without recursing into
@@ -28,13 +35,109 @@ $$;
 revoke execute on function public.is_member() from public, anon;
 grant execute on function public.is_member() to authenticated;
 
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (select 1 from public.members m where m.user_id = auth.uid() and m.is_admin);
+$$;
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
+
 -- Members see the whole group (so each build can show its owner's name); outsiders see nothing.
 drop policy if exists members_read_self on public.members;
 drop policy if exists members_read_group on public.members;
 create policy members_read_group on public.members
   for select to authenticated
   using (public.is_member());
--- No insert/update/delete policy: members are managed only from the SQL editor.
+-- No insert/update/delete policy: members change only through approve_member() /
+-- remove_member() below (admin-only) or the SQL editor.
+
+-- Join requests: anyone who signs in with Discord and isn't a member yet lands
+-- here; an admin approves or rejects. account_label is filled by the server
+-- from the Discord identity, so a requester can't pose as someone else.
+create table if not exists public.join_requests (
+  user_id       uuid primary key default auth.uid() references auth.users (id) on delete cascade,
+  display_name  text not null check (char_length(display_name) between 1 and 32),
+  account_label text,
+  requested_at  timestamptz not null default now()
+);
+alter table public.join_requests enable row level security;
+
+create or replace function public.stamp_join_request()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  new.user_id := auth.uid();
+  new.requested_at := now();
+  -- Discord fills raw_user_meta_data; key names checked on the first real sign-in.
+  select left(coalesce(u.raw_user_meta_data ->> 'full_name',
+                       u.raw_user_meta_data ->> 'name',
+                       u.email), 64)
+    into new.account_label
+    from auth.users u where u.id = auth.uid();
+  return new;
+end $$;
+drop trigger if exists join_requests_stamp on public.join_requests;
+create trigger join_requests_stamp before insert on public.join_requests
+  for each row execute function public.stamp_join_request();
+
+-- Requesters see and withdraw their own request; admins see and reject all.
+drop policy if exists join_requests_read   on public.join_requests;
+drop policy if exists join_requests_insert on public.join_requests;
+drop policy if exists join_requests_delete on public.join_requests;
+create policy join_requests_read on public.join_requests for select to authenticated
+  using (user_id = (select auth.uid()) or public.is_admin());
+create policy join_requests_insert on public.join_requests for insert to authenticated
+  with check (user_id = (select auth.uid()) and not public.is_member());
+create policy join_requests_delete on public.join_requests for delete to authenticated
+  using (user_id = (select auth.uid()) or public.is_admin());
+
+-- Admin actions, as functions so each is all-or-nothing and checked in one place.
+create or replace function public.approve_member(p_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'admins only' using errcode = '42501';
+  end if;
+  insert into public.members (user_id, display_name)
+    select r.user_id, r.display_name from public.join_requests r where r.user_id = p_user_id
+    on conflict (user_id) do nothing;
+  if not found and not exists (select 1 from public.members m where m.user_id = p_user_id) then
+    raise exception 'no such request' using errcode = 'P0002';
+  end if;
+  delete from public.join_requests r where r.user_id = p_user_id;
+end $$;
+
+create or replace function public.remove_member(p_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'admins only' using errcode = '42501';
+  end if;
+  if p_user_id = auth.uid() then
+    raise exception 'an admin cannot remove themselves here; use the SQL editor' using errcode = '42501';
+  end if;
+  delete from public.members m where m.user_id = p_user_id;
+end $$;
+
+revoke execute on function public.approve_member(uuid), public.remove_member(uuid) from public, anon;
+grant execute on function public.approve_member(uuid), public.remove_member(uuid) to authenticated;
+revoke execute on function public.stamp_join_request() from public, anon, authenticated;
 
 -- 2. Shared planner state ---------------------------------------------------
 -- One row per character BUILD. Sprint 1 uses the two seeded ids; Sprint 2 adds
@@ -72,37 +175,192 @@ create table if not exists public.owned (
   primary key (char_id, item_id)
 );
 
-alter table public.characters enable row level security;
-alter table public.slots      enable row level security;
-alter table public.owned      enable row level security;
+-- Co-editors: members the build's owner lets edit that build.
+create table if not exists public.build_editors (
+  char_id   text not null references public.characters (id) on delete cascade,
+  user_id   uuid not null references public.members (user_id) on delete cascade,
+  added_by  uuid default auth.uid(),
+  added_at  timestamptz not null default now(),
+  primary key (char_id, user_id)
+);
+create index if not exists build_editors_user_idx on public.build_editors (user_id);
 
--- Members may do everything on the shared tables; nobody else may do anything.
+alter table public.characters    enable row level security;
+alter table public.slots         enable row level security;
+alter table public.owned         enable row level security;
+alter table public.build_editors enable row level security;
+
+-- 3. Who may edit a build ----------------------------------------------------
+-- SECURITY DEFINER so the policies on characters and build_editors can look at
+-- each other without recursing through RLS. Both require current membership, so
+-- removing someone from members ends their edits even on builds they own.
+create or replace function public.owns_build(p_char_id text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_member() and exists (
+    select 1 from public.characters c
+    where c.id = p_char_id and c.owner_id = auth.uid());
+$$;
+
+create or replace function public.can_edit_build(p_char_id text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select public.is_member() and exists (
+    select 1 from public.characters c
+    where c.id = p_char_id
+      and (c.owner_id = auth.uid()
+           or exists (select 1 from public.build_editors e
+                      where e.char_id = c.id and e.user_id = auth.uid())));
+$$;
+
+revoke execute on function public.owns_build(text), public.can_edit_build(text) from public, anon;
+grant execute on function public.owns_build(text), public.can_edit_build(text) to authenticated;
+
+-- 4. Policies ------------------------------------------------------------------
+-- Drop the Sprint 1 "members may do everything" policies.
+drop policy if exists characters_members_all on public.characters;
+drop policy if exists slots_members_all      on public.slots;
+drop policy if exists owned_members_all      on public.owned;
+
+-- Every member reads everything.
 do $$
 declare t text;
 begin
-  foreach t in array array['characters', 'slots', 'owned'] loop
-    execute format('drop policy if exists %1$s_members_all on public.%1$s', t);
+  foreach t in array array['characters', 'slots', 'owned', 'build_editors'] loop
+    execute format('drop policy if exists %1$s_member_read on public.%1$s', t);
     execute format(
-      'create policy %1$s_members_all on public.%1$s for all to authenticated
-         using (public.is_member()) with check (public.is_member())', t);
+      'create policy %1$s_member_read on public.%1$s for select to authenticated
+         using (public.is_member())', t);
   end loop;
 end $$;
 
--- Explicit grants (the project was created with "grant API access automatically" OFF).
-revoke all on public.members, public.characters, public.slots, public.owned from anon;
-grant select on public.members to authenticated;
-grant select, insert, update, delete on public.characters, public.slots, public.owned to authenticated;
+-- characters: you create builds as yourself; owner and co-editors update; only the owner deletes.
+-- owner_id and id can't be changed at all: see the column grants below.
+drop policy if exists characters_insert_own   on public.characters;
+drop policy if exists characters_update_edit  on public.characters;
+drop policy if exists characters_delete_owner on public.characters;
+create policy characters_insert_own on public.characters for insert to authenticated
+  with check (public.is_member() and owner_id = (select auth.uid()));
+create policy characters_update_edit on public.characters for update to authenticated
+  using (public.can_edit_build(id)) with check (public.can_edit_build(id));
+create policy characters_delete_owner on public.characters for delete to authenticated
+  using (public.owns_build(id));
 
--- 3. Live updates -----------------------------------------------------------
+-- slots and owned: whoever may edit the build may change its rows.
+do $$
+declare t text;
+begin
+  foreach t in array array['slots', 'owned'] loop
+    execute format('drop policy if exists %1$s_edit_insert on public.%1$s', t);
+    execute format('drop policy if exists %1$s_edit_update on public.%1$s', t);
+    execute format('drop policy if exists %1$s_edit_delete on public.%1$s', t);
+    execute format(
+      'create policy %1$s_edit_insert on public.%1$s for insert to authenticated
+         with check (public.can_edit_build(char_id))', t);
+    execute format(
+      'create policy %1$s_edit_update on public.%1$s for update to authenticated
+         using (public.can_edit_build(char_id)) with check (public.can_edit_build(char_id))', t);
+    execute format(
+      'create policy %1$s_edit_delete on public.%1$s for delete to authenticated
+         using (public.can_edit_build(char_id))', t);
+  end loop;
+end $$;
+
+-- build_editors: only the build's owner adds co-editors; the owner removes them,
+-- or a co-editor removes themselves. No updates.
+drop policy if exists build_editors_insert_owner on public.build_editors;
+drop policy if exists build_editors_delete       on public.build_editors;
+create policy build_editors_insert_owner on public.build_editors for insert to authenticated
+  with check (public.owns_build(char_id));
+create policy build_editors_delete on public.build_editors for delete to authenticated
+  using (public.owns_build(char_id) or user_id = (select auth.uid()));
+
+-- 5. Who-did-it stamps ---------------------------------------------------------
+-- The server sets updated_by / added_by, so a member can't attribute a change to
+-- someone else. (The page's "who changed this" display relies on these.)
+create or replace function public.stamp_updated()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_by := auth.uid();
+  new.updated_at := now();
+  return new;
+end $$;
+
+create or replace function public.stamp_added()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.added_by := auth.uid();
+  return new;
+end $$;
+
+drop trigger if exists characters_stamp on public.characters;
+create trigger characters_stamp before insert or update on public.characters
+  for each row execute function public.stamp_updated();
+drop trigger if exists slots_stamp on public.slots;
+create trigger slots_stamp before insert or update on public.slots
+  for each row execute function public.stamp_updated();
+drop trigger if exists owned_stamp on public.owned;
+create trigger owned_stamp before insert on public.owned
+  for each row execute function public.stamp_added();
+drop trigger if exists build_editors_stamp on public.build_editors;
+create trigger build_editors_stamp before insert on public.build_editors
+  for each row execute function public.stamp_added();
+
+-- 6. Grants ----------------------------------------------------------------------
+-- Explicit grants (the project was created with "grant API access automatically" OFF).
+-- Supabase's default privileges still hand anon and authenticated EVERY privilege
+-- (incl. UPDATE and TRUNCATE) on new public tables, even with "grant API access
+-- automatically" off (seen live 2026-12-04, rls-test check 32). So revoke all from
+-- both roles first, then grant back exactly what the page needs.
+revoke all on public.members, public.join_requests, public.characters, public.slots, public.owned, public.build_editors from anon, authenticated;
+grant select on public.members to authenticated;
+grant select, insert, delete on public.join_requests to authenticated;
+grant select, insert, delete on public.characters to authenticated;
+-- Column-level UPDATE: id and owner_id are not in the list, so nobody can move or steal a build.
+revoke update on public.characters from authenticated;
+grant update (name, class, race, profile, level, updated_at, updated_by) on public.characters to authenticated;
+grant select, insert, update, delete on public.slots, public.owned to authenticated;
+grant select, insert, delete on public.build_editors to authenticated;
+
+-- Functions nobody should call over the API. Triggers and event triggers fire
+-- without an EXECUTE grant. rls_auto_enable() is Supabase's own event-trigger
+-- function for "Enable RLS on new tables automatically"; it ships executable by
+-- anon and authenticated through /rest/v1/rpc (security advisor, 2026-12-04).
+revoke execute on function public.stamp_updated(), public.stamp_added() from public, anon, authenticated;
+do $$
+begin
+  if to_regprocedure('public.rls_auto_enable()') is not null then
+    revoke execute on function public.rls_auto_enable() from public, anon, authenticated;
+  end if;
+end $$;
+
+-- 7. Live updates -----------------------------------------------------------
 -- Realtime postgres_changes respects RLS, so only members receive events.
 do $$
 begin
-  begin alter publication supabase_realtime add table public.characters; exception when duplicate_object then null; end;
-  begin alter publication supabase_realtime add table public.slots;      exception when duplicate_object then null; end;
-  begin alter publication supabase_realtime add table public.owned;      exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.characters;    exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.slots;         exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.owned;         exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.build_editors; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.join_requests; exception when duplicate_object then null; end;
+  begin alter publication supabase_realtime add table public.members;       exception when duplicate_object then null; end;
 end $$;
 
--- 4. Starting characters ----------------------------------------------------
+-- 8. Starting characters ----------------------------------------------------
 -- owner_id is filled in by add-members.sql once the accounts exist.
 insert into public.characters (id, name, class, race, profile, level, owner_id) values
   ('priest',  'Pastor Bedtime', 'priest',  'undead', 'stamina-heavy healer', 18, null),
