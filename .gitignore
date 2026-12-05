@@ -4,6 +4,8 @@
 *.key
 secrets.*
 node_modules/
+test-results/
+playwright-report/
 .vscode/
 # Filled-in member SQL with real emails stays local
 supabase/*.local.sql

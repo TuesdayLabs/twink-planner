@@ -1,0 +1,13 @@
+{
+  "name": "twink-planner",
+  "private": true,
+  "description": "Test harness only. The page itself (docs/index.html) has no build step and no npm dependencies.",
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "serve": "node tests/serve.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
