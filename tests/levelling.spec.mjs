@@ -52,7 +52,9 @@ test('levelling: a level-12 Levelling character sees the best per slot now and w
   const rings = await page.evaluate(() => { const r = levellingRows('warrior'); const f = s => r.find(x => x.slot === s).now[0]; return [f('finger1'), f('finger2')].map(it => it && { id: it.id, unique: it.unique }); });
   if (rings[0] && rings[1] && rings[0].unique) expect(rings[1].id).not.toBe(rings[0].id);
 
-  // Plan the best feet item (no pick there in the fixture's plan): it becomes the plan and the row says so.
+  // Plan the best feet item: it becomes the plan and the row says so. The slot is emptied first, because the
+  // fixture's plan may already hold the best one (Nat Pagle's boots since A10 widened, P-56).
+  await page.evaluate(() => { state.equipped.warrior.feet = ''; renderAll(); });
   const feet = panel.locator('[data-level-slot="feet"]');
   const best = await feet.locator('[data-best]').getAttribute('data-best');
   await feet.locator('[data-level-plan]').click();
