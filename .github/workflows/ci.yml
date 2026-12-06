@@ -45,7 +45,7 @@ jobs:
 
   playwright:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30   # ~530 tests over five projects; 20 cancelled b5d885e (WoW P-66)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

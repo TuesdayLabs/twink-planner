@@ -66,9 +66,13 @@ test('worn vs plan: an import records what is worn; Gear marks each slot and ado
   await page.locator('#btn-import-game').click();
   await page.locator('#import-text').fill(pex(warriorExport(ids)));
   await page.locator('#import-apply').click();
+  await expect(page.locator('#import-overlay')).toBeHidden();
 
   // One upsert of worn_item for all 19 slots: ids for what we know, the client id for what we don't, '' for empty.
-  const up = (await writes(page)).filter(w => w.table === 'slots' && Array.isArray(w.payload)).pop().payload;
+  // Polled: the write is async, and a loaded WebKit run read it before it landed (WoW P-66).
+  const wornWrite = async () => (await writes(page)).filter(w => w.table === 'slots' && Array.isArray(w.payload)).pop();
+  await expect.poll(wornWrite).toBeTruthy();
+  const up = (await wornWrite()).payload;
   expect(up.length).toBe(19);
   const byslot = Object.fromEntries(up.map(r => [r.slot, r.worn_item]));
   expect(byslot).toMatchObject({ chest: 'golemguard_chest', mainhand: 'cruel_barb', finger1: 'first_mate_band', head: '999999', legs: '' });
