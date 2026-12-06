@@ -1092,7 +1092,7 @@
         id: 'serpents_shoulders', name: 'Serpent\'s Shoulders', quality: 'rare', ilvl: 23, slot: 'shoulder', armorType: 'Leather',
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
         stats: { armor: 72, stam: 4, agi: 9 },
-        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
+        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Lady Anacondra',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
@@ -1122,7 +1122,7 @@
         id: 'subterranean_cape', name: 'Subterranean Cape', quality: 'uncommon', ilvl: 19, slot: 'back', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 14, classes: ['warrior'],
         stats: { armor: 16, stam: 3, str: 2 },
-        sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Jergosh the Invoker',
+        sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Taragaman the Hungerer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
@@ -1159,7 +1159,7 @@
         id: 'golemguard_chest', name: 'Golemguard Chest', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Mail',
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { armor: 195, stam: 10, str: 5 },
-        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Forever 1.60.1 Drop',
+        sourceType: 'Dungeon', dungeonId: 'hot', sourceDetail: 'Hall of Thanes — Plunder',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
@@ -1189,7 +1189,7 @@
         id: 'crystalline_cuffs', name: 'Crystalline Cuffs', quality: 'uncommon', ilvl: 19, slot: 'wrist', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 14, classes: ['priest'],
         stats: { armor: 16, int: 3, spi: 3 },
-        sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Jergosh the Invoker',
+        sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Taragaman the Hungerer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       cultists_armguards: {
@@ -1212,7 +1212,7 @@
         id: 'gold_flecked_gloves', name: 'Gold-flecked Gloves', quality: 'uncommon', ilvl: 21, slot: 'hands', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 16, classes: ['priest'],
         stats: { armor: 24, int: 5, spi: 3 },
-        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Miner Johnson / Trash',
+        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Sneed',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       scouting_gloves_stam: {
@@ -1265,7 +1265,7 @@
         id: 'direhammer_leggings', name: 'Direhammer Leggings', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Mail',
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { armor: 175, stam: 10, str: 6 },
-        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Forever 1.60.1 Drop',
+        sourceType: 'Dungeon', dungeonId: 'hot', sourceDetail: 'Hall of Thanes — Durgen Dirgehammer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
@@ -1318,8 +1318,8 @@
         id: 'deep_fathom_ring', name: 'Deep Fathom Ring', quality: 'rare', ilvl: 21, slot: 'finger2', armorType: 'Finger',
         binding: 'Bind on Pickup', reqLevel: 15, classes: ['priest'],
         stats: { stam: 3, int: 3, spi: 6 },
-        sourceType: 'Quest', dungeonId: 'wc', sourceDetail: 'Wailing Caverns Quest: Leaders of the Fang',
-        xpRisk: 'caution', xpNote: 'Complete at Level 15–18 before locking in at 19.'
+        sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Mutanus the Devourer',
+        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       advisors_ring: {
         id: 'advisors_ring', name: 'Advisor\'s Ring', quality: 'rare', ilvl: 23, slot: 'finger1', armorType: 'Finger',
@@ -1454,10 +1454,21 @@
         id: 'dm', name: 'The Deadmines', bracket: '17–26', minCarry: 'Level 39+', carryUnconfirmed: true, priority: 'MUST-RUN FOR BOTH',
         protocol: 'Horde has ZERO quests here = Pure 0-XP farm with a high enough carry! Watch Westfall exploration XP on the run in.',
         bosses: [
-          { name: 'Rhahk\'Zor (Forever 1.60.1)', items: ['dark_ritual_leggings', 'golemguard_chest', 'direhammer_leggings'] },
+          { name: 'Rhahk\'Zor (Forever 1.60.1)', items: ['dark_ritual_leggings'] },
+          { name: 'Sneed', items: ['gold_flecked_gloves'] },
           { name: 'Gilnid & Captain Greenskin', items: ['lavishly_jeweled_ring', 'emberstone_staff'] },
           { name: 'Mr. Smite', items: ['first_mate_band', 'smites_mighty_hammer'] },
-          { name: 'Edwin VanCleef & Trash', items: ['blackened_defias_armor', 'cruel_barb', 'gold_flecked_gloves'] }
+          { name: 'Edwin VanCleef & Trash', items: ['blackened_defias_armor', 'cruel_barb'] }
+        ]
+      },
+      // Golemguard Chest and Direhammer Leggings were on the Deadmines card until 2026-12-06 (WoW P-69): both drop
+      // here (ForeverDungeonJournal 3.0.1, a fan addon read locally; scripts/fdj_loot.py check).
+      hot: {
+        id: 'hot', name: 'Hall of Thanes', bracket: '13–20', minCarry: 'Level 33+', carryUnconfirmed: true, priority: 'WARRIOR CHEST + LEGS',
+        protocol: 'Golemguard Chest and Direhammer Leggings drop here, not in the Deadmines.',
+        bosses: [
+          { name: 'Plunder', items: ['golemguard_chest'] },
+          { name: 'Durgen Dirgehammer', items: ['direhammer_leggings'] }
         ]
       },
       sfk: {
@@ -1474,16 +1485,18 @@
         id: 'wc', name: 'Wailing Caverns', bracket: '15–24', minCarry: 'Level 37+', carryUnconfirmed: true, priority: 'HIGH VALUE (WARRIOR + QUESTS)',
         protocol: 'Do "In Nightmares" & "Leaders of the Fang" at Level 15–18! Boss kills are 0 XP with a high enough carry.',
         bosses: [
-          { name: 'WC Quests (Pre-19 Only!)', items: ['talbar_mantle', 'deep_fathom_ring'] },
+          { name: 'WC Quests (Pre-19 Only!)', items: ['talbar_mantle'] },
+          { name: 'Lady Anacondra', items: ['serpents_shoulders'] },
           { name: 'Lord Cobrahn & Kresh', items: ['cobrahns_grasp', 'worn_turtle_shell_shield'] },
-          { name: 'Lord Serpentis & Verdan', items: ['savage_trodders', 'serpents_shoulders', 'sporid_cape', 'living_root'] }
+          { name: 'Lord Serpentis & Verdan', items: ['savage_trodders', 'sporid_cape', 'living_root'] },
+          { name: 'Mutanus the Devourer', items: ['deep_fathom_ring'] }
         ]
       },
       rfc: {
         id: 'rfc', name: 'Ragefire Chasm', bracket: '13–18', minCarry: 'Level 31+', carryUnconfirmed: true, priority: 'EARLY STEPPING STONE',
         protocol: 'Skip quest turn-ins if close to 19. Quick placeholders only.',
         bosses: [
-          { name: 'Jergosh the Invoker', items: ['crystalline_cuffs', 'subterranean_cape'] }
+          { name: 'Taragaman the Hungerer', items: ['crystalline_cuffs', 'subterranean_cape'] }
         ]
       },
       bfd: {
@@ -3817,16 +3830,47 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${bossCards || `<div class="col-span-2 text-center py-8 text-slate-400 text-xs">No picks for this dungeon yet. Search the Items tab for its gear.</div>`}
         </div>
+        ${bossGapHTML(d)}
       `;
     }
 
-    // Boss cards for dungeon d: the draft's, plus one for fact-overlay drops not already on a card.
+    // Boss cards for dungeon d: the draft's, then one per boss for fact-overlay drops not already on a card
+    // (WoW P-69), in the game's boss order.
     function dropCards(d) {
       const onCards = new Set(d.bosses.flatMap(b => b.items));
-      const sourced = sourcedDrops(d).map(it => getItem(itemKey(it))).filter(it => it && !onCards.has(it.id));
-      const cards = [...d.bosses];
-      if (sourced.length) cards.push({ name: 'Drops with a checked source', items: sourced.map(it => it.id), sourcedCard: true });
-      return cards;
+      const want = dungeonKey(d.name), groups = new Map();
+      for (const it of sourcedDrops(d)) {
+        const item = getItem(itemKey(it));
+        if (!item || onCards.has(item.id)) continue;
+        const s = (item.sources || []).find(src => dungeonKey(src.dungeon) === want) || {};
+        const boss = s.npc || 'Other drops';
+        if (!groups.has(boss)) groups.set(boss, []);
+        groups.get(boss).push(item.id);
+      }
+      const order = boss => { const i = (d.gameBosses || []).findIndex(g => boss.startsWith(g)); return i < 0 ? 99 : i; };
+      const sourced = [...groups].sort((a, b) => order(a[0]) - order(b[0]))
+        .map(([boss, items]) => ({ name: `${boss} (checked source)`, items, sourcedCard: true }));
+      return [...d.bosses, ...sourced];
+    }
+
+    // The game's bosses for dungeon d with no recorded drop: no card names them and no checked source does (WoW P-69).
+    // Forever's client ships no loot tables, so the drop list is partial; the page says which bosses it lacks
+    // instead of calling the list "all". A card part matches a boss when one name starts the other at a word
+    // break ("Verdan" = "Verdan the Everliving"; "Sneed" is not "Sneed's Shredder").
+    function bossesWithoutDrops(d) {
+      const norm = s => String(s || '').toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\btrash\b/g, '').trim();
+      const same = (a, b) => { const [s, l] = a.length <= b.length ? [a, b] : [b, a]; return !!s && l.startsWith(s) && (l.length === s.length || l[s.length] === ' '); };
+      const named = d.bosses.flatMap(b => b.name.split(/\s*&\s*/)).map(norm).filter(Boolean);
+      const want = dungeonKey(d.name);
+      for (const card of dropCards(d)) for (const id of card.items) {
+        for (const s of (getItem(id) || {}).sources || []) if (s.npc && dungeonKey(s.dungeon) === want) named.push(norm(s.npc));
+      }
+      return (d.gameBosses || []).filter(g => !named.some(n => same(norm(g), n)));
+    }
+    function bossGapHTML(d) {
+      const gap = bossesWithoutDrops(d);
+      if (!gap.length) return '';
+      return `<p class="text-[11px] text-slate-400" data-testid="bosses-no-drops"><span class="text-slate-500">No drops recorded yet:</span> ${gap.map(esc).join(' · ')}</p>`;
     }
 
     // One character: their picks from this dungeon first (where each drops, acquired or not), then every boss
@@ -3899,10 +3943,11 @@
           </section>
           <aside class="bg-slatepanel/70 border border-wowborder rounded-xl p-3 space-y-3" data-testid="boss-drops">
             <div>
-              <h3 class="font-serif text-xs font-bold text-slate-200">All boss drops</h3>
-              <p class="text-[10px] text-slate-500">What ${name} can wear here.${editable ? ' Pick one to put it in the plan.' : ''}</p>
+              <h3 class="font-serif text-xs font-bold text-slate-200">Known boss drops</h3>
+              <p class="text-[10px] text-slate-500">What ${name} can wear from the drops recorded so far. Not a full loot table.${editable ? ' Pick one to put it in the plan.' : ''}</p>
             </div>
-            ${sideCards || '<p class="text-[11px] text-slate-500">Nothing listed here that ' + name + ' can wear.</p>'}
+            ${sideCards || '<p class="text-[11px] text-slate-500">Nothing recorded here that ' + name + ' can wear.</p>'}
+            ${bossGapHTML(d)}
           </aside>
         </div>
       `;
@@ -3920,7 +3965,7 @@
             ${d.gameBosses && d.gameBosses.length ? `<p class="text-[11px] text-slate-300" data-testid="game-bosses"><span class="text-slate-500">Bosses:</span> ${d.gameBosses.map(esc).join(' · ')}</p>` : ''}
             ${d.faction ? `<p class="text-[11px] text-amber-300/90">${esc(d.faction)}</p>` : ''}
             <p class="text-[11px] text-slate-500">${d.bandFromData
-              ? `Level band ${esc(d.bracket)} and boss names from the game's data${DUNGEON_META && DUNGEON_META.client_build ? ' ' + esc(DUNGEON_META.client_build) : ''} (the band is who the Group Finder suggests it to, not an entry limit). Which boss drops which pick, and the notes, are a hand-typed draft.`
+              ? `Level band ${esc(d.bracket)} and boss names from the game's data${DUNGEON_META && DUNGEON_META.client_build ? ' ' + esc(DUNGEON_META.client_build) : ''} (the band is who the Group Finder suggests it to, not an entry limit). The game's data has no loot tables: which boss drops what is a hand-typed draft plus checked sources, and covers only some bosses.`
               : 'Boss lists, notes and level bands are a hand-typed draft.'}</p>
           </div>
           <div class="shrink-0 bg-obsidian border ${d.carryUnconfirmed ? 'border-amber-700/60' : 'border-emerald-700/60'} rounded-xl px-4 py-2 text-center md:max-w-[14rem]" data-testid="carry-box">

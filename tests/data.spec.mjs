@@ -111,10 +111,11 @@ test('dungeons: bands and boss names from client data; new dungeons and sourced 
   await expect(pills.getByRole('button', { name: /Hall of Thanes/ })).toContainText('(13–20)');
   await pills.getByRole('button', { name: /Wailing Caverns/ }).click();
   await expect(page.getByTestId('game-bosses')).toContainText('Mutanus the Devourer');
-  await expect(page.getByTestId('sourced-card')).toContainText('Feyscale Cloak');
-  await expect(page.getByTestId('sourced-card')).toContainText("Skum's Bucket");
+  // One card per boss for checked-source drops (WoW P-69).
+  await expect(page.getByTestId('sourced-card').filter({ hasText: 'Deviate Faerie Dragon' })).toContainText('Feyscale Cloak');
+  await expect(page.getByTestId('sourced-card').filter({ hasText: 'Skum' })).toContainText("Skum's Bucket");
   await pills.getByRole('button', { name: /Ruins of Lordaeron/ }).click();
-  await expect(page.getByTestId('sourced-card')).toContainText("Rotmender's Sash");
+  await expect(page.getByTestId('sourced-card').filter({ hasText: "Rotmender's Sash" })).toHaveCount(1);
   await pills.getByRole('button', { name: /Ragefire Chasm/ }).click();
   await expect(page.locator('#dungeon-content')).toContainText('Horde only');
 });
