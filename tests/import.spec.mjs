@@ -17,8 +17,7 @@ test('import: found gear is marked acquired; worn items go into the plan only fo
   const ids = await clientIds(page);
   await page.evaluate(() => { state.equipped.warrior.trinket1 = ''; });
   await page.locator('#btn-import-game').click();
-  await page.locator('#import-text').fill(pex(warriorExport(ids)));
-  await page.locator('#import-check').click();
+  await page.locator('#import-text').fill(pex(warriorExport(ids)));   // checked as it lands: no Check button
 
   const result = page.locator('#import-result');
   await expect(result).toContainText('Level 19 Tauren Warrior');
@@ -55,7 +54,6 @@ test('import: ticking a slot replaces the pick; Undo puts everything back', asyn
   const ids = await clientIds(page);
   await page.locator('#btn-import-game').click();
   await page.locator('#import-text').fill(pex(warriorExport(ids)));
-  await page.locator('#import-check').click();
   await page.locator('[data-testid="import-slot"][data-slot="chest"] input').check();
   await page.locator('#import-apply').click();
   expect(await page.evaluate(() => state.equipped.warrior.chest)).toBe('golemguard_chest');
@@ -70,26 +68,59 @@ test('import: a damaged string, a wrong class and junk are refused with a reason
   await openWarriorGear(page);
   const ids = await clientIds(page);
   await page.locator('#btn-import-game').click();
-  const text = page.locator('#import-text'), check = page.locator('#import-check'), err = page.getByTestId('import-error');
+  const text = page.locator('#import-text'), err = page.getByTestId('import-error');
 
   await text.fill('hello');
-  await check.click();
   await expect(err).toContainText("isn't a /pexport string");
 
   const good = pex(warriorExport(ids));
   await text.fill(good.slice(0, -8));   // cut short, as a partial copy would be
-  await check.click();
   await expect(err).toContainText(/incomplete|damaged/);
 
   await text.fill(pex(warriorExport(ids, { character: { name: 'Tuesday', class: 'PRIEST', className: 'Priest', raceName: 'Troll', level: 19 } })));
-  await check.click();
   await expect(err).toContainText('from a Priest');
   await expect(page.locator('#import-apply')).toHaveCount(0);
 
   await text.fill(pex({ schema: 'something-else/9' }));
-  await check.click();
   await expect(err).toContainText('different PlannerExport version');
+
+  await text.fill('');   // emptying the box clears the message
+  await expect(err).toHaveCount(0);
   expect((await writes(page)).filter(x => x.table === 'owned' || x.table === 'slots')).toEqual([]);
+});
+
+test('import: Paste from clipboard fills the box and checks it in one click; a blocked clipboard says Ctrl+V', async ({ page }) => {
+  await openWarriorGear(page);
+  const ids = await clientIds(page);
+  const good = pex(warriorExport(ids));
+  await page.evaluate(s => { navigator.clipboard.readText = async () => s; }, good);
+  await page.locator('#btn-import-game').click();
+  await expect(page.locator('#import-check')).toHaveCount(0);
+  await page.locator('#import-paste').click();
+  await expect(page.locator('#import-text')).toHaveValue(good);
+  await expect(page.locator('#import-result')).toContainText('Level 19 Tauren Warrior');
+  await expect(page.locator('#import-apply')).toBeVisible();
+
+  await page.locator('#import-text').fill('');
+  await page.evaluate(() => { navigator.clipboard.readText = async () => { throw new DOMException('denied', 'NotAllowedError'); }; });
+  await page.locator('#import-paste').click();
+  await expect(page.getByTestId('import-error')).toContainText('press Ctrl+V');
+  await expect(page.locator('#import-text')).toBeFocused();
+});
+
+test('Gear: the slot key explains the acquired badge and the enchant dot; the Acquired box puts the badge on', async ({ page }) => {
+  await openWarriorGear(page);
+  const key = page.getByTestId('slot-legend');
+  await expect(key).toContainText('Acquired');
+  await expect(key).toContainText('Enchanted');
+  const chest = page.locator('button.wow-slot[data-slot="chest"]');
+  await chest.click();
+  const box = page.locator('#inspector-obtained-wrap');
+  await expect(box).toContainText('Acquired');
+  await expect(box).not.toContainText('Looted');
+  await expect(chest.locator('.obtained-pip')).toHaveCount(0);
+  await box.locator('input').check();
+  await expect(chest.locator('.obtained-pip')).toBeVisible();
 });
 
 test("a client item that is one of our picks resolves to the pick's key (itemKey)", async ({ page }) => {

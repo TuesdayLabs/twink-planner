@@ -118,7 +118,7 @@ test('keyboard: Enter opens item stats, Escape closes and returns focus', async 
 
 test('the stats button does not equip or select the item it sits on', async ({ page }) => {
   await openTab(page, 'paperdoll');
-  const card = page.locator('#inspector-body [onclick^="equipItem"]').filter({ hasNotText: 'EQUIPPED' }).first();
+  const card = page.locator('#inspector-body [onclick^="equipItem"]').filter({ hasNotText: 'IN PLAN' }).first();
   await card.getByRole('button', { name: /^Show stats for / }).click();
   await expect(page.locator('#wow-tooltip')).toBeVisible();
   expect(await page.evaluate(() => window.__FAKE_SB__.writes.filter(w => w.table === 'slots').length)).toBe(0);

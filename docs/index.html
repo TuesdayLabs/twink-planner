@@ -98,7 +98,7 @@
       z-index: 15;
     }
 
-    /* Enchant Sparkle Dot */
+    /* Enchant dot: violet, like an enchant's glow (green is kept for "acquired") */
     .enchant-pip {
       position: absolute;
       bottom: 2px;
@@ -106,28 +106,31 @@
       width: 7px;
       height: 7px;
       border-radius: 9999px;
-      background: #1eff00;
-      box-shadow: 0 0 6px #1eff00;
-      border: 1px solid #062b00;
+      background: #c084fc;
+      box-shadow: 0 0 6px #a855f7;
+      border: 1px solid #2e1065;
     }
+    .enchant-pip.legend { position: static; display: inline-block; vertical-align: middle; }
 
-    /* Obtained Checkmark Badge */
+    /* Acquired: a green check badge on the slot's top-left corner */
     .obtained-pip {
       position: absolute;
-      top: -4px;
-      left: -4px;
-      width: 16px;
-      height: 16px;
+      top: -5px;
+      left: -5px;
+      width: 18px;
+      height: 18px;
       border-radius: 9999px;
-      background: #c8a258;
-      color: #0b0c10;
-      font-size: 11px;
+      background: #10b981;
+      color: #04130d;
+      font-size: 12px;
       font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       border: 1px solid #0b0c10;
+      z-index: 2;
     }
+    .obtained-pip.legend { position: static; display: inline-flex; width: 14px; height: 14px; font-size: 10px; vertical-align: middle; }
 
     /* Worn vs plan (P-3): what the last import said is worn, in the slot's lower-left corner */
     .worn-mark {
@@ -475,8 +478,10 @@
                       <div>GS <span class="text-white font-bold">142</span></div>
                       <div>iLvl <span class="text-white font-bold">19</span></div>
                     </div>
-                    <div class="text-[10px] text-amber-200/80 bg-black/55 px-2 py-1 rounded border border-stone-700/70">
-                      Click slot to swap
+                    <div data-testid="slot-legend" class="text-[10px] leading-snug text-slate-300 bg-black/55 px-2 py-1 rounded border border-stone-700/70 space-y-0.5">
+                      <div><span class="obtained-pip legend" aria-hidden="true">✓</span> Acquired</div>
+                      <div><span class="enchant-pip legend" aria-hidden="true"></span> Enchanted</div>
+                      <div class="text-amber-200/80">Click a slot to swap</div>
                     </div>
                   </div>
                   <!-- Bottom Center Row: Main Hand, Off Hand, Ranged -->
@@ -562,7 +567,7 @@
           <div class="flex-1">
             <div class="flex items-center justify-between mb-1.5">
               <h2 class="font-serif text-lg font-bold text-wowgold">Checklist</h2>
-              <span id="checklist-progress-text" class="text-xs font-bold text-amber-300">0 / 0 Obtained (0%)</span>
+              <span id="checklist-progress-text" class="text-xs font-bold text-amber-300">0 / 0 Acquired (0%)</span>
             </div>
             <div class="w-full h-2.5 bg-obsidian rounded-full overflow-hidden border border-wowborder">
               <div id="checklist-progress-bar" class="h-full bg-gradient-to-r from-amber-600 to-amber-400 transition-all duration-300" style="width: 0%"></div>
@@ -570,10 +575,10 @@
           </div>
           <div class="flex items-center gap-2">
             <button id="btn-reset-confirm" onclick="promptReset()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-950/60 text-rose-300 border border-rose-800/60 hover:bg-rose-900/60 transition">
-              Reset Obtained
+              Reset Acquired
             </button>
             <div id="reset-inline-confirm" class="hidden items-center gap-1.5 bg-rose-950 border border-rose-700 px-2.5 py-1 rounded-lg text-xs">
-              <span class="text-rose-200">Clear this character's owned items for both of you?</span>
+              <span class="text-rose-200">Clear this character's acquired items for everyone in the group?</span>
               <button onclick="confirmReset()" class="px-2 py-0.5 bg-rose-600 text-white rounded font-bold">Yes</button>
               <button onclick="cancelReset()" class="px-2 py-0.5 bg-slate-700 text-slate-200 rounded">No</button>
             </div>
@@ -772,13 +777,13 @@
       <div class="flex items-start justify-between gap-2">
         <div>
           <h2 id="import-title" class="font-serif text-base font-bold text-wowgold">Import from game</h2>
-          <p class="text-[11px] text-slate-400">In game type <code class="text-amber-200">/pexport</code>, press Ctrl+C in the window that opens, then paste here. Nothing is sent anywhere until you press Apply.</p>
+          <p class="text-[11px] text-slate-400">In game type <code class="text-amber-200">/pexport</code> and press Ctrl+C in the window that opens. Then click <span class="text-slate-200">Paste from clipboard</span> (or Ctrl+V in the box). It's checked as soon as it lands; nothing is saved until you press Apply.</p>
         </div>
         <button type="button" onclick="closeImport()" class="text-slate-400 hover:text-white text-sm w-8 h-8 shrink-0" aria-label="Close">✕</button>
       </div>
+      <button id="import-paste" type="button" onclick="pasteImport()" class="w-full px-3 py-2 rounded-lg text-xs font-bold border border-wowgold text-wowgold hover:bg-wowgold hover:text-obsidian">Paste from clipboard</button>
       <label for="import-text" class="sr-only">Export string</label>
-      <textarea id="import-text" rows="3" spellcheck="false" autocomplete="off" placeholder="PEX1:…" class="w-full bg-obsidian border border-wowborder rounded-lg p-2 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-wowgold"></textarea>
-      <button id="import-check" type="button" onclick="checkImport()" class="w-full px-3 py-2 rounded-lg text-xs font-bold border border-wowgold text-wowgold hover:bg-wowgold hover:text-obsidian">Check</button>
+      <textarea id="import-text" rows="3" spellcheck="false" autocomplete="off" placeholder="…or paste here: PEX1:…" oninput="checkImport()" class="w-full bg-obsidian border border-wowborder rounded-lg p-2 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-wowgold"></textarea>
       <div id="import-result" class="space-y-3" aria-live="polite"></div>
     </div>
   </div>
@@ -2586,7 +2591,7 @@
 
     async function deleteCharacter(id) {
       if (!CHARACTERS[id] || group.owners[id] !== signedInAs) { showToast('Only the owner can delete a character.'); return; }
-      if (!confirm(`Delete ${charName(id)}? Its gear plan and looted list are deleted for everyone in the group. This can't be undone.`)) return;
+      if (!confirm(`Delete ${charName(id)}? Its gear plan and acquired list are deleted for everyone in the group. This can't be undone.`)) return;
       const { error } = await sb.from('characters').delete().eq('id', id);
       if (error) { showToast('Could not delete: ' + error.message); return; }
       const name = charName(id);
@@ -2771,11 +2776,28 @@
       document.getElementById('import-text').value = '';
       document.getElementById('import-result').innerHTML = '';
       document.getElementById('import-overlay').classList.remove('hidden');
-      document.getElementById('import-text').focus();
+      document.getElementById('import-paste').focus();
     }
     function closeImport() { document.getElementById('import-overlay').classList.add('hidden'); importDraft = null; }
+    // One click instead of click-into-box, Ctrl+V, Check. The clipboard text is as untrusted as a paste: decodePex checks it.
+    async function pasteImport() {
+      const box = document.getElementById('import-text');
+      let text;
+      try {
+        if (!navigator.clipboard || !navigator.clipboard.readText) throw new Error('no clipboard API');
+        text = await navigator.clipboard.readText();
+      } catch (e) {
+        box.focus();
+        document.getElementById('import-result').innerHTML = '<p class="text-xs text-amber-300" data-testid="import-error">The browser didn\'t let the page read the clipboard. Click in the box and press Ctrl+V.</p>';
+        return;
+      }
+      box.value = text;
+      checkImport();
+    }
+    // Runs on every change to the box (a paste lands as one change), so there is no Check button.
     function checkImport() {
       const out = document.getElementById('import-result');
+      if (!document.getElementById('import-text').value.trim()) { importDraft = null; out.innerHTML = ''; return; }
       if (!INV || !INV.size) { out.innerHTML = '<p class="text-xs text-amber-300">Item data has not loaded yet: try again in a moment.</p>'; return; }
       try { importDraft = planImport(decodePex(document.getElementById('import-text').value), state.char); }
       catch (e) { importDraft = null; out.innerHTML = `<p class="text-xs text-rose-300" data-testid="import-error">${esc(e.message)}</p>`; return; }
@@ -3163,7 +3185,7 @@
         >
           ${item && item.icon ? iconImg(item.icon, 42, 'slot-icon') : getSlotSVG(slotKey, !!item, item?.quality)}
           ${ench ? '<span class="enchant-pip" title="Enchanted"></span>' : ''}
-          ${isObtained ? '<span class="obtained-pip" title="Obtained">✓</span>' : ''}
+          ${isObtained ? '<span class="obtained-pip" title="Acquired">✓</span>' : ''}
           ${wornMark(state.char, slotKey)}
           ${goalMark(state.char, slotKey)}
         </button>
@@ -3423,8 +3445,8 @@
       document.getElementById('inspector-title').textContent = `${slot.label} — ${state.names[cid]}`;
       document.getElementById('inspector-obtained-wrap').innerHTML = currentItem ? `
         <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-slatecard px-2.5 py-1 rounded-lg border border-wowborder cursor-pointer">
-          <input type="checkbox" ${isObtained ? 'checked' : ''} onchange="toggleObtained('${currentItem.id}')" class="accent-amber-500" />
-          <span>Looted</span>
+          <input type="checkbox" ${isObtained ? 'checked' : ''} onchange="toggleObtained('${currentItem.id}')" class="accent-emerald-500" />
+          <span>Acquired</span>
         </label>
       ` : '';
 
@@ -3468,7 +3490,7 @@
         const sp = rankSpec(cid);
         const rows = path.map((step, i) => {
           const it = shown[i];
-          const status = [it.id === worn ? 'wearing it' : '', owned[it.id] ? 'looted' : '', it.id === plan ? 'in the plan' : ''].filter(Boolean);
+          const status = [it.id === worn ? 'wearing it' : '', owned[it.id] ? 'acquired' : '', it.id === plan ? 'in the plan' : ''].filter(Boolean);
           const facts = [...status, step.items.length > 1 ? `${step.items.length} versions, ${sp ? 'best for ' + esc(sp.name) : 'ranked by class'}` : '', 'Req ' + it.reqLevel, 'iLvl ' + it.ilvl].filter(Boolean);
           const canPlan = canEdit(cid) && it.id !== plan && canWear(it, cid, slotKey);
           return `<div class="flex items-center gap-2" data-tier-step="${step.tier}" data-item="${it.id}" data-status="${status.join(',')}">
@@ -3494,7 +3516,7 @@
         const it = g.item, e = g.entry, same = goalIsPlan(cid, slotKey, g), sp = specOf(ch.class, ch.spec);
         const planned = getItem((state.equipped[cid] || {})[slotKey]);
         const owned = state.ownedByChar[cid] || {}, worn = (state.worn[cid] || {})[slotKey], key = goalKey(g);
-        const status = [worn != null && planClientId(worn) === e.id ? 'wearing it' : '', owned[key] ? 'looted' : '', same ? 'in the plan' : ''].filter(Boolean);
+        const status = [worn != null && planClientId(worn) === e.id ? 'wearing it' : '', owned[key] ? 'acquired' : '', same ? 'in the plan' : ''].filter(Boolean);
         const facts = [...status, `#${g.rank} of ${g.of} for ${esc(sp ? sp.name : ch.spec)}`, 'Req ' + e.reqLevel, 'iLvl ' + e.ilvl].join(' · ');
         return `<div id="slot-goal" class="bg-obsidian border ${same ? 'border-wowborder' : 'border-amber-700/70'} rounded-xl p-3 space-y-1.5 text-xs" data-goal="${e.id}" data-same="${same}">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Pre-raid goal</div>
@@ -3540,7 +3562,7 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
-                ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-obsidian text-slate-300 border border-wowborder shrink-0">Equip</span>'}
+                ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0" title="This is the plan\'s pick for the slot. Acquired is the separate checkbox above.">IN PLAN</span>' : '<span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-obsidian text-slate-300 border border-wowborder shrink-0">Pick</span>'}
                 ${infoButton(item.id)}
               </div>
             </div>
@@ -3566,7 +3588,7 @@
         </div>
 
         <div class="space-y-2">
-          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Our picks (click to equip)</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Our picks (click to put in the plan)</div>
           ${cards || (twink ? '<div class="text-xs text-slate-400">No picks for this slot and class yet.</div>'
             : `<div id="no-picks-60" class="text-xs text-slate-400">${!isTwink(cid) ? `Our picks are for level-19 twinks; this is a ${MODE_LABEL[modeOf(cid)]} character.` : 'Our picks are for level-19 twinks.'} Use the ranked list below.</div>`)}
         </div>
@@ -3634,7 +3656,7 @@
             <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${tierChip(it)}${profChip(it)}${it.set ? specChip(it, cid) : ''}</div>
             <div class="text-[11px] text-slate-400 truncate">iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${isEq ? '' : '· ' + (deltaChips(it, current, ch.class) || 'no change on key stats')}</div>
           </div>
-          ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : ''}
+          ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0" title="This is the plan\'s pick for the slot. Acquired is the separate checkbox above.">IN PLAN</span>' : ''}
           ${infoButton(it.id)}
         </div>`;
       }).join('') + (list.length > slotShown
@@ -3939,7 +3961,7 @@
       const total = pool.length;
       const gotCount = pool.filter(i => state.obtained[i.id]).length;
       const pct = total ? Math.round((gotCount / total) * 100) : 0;
-      document.getElementById('checklist-progress-text').textContent = `${gotCount} / ${total} Obtained (${pct}%)`;
+      document.getElementById('checklist-progress-text').textContent = `${gotCount} / ${total} Acquired (${pct}%)`;
       document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
 
       const filtered = pool.filter(item => {
@@ -3964,7 +3986,7 @@
         return `
           <tr onmouseenter="showTooltip(event, '${item.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()" class="hover:bg-slatecard/80 transition">
             <td class="py-2 px-3 text-center">
-              <label class="tap-box"><input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" aria-label="Looted ${esc(item.name)}" class="accent-amber-500 w-4 h-4 cursor-pointer" /></label>
+              <label class="tap-box"><input type="checkbox" ${got ? 'checked' : ''} onchange="toggleObtained('${item.id}')" aria-label="Acquired ${esc(item.name)}" class="accent-emerald-500 w-4 h-4 cursor-pointer" /></label>
             </td>
             <td class="py-2 px-3">
               <div class="flex items-center gap-2">
@@ -4077,7 +4099,7 @@
         : '') || '<div class="p-6 text-center text-xs text-slate-400">No items match. Try fewer filters.</div>';
     }
 
-    /* ---- Item panel: full stats plus "Equip on", "Looted" and a Wowhead link ---- */
+    /* ---- Item panel: full stats plus "Equip on", "Acquired" and a Wowhead link ---- */
     function openItemPanel(id) {
       const item = getItem(id);
       if (!item) return;
@@ -4101,7 +4123,7 @@
                  ${editable ? `Equip on ${esc(charName(cid))} (${SLOTS[target].label})` : `${esc(charName(cid))} is read-only for you`}</button>`
             : `<p class="text-xs text-slate-400">${esc(charName(cid))} (${esc(ch.raceClass)}) can't wear this at level ${planLevel(cid)}.</p>`) : ''}
           <div class="flex gap-2">
-            ${ch && editable ? `<button type="button" onclick="toggleObtained('${item.id}'); openItemPanel('${item.id}')" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-200 hover:border-wowgold">${got ? '✓ Looted' : 'Mark looted'}</button>` : ''}
+            ${ch && editable ? `<button type="button" onclick="toggleObtained('${item.id}'); openItemPanel('${item.id}')" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-200 hover:border-wowgold">${got ? '✓ Acquired' : 'Mark acquired'}</button>` : ''}
             ${link ? `<a href="${link}" target="_blank" rel="noopener noreferrer" class="flex-1 px-3 py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-200 hover:border-wowgold text-center">Wowhead ↗</a>` : ''}
           </div>
         </div>`;
@@ -4286,7 +4308,7 @@
             ${specOf(ch.class, ch.spec) ? `<span class="chip text-wowgold border-wowgold/50">${esc(specOf(ch.class, ch.spec).name)}${specOf(ch.class, ch.offspec) ? ' / ' + esc(specOf(ch.class, ch.offspec).name) : ''}</span>` : ''}
             ${ch.profile ? `<span class="chip">${esc(ch.profile)}</span>` : ''}
             <span class="chip">${s.filled} of 19 slots</span>
-            <span class="chip">${looted} looted</span>
+            <span class="chip">${looted} acquired</span>
           </div>
           <div class="w-full h-1.5 rounded-full bg-obsidian overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(s.filled / 19 * 100)}%;background:${color}"></div></div>
           <div class="text-[11px] text-slate-500 truncate">${esc(ownerLine(id))}${canEdit(id) ? '' : ' · read-only for you'}</div>

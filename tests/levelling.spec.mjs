@@ -103,7 +103,7 @@ test('a Main sees our picks\' items in the slot list and equips them under the p
   await page.locator('#slot-q').fill('Blackened Defias');
   const row = page.locator('#slot-all-list [onclick^="equipItem"]', { hasText: 'Blackened Defias Armor' });
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText('EQUIPPED');   // the fixture's plan already has it, stored as the pick key
+  await expect(row).toContainText('IN PLAN');   // the fixture's plan already has it, stored as the pick key
   await page.evaluate(() => { state.equipped.warrior.chest = ''; renderAll(); });
   await row.click();
   expect(await page.evaluate(() => state.equipped.warrior.chest)).toBe('blackened_defias_armor');

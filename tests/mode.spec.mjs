@@ -65,7 +65,6 @@ test('worn vs plan: an import records what is worn; Gear marks each slot and ado
 
   await page.locator('#btn-import-game').click();
   await page.locator('#import-text').fill(pex(warriorExport(ids)));
-  await page.locator('#import-check').click();
   await page.locator('#import-apply').click();
 
   // One upsert of worn_item for all 19 slots: ids for what we know, the client id for what we don't, '' for empty.
@@ -125,7 +124,6 @@ test('import: a Main takes the game\'s level (ticked); Undo restores it and the 
   await page.locator('#btn-import-game').click();
   await page.locator('#import-text').fill(pex(warriorExport(ids, {
     character: { name: 'Brisket', class: 'WARRIOR', className: 'Warrior', raceName: 'Tauren', level: 22 } })));
-  await page.locator('#import-check').click();
   await expect(page.locator('#import-level')).toBeChecked();
   await page.locator('#import-apply').click();
   await expect(page.locator('#toast')).toContainText('level set to 22');
@@ -144,7 +142,6 @@ test('import: a Twink is offered the game\'s level but it is not ticked', async 
   await page.locator('#btn-import-game').click();
   await page.locator('#import-text').fill(pex(warriorExport(ids, {
     character: { name: 'Brisket', class: 'WARRIOR', className: 'Warrior', raceName: 'Tauren', level: 18 } })));
-  await page.locator('#import-check').click();
   await expect(page.locator('#import-level')).not.toBeChecked();
   await page.locator('#import-apply').click();
   expect(await page.evaluate(() => state.levels.warrior)).toBe(19);

@@ -54,7 +54,7 @@ test('realtime: a change from another member re-renders the page', async ({ page
   await pickCharacter(page, 'priest');
   await page.evaluate(() => window.__FAKE_SB__.emit('slots', { new: { char_id: 'priest', slot: 'head', equipped_item: 'pristine_circlet', enchant: 'none' } }));
   await expect(page.locator('#inspector-body').locator('div', { hasText: /^\s*Pristine Circlet/ }).first()).toBeVisible();
-  await expect(page.locator('#inspector-body')).toContainText('EQUIPPED');
+  await expect(page.locator('#inspector-body')).toContainText('IN PLAN');
 });
 
 test('escaping: hostile names render as text, never as markup', async ({ page }) => {
