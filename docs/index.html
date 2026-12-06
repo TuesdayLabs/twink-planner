@@ -441,6 +441,12 @@
                 <label for="char-offspec">Off-spec</label>
                 <select id="char-offspec" onchange="setSpec('offspec', this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
               </span>
+              <!-- P-64: two primary professions; the slot lists then offer the gear only they can make or wear -->
+              <span id="char-prof-row" class="inline-flex flex-wrap items-center justify-center gap-1.5 min-w-0 max-w-full"title="Your two primary professions. The slot lists then show gear only they can make or wear (bind-on-pickup crafts, Engineering goggles), up to the skill your level allows. Fishing, First Aid and Cooking anyone can learn, so their gear always shows. Saved on this device.">
+                <label for="char-prof1">Professions</label>
+                <select id="char-prof1" onchange="setProf(0, this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
+                <select id="char-prof2" aria-label="Second profession" onchange="setProf(1, this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
+              </span>
             </div>
           </div>
 
@@ -1631,6 +1637,7 @@
         for (const k of ['heal', 'sp', 'mp5']) if (!stats[k] && it.stats[k]) { stats[k] = it.stats[k]; it.draftOnly.push(k); }
         Object.assign(it, {
           genId: g.genId, icon: g.icon, quality: g.quality, ilvl: g.ilvl, reqLevel: g.reqLevel, binding: g.binding,
+          bind: g.bind, skill: g.skill,   // P-64: so a pick shows the profession it needs
           armorType: g.armorType, isTwoHand: g.isTwoHand, inv: g.inv, slots: g.slots, usable: g.usable,
           stats, effects: g.effects, dmg: g.dmg, speed: g.speed, sources: g.sources, labels: g.labels,
           equipText: '', useText: '', obtainable: true,
@@ -1648,8 +1655,11 @@
 
     // Each file loads on its own: one that fails leaves its part of the page on the draft, labelled so.
     async function loadInventory() {
-      const [items, ench, dung, cons, specs] = await Promise.allSettled(
-        ['items.json', 'enchants.json', 'dungeons.json', 'consumables.json', 'specs.json'].map(fetchData));
+      const [items, ench, dung, cons, specs, recs] = await Promise.allSettled(
+        ['items.json', 'enchants.json', 'dungeons.json', 'consumables.json', 'specs.json', 'recipes.json'].map(fetchData));
+      // Without recipes, only skill-to-wear gear is gated by profession; bind-on-pickup crafts show for everyone.
+      if (recs.status === 'fulfilled') applyRecipeData(recs.value);
+      else console.warn('Recipe data did not load; crafted gear is not gated by profession.', recs.reason);
       if (specs.status === 'fulfilled') SPECS = specs.value.classes || null;
       else console.warn('Spec data did not load; lists rank by class.', specs.reason);
       if (items.status === 'fulfilled') {
@@ -2031,9 +2041,66 @@
     function reachableFor(item, cid, lvl = planLevel(cid)) {
       if (item.obtainable) return true;
       if (item.unreachable !== 'high') return false;
+      if (craftOf(item)) return true;   // a recipe makes it, so a crafter can get it; profOk decides who (P-64)
       if (modeOf(cid) === 'twink' && lvl <= 19) return false;
       return lvl >= 60 || (item.ilvl || 0) <= lvl + 5;
     }
+
+    /* ---------------- Professions (P-64, docs/data/recipes.json) ----------------
+       Some gear only a profession can have: items that need a skill to wear (Engineering goggles, Fishing hats)
+       and bind-on-pickup crafts (Forever's Veteran's and Brawler's sets), which only their maker can wear.
+       A character's two primary professions are a view setting saved on this device. Fishing, First Aid and
+       Cooking anyone can learn, so their gear is always offered. A crafted piece counts once its recipe's yellow
+       skill is within the level's cap: the skill needed to learn a recipe isn't in client data, and it is never
+       above yellow, so this can hide a recipe learnable a little earlier but never offers one out of reach. */
+    const PRIMARY_PROFS = ['Alchemy', 'Blacksmithing', 'Enchanting', 'Engineering', 'Herbalism', 'Leatherworking', 'Mining', 'Skinning', 'Tailoring'];
+    const SECONDARY_PROFS = ['Cooking', 'First Aid', 'Fishing'];
+    let RECIPE_BY_ITEM = null;   // client item id (number) -> recipes that make it, lowest yellow first
+    let profsByChar = {};        // char id -> up to two primary professions (saved on this device)
+    let slotProfOnly = false;    // slot list: only gear a profession makes or gates
+    const profsOf = cid => profsByChar[cid] || [];
+    // Skill cap by level: Journeyman needs 10, Expert 20 (research/professions.md), Artisan 35 (Classic rule).
+    const profCap = lvl => lvl < 10 ? 75 : lvl < 20 ? 150 : lvl < 35 ? 225 : 300;
+    function applyRecipeData(j) {
+      const m = new Map();
+      for (const r of j.recipes || []) if (r.item != null) (m.get(r.item) || m.set(r.item, []).get(r.item)).push(r);
+      m.forEach(list => list.sort((a, b) => a.yellow - b.yellow));
+      RECIPE_BY_ITEM = m;
+    }
+    const craftOf = it => (RECIPE_BY_ITEM && it && it.genId != null && RECIPE_BY_ITEM.get(it.genId)) || null;
+    // The profession an item needs, or null: a skill to wear it, or a bind-on-pickup craft with no other source.
+    function profNeed(it) {
+      if (it.skill && it.skill.name) return { prof: it.skill.name, rank: it.skill.rank || 1, kind: 'wear' };
+      const rs = craftOf(it);
+      if (rs && it.bind === 'BoP' && !(it.sources || []).length) return { prof: rs[0].profession, rank: rs[0].yellow, kind: 'craft' };
+      return null;
+    }
+    function profOk(it, cid, lvl = planLevel(cid)) {
+      const n = profNeed(it);
+      if (!n) return true;
+      if (n.rank > profCap(lvl)) return false;
+      return SECONDARY_PROFS.includes(n.prof) || profsOf(cid).includes(n.prof);
+    }
+    function profChip(it) {
+      const n = profNeed(it);
+      if (n) {
+        const why = n.kind === 'wear' ? `Needs ${n.prof} ${n.rank} to wear`
+          : `Bind on pickup: only someone with ${n.prof} can make it and wear it (the recipe turns yellow at ${n.rank})`;
+        return `<span class="chip prof-chip text-sky-300 border-sky-700/60" data-prof="${esc(n.prof)}" title="${esc(why)}">${esc(n.prof)} ${n.rank}</span>`;
+      }
+      const rs = craftOf(it);
+      return rs ? `<span class="chip craft-chip text-slate-400" data-craft="${esc(rs[0].profession)}" title="Made by ${esc(rs[0].profession)} (yellow at ${rs[0].yellow}); not bind on pickup, so anyone can buy it">Crafted</span>` : '';
+    }
+    function setProf(i, v) {
+      const c = state.char;
+      const arr = [...profsOf(c)];
+      arr[i] = PRIMARY_PROFS.includes(v) ? v : null;
+      if (arr[i] && arr[1 - i] === arr[i]) arr[1 - i] = null;   // the same profession twice: the other steps aside
+      const clean = [arr[0] || null, arr[1] || null];
+      if (clean.some(Boolean)) profsByChar[c] = clean; else delete profsByChar[c];
+      saveLocal(); renderAll();
+    }
+    function setSlotProfOnly(on) { slotProfOnly = !!on; slotShown = 20; renderSlotAll(); }
 
     /* Icons: Blizzard's own icon server (render.worldofwarcraft.com), the one its armory uses. Names come from
        client data (data/README.md A6). A name the server doesn't have falls back to the question mark. */
@@ -2082,12 +2149,21 @@
         if (!SLOTS[state.selectedSlot]) state.selectedSlot = 'head';
         if (!DUNGEONS[state.dungeon]) state.dungeon = 'dm';
         if (p.buffs) state.buffs = { ...state.buffs, ...p.buffs };
+        // P-64: two primary professions per character id; anything else in the save is dropped.
+        if (p.profs && typeof p.profs === 'object') {
+          for (const [id, arr] of Object.entries(p.profs)) {
+            if (!Array.isArray(arr)) continue;
+            const clean = [0, 1].map(i => PRIMARY_PROFS.includes(arr[i]) ? arr[i] : null);
+            if (clean[0] && clean[0] === clean[1]) clean[1] = null;
+            if (clean.some(Boolean)) profsByChar[id] = clean;
+          }
+        }
       } catch (e) { console.warn('Local prefs load failed:', e); }
     }
 
     function saveLocal() {
       const { char, view, selectedSlot, dungeon, buffs } = state;
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, buffs })); } catch (e) {}
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, buffs, profs: profsByChar })); } catch (e) {}
     }
 
     /* ---------------- Supabase: config, auth, load, live updates, writes ---------------- */
@@ -2978,6 +3054,7 @@
         <div class="space-y-0.5">${lines.join('')}</div>
         ${enchantLine}
         <div class="text-slate-300 mt-1.5 text-[11px]">Requires Level ${item.reqLevel ?? '?'}${item.skill ? ` · ${esc(item.skill.name)} (${item.skill.rank})` : ''}</div>
+        ${craftOf(item) ? `<div class="text-sky-300 text-[11px]" data-made-by>Made by ${[...new Set(craftOf(item).map(r => `${esc(r.profession)} (yellow at ${r.yellow})`))].join(' or ')}${item.bind === 'BoP' ? ': bind on pickup, so only the crafter can wear it' : ''}</div>` : ''}
         <div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[11px] space-y-0.5">
           <div class="text-wowgoldlight font-medium" data-source>Source: ${esc(src)}${label ? ` <span class="text-slate-400">(${esc(label.status)})</span>`
             : item.sourceDraft ? ' <span class="text-amber-300/80">(draft)</span>' : ''}</div>
@@ -3134,12 +3211,12 @@
     function levellingRows(cid) {
       const lvl = planLevel(cid), top = lvl + LOOKAHEAD, eq = state.equipped[cid] || {};
       const score = it => rankScore(it, cid);
-      const pool = [...INV.values()].filter(it => QUALITY_RANK[it.quality] >= 1 && reachableFor(it, cid, top));
+      const pool = [...INV.values()].filter(it => QUALITY_RANK[it.quality] >= 1 && reachableFor(it, cid, top) && profOk(it, cid, top));
       const usedInPair = {};
       return Object.keys(SLOTS).filter(s => s !== 'shirt' && s !== 'tabard').map(slot => {
         const fam = slot.replace(/[12]$/, ''), taken = PAIR[slot] ? usedInPair[fam] : null;
         const fits = pool.filter(it => fitsSlot(it, slot) && canWear(it, cid, slot, top) && !(taken && it.unique && it.id === taken));
-        const wearNow = it => canWear(it, cid, slot, lvl) && reachableFor(it, cid, lvl);
+        const wearNow = it => canWear(it, cid, slot, lvl) && reachableFor(it, cid, lvl) && profOk(it, cid, lvl);
         const now = fits.filter(it => wearNow(it) && it.id !== taken).sort((a, b) => score(b) - score(a)).slice(0, 3);
         if (PAIR[slot] && now[0]) usedInPair[fam] = now[0].id;
         const plan = getItem(eq[slot]);
@@ -3148,7 +3225,7 @@
         for (const it of fits) {
           if (wearNow(it) || score(it) <= bar || (coming && score(it) <= score(coming.item))) continue;
           let at = lvl + 1;
-          while (at <= top && !(canWear(it, cid, slot, at) && reachableFor(it, cid, at))) at++;
+          while (at <= top && !(canWear(it, cid, slot, at) && reachableFor(it, cid, at) && profOk(it, cid, at))) at++;
           if (at <= top) coming = { item: it, at };
         }
         return { slot, now, coming, plan: eq[slot] || '' };
@@ -3268,6 +3345,14 @@
       if (document.activeElement !== specSel) specSel.innerHTML = specOpts(char.spec, 'None');
       if (document.activeElement !== offSel) offSel.innerHTML = specOpts(char.offspec, 'None');
       specSel.disabled = offSel.disabled = !canEdit(state.char) || !specList(char.class).length;
+      // Professions are a view setting kept on this device, so anyone can set them for any character.
+      const profs = profsOf(state.char);
+      const profOpts = cur => '<option value="">None</option>' + PRIMARY_PROFS
+        .map(p => `<option value="${esc(p)}" ${p === cur ? 'selected' : ''}>${esc(p)}</option>`).join('');
+      ['char-prof1', 'char-prof2'].forEach((id, i) => {
+        const sel = document.getElementById(id);
+        if (document.activeElement !== sel) sel.innerHTML = profOpts(profs[i] || '');
+      });
 
       document.getElementById('stage-backdrop').innerHTML =
         `<div class="w-full h-full" style="background: radial-gradient(circle at 50% 30%, ${color}30 0%, #0b0c10 72%)"></div>`;
@@ -3460,7 +3545,7 @@
               </div>
             </div>
             <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-slate-800/80 text-[11px]">
-              <div class="flex items-center gap-2 flex-wrap">${xpTag(item)} ${item.unverified ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800">Unverified</span>' : ''} ${isEq ? '' : deltaChips(item, currentItem, ch.class)}</div>
+              <div class="flex items-center gap-2 flex-wrap">${xpTag(item)} ${profChip(item)}${profNeed(item) && !profOk(item, cid) ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800" data-not-your-prof>Not your profession</span>' : ''} ${item.unverified ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800">Unverified</span>' : ''} ${isEq ? '' : deltaChips(item, currentItem, ch.class)}</div>
               <span class="text-slate-400 shrink-0">Req ${item.reqLevel}</span>
             </div>
           </div>
@@ -3495,6 +3580,11 @@
             ${rankFor}
             <span class="text-[10px] text-slate-500">rough stat weights</span>
           </div>
+          <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 cursor-pointer">
+            <input id="slot-prof-only" type="checkbox" ${slotProfOnly ? 'checked' : ''} onchange="setSlotProfOnly(this.checked)" class="accent-amber-500" />
+            Crafted or profession gear only
+          </label>
+          <p id="slot-prof-note" class="text-[11px] text-slate-400"></p>
           <input id="slot-q" type="search" autocomplete="off" aria-label="Filter items for this slot" placeholder="Filter by name…" value="${esc(slotQuery)}"
             oninput="slotQuery = this.value; slotShown = 20; renderSlotAll()"
             class="w-full bg-obsidian border border-wowborder rounded-lg px-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
@@ -3518,10 +3608,20 @@
       // A twink sees our picks above, so their client copies stay out of this list; a Main has no picks section,
       // so they're listed here and equipped under the pick's key (P-53).
       const twinkPicks = modeOf(cid) === 'twink' && planLevel(cid) <= 19;
-      const list = [...INV.values()].filter(it => !(twinkPicks && DRAFT_BY_GEN.has(it.genId)) && reachableFor(it, cid) &&
+      // Everything that fits before the profession check (P-64), so the gear a profession would add can be counted.
+      const fitting = [...INV.values()].filter(it => !(twinkPicks && DRAFT_BY_GEN.has(it.genId)) && reachableFor(it, cid) &&
           (cosmetic || QUALITY_RANK[it.quality] >= 1) && fitsSlot(it, slotKey) && canWear(it, cid, slotKey) &&
-          (!q || it.name.toLowerCase().includes(q)))
-        .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
+          (!q || it.name.toLowerCase().includes(q)) && (!slotProfOnly || profNeed(it) || craftOf(it)));
+      const list = fitting.filter(it => profOk(it, cid)).sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
+      const cap = profCap(planLevel(cid)), byProf = {};
+      fitting.forEach(it => { const n = profNeed(it); if (n && n.rank <= cap && !profOk(it, cid)) byProf[n.prof] = (byProf[n.prof] || 0) + 1; });
+      const profNote = document.getElementById('slot-prof-note');
+      if (profNote) {
+        const parts = Object.entries(byProf).sort((a, b) => b[1] - a[1]).map(([p, n]) => `${esc(p)} ${n}`);
+        profNote.innerHTML = parts.length
+          ? `Not shown: gear only another profession can make or wear (${parts.join(', ')}). Set Professions above to add it.`
+          : profsOf(cid).some(Boolean) ? `Profession gear up to skill ${cap} is included for ${profsOf(cid).filter(Boolean).map(esc).join(' and ')}.` : '';
+      }
       const more60 = INV60 === 'loading' ? ' · loading level 20-60 items…' : INV60 === 'failed' && planLevel(cid) > 19 ? ' · level 20-60 items failed to load' : '';
       document.getElementById('slot-all-count').textContent = `${list.length.toLocaleString()} items${more60}`;
       el.innerHTML = list.slice(0, slotShown).map(it => {
@@ -3531,7 +3631,7 @@
           class="flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-obsidian/70 border-slate-800 hover:border-wowgold/60'}">
           ${itemIcon(it, 32)}
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${tierChip(it)}${it.set ? specChip(it, cid) : ''}</div>
+            <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${tierChip(it)}${profChip(it)}${it.set ? specChip(it, cid) : ''}</div>
             <div class="text-[11px] text-slate-400 truncate">iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${isEq ? '' : '· ' + (deltaChips(it, current, ch.class) || 'no change on key stats')}</div>
           </div>
           ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0">EQUIPPED</span>' : ''}

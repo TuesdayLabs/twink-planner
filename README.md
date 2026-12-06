@@ -34,6 +34,16 @@ notes, and the two spell buffs (camp chair, Fortitude).
   rule (A10) hides; our hand picks are the twinks' kit, so they show only up to 19. The level button is the twink's
   18/19 switch and does nothing at other levels. Base stats (no gear) are known only for the two seeded race-class
   pairs, as draft numbers; any other character shows what gear and buffs add, labelled so.
+- **Professions** (WoW P-64, `recipes.json`): two primary-profession pickers beside Plan as and Spec, saved on
+  this device (not in the database, so friends don't see each other's). Gear only a profession can have, an item
+  that needs a skill to wear (Engineering goggles) or a bind-on-pickup craft (Forever's Veteran's and Brawler's
+  sets), shows in the slot list and the Levelling panel only for that profession and only up to the level's skill
+  cap (150 below 20; A9). Fishing, First Aid and Cooking gear always shows. Each such item carries a
+  "<Profession> <skill>" chip, BoE crafts a "Crafted" chip, and the item panel says what makes it. A "Crafted or
+  profession gear only" box narrows the slot list, and a line counts what other professions would add. Our hand
+  picks stay listed with a "Not your profession" tag when they need one the character lacks. A recipe counts by its
+  yellow skill, since the skill to learn it isn't in client data; recipes cover items up to required level 19, so
+  a Main's level 20-60 crafts aren't gated yet.
 - **Enchants** (`enchants.json`): permanent enchants only (stones, oils and lures are left out), named after the
   recipe or item that applies them with the stats client data gives, since some client names are stale. Weapon
   and off-hand options follow the item in the slot ("2H Weapon" needs a two-hander, "Shield" a shield,
