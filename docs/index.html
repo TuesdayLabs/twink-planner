@@ -441,7 +441,7 @@
                 <label for="char-offspec">Off-spec</label>
                 <select id="char-offspec" onchange="setSpec('offspec', this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
               </span>
-              <!-- P-64: two primary professions; the slot lists then offer the gear only they can make or wear -->
+              <!-- P-65: two primary professions; the slot lists then offer the gear only they can make or wear -->
               <span id="char-prof-row" class="inline-flex flex-wrap items-center justify-center gap-1.5 min-w-0 max-w-full"title="Your two primary professions. The slot lists then show gear only they can make or wear (bind-on-pickup crafts, Engineering goggles), up to the skill your level allows. Fishing, First Aid and Cooking anyone can learn, so their gear always shows. Saved on this device.">
                 <label for="char-prof1">Professions</label>
                 <select id="char-prof1" onchange="setProf(0, this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
@@ -1637,7 +1637,7 @@
         for (const k of ['heal', 'sp', 'mp5']) if (!stats[k] && it.stats[k]) { stats[k] = it.stats[k]; it.draftOnly.push(k); }
         Object.assign(it, {
           genId: g.genId, icon: g.icon, quality: g.quality, ilvl: g.ilvl, reqLevel: g.reqLevel, binding: g.binding,
-          bind: g.bind, skill: g.skill,   // P-64: so a pick shows the profession it needs
+          bind: g.bind, skill: g.skill,   // P-65: so a pick shows the profession it needs
           armorType: g.armorType, isTwoHand: g.isTwoHand, inv: g.inv, slots: g.slots, usable: g.usable,
           stats, effects: g.effects, dmg: g.dmg, speed: g.speed, sources: g.sources, labels: g.labels,
           equipText: '', useText: '', obtainable: true,
@@ -2041,12 +2041,12 @@
     function reachableFor(item, cid, lvl = planLevel(cid)) {
       if (item.obtainable) return true;
       if (item.unreachable !== 'high') return false;
-      if (craftOf(item)) return true;   // a recipe makes it, so a crafter can get it; profOk decides who (P-64)
+      if (craftOf(item)) return true;   // a recipe makes it, so a crafter can get it; profOk decides who (P-65)
       if (modeOf(cid) === 'twink' && lvl <= 19) return false;
       return lvl >= 60 || (item.ilvl || 0) <= lvl + 5;
     }
 
-    /* ---------------- Professions (P-64, docs/data/recipes.json) ----------------
+    /* ---------------- Professions (P-65, docs/data/recipes.json) ----------------
        Some gear only a profession can have: items that need a skill to wear (Engineering goggles, Fishing hats)
        and bind-on-pickup crafts (Forever's Veteran's and Brawler's sets), which only their maker can wear.
        A character's two primary professions are a view setting saved on this device. Fishing, First Aid and
@@ -2149,7 +2149,7 @@
         if (!SLOTS[state.selectedSlot]) state.selectedSlot = 'head';
         if (!DUNGEONS[state.dungeon]) state.dungeon = 'dm';
         if (p.buffs) state.buffs = { ...state.buffs, ...p.buffs };
-        // P-64: two primary professions per character id; anything else in the save is dropped.
+        // P-65: two primary professions per character id; anything else in the save is dropped.
         if (p.profs && typeof p.profs === 'object') {
           for (const [id, arr] of Object.entries(p.profs)) {
             if (!Array.isArray(arr)) continue;
@@ -3608,7 +3608,7 @@
       // A twink sees our picks above, so their client copies stay out of this list; a Main has no picks section,
       // so they're listed here and equipped under the pick's key (P-53).
       const twinkPicks = modeOf(cid) === 'twink' && planLevel(cid) <= 19;
-      // Everything that fits before the profession check (P-64), so the gear a profession would add can be counted.
+      // Everything that fits before the profession check (P-65), so the gear a profession would add can be counted.
       const fitting = [...INV.values()].filter(it => !(twinkPicks && DRAFT_BY_GEN.has(it.genId)) && reachableFor(it, cid) &&
           (cosmetic || QUALITY_RANK[it.quality] >= 1) && fitsSlot(it, slotKey) && canWear(it, cid, slotKey) &&
           (!q || it.name.toLowerCase().includes(q)) && (!slotProfOnly || profNeed(it) || craftOf(it)));

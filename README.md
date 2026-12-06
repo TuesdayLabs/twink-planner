@@ -34,7 +34,7 @@ notes, and the two spell buffs (camp chair, Fortitude).
   rule (A10) hides; our hand picks are the twinks' kit, so they show only up to 19. The level button is the twink's
   18/19 switch and does nothing at other levels. Base stats (no gear) are known only for the two seeded race-class
   pairs, as draft numbers; any other character shows what gear and buffs add, labelled so.
-- **Professions** (WoW P-64, `recipes.json`): two primary-profession pickers beside Plan as and Spec, saved on
+- **Professions** (WoW P-65, `recipes.json`): two primary-profession pickers beside Plan as and Spec, saved on
   this device (not in the database, so friends don't see each other's). Gear only a profession can have, an item
   that needs a skill to wear (Engineering goggles) or a bind-on-pickup craft (Forever's Veteran's and Brawler's
   sets), shows in the slot list and the Levelling panel only for that profession and only up to the level's skill

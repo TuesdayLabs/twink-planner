@@ -1,4 +1,4 @@
-// Professions (WoW P-64, 2026-12-05): two primary professions per character, set in the Gear header beside
+// Professions (WoW P-65, 2026-12-05): two primary professions per character, set in the Gear header beside
 // Plan as and Spec and kept on this device. Gear only a profession can have (a skill to wear it, or a
 // bind-on-pickup craft from docs/data/recipes.json) is offered only to that profession, up to the skill cap
 // for the level (150 below 20). Fishing, First Aid and Cooking gear always shows.
