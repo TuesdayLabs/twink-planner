@@ -538,12 +538,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <h2 class="font-serif text-lg font-bold text-wowgold">Dungeons</h2>
-            <p class="text-xs text-slate-400">Pick a dungeon to see where your picks drop, what you've already got, and every boss drop.</p>
-          </div>
-          <!-- This character / everyone -->
-          <div class="flex items-center gap-1 bg-obsidian p-1 rounded-lg border border-wowborder self-start md:self-auto min-w-0">
-            <button id="btn-dmode-char" type="button" onclick="setDungeonMode('char')" class="px-2.5 py-1 rounded text-xs font-semibold transition min-w-0"><span id="dmode-char-label" class="block truncate max-w-[12rem]">This character</span></button>
-            <button id="btn-dmode-all" type="button" onclick="setDungeonMode('all')" class="px-2.5 py-1 rounded text-xs font-semibold transition">Everyone</button>
+            <p class="text-xs text-slate-400">For the character selected at the top: where their picks drop, what they've already got, and every boss drop they can wear.</p>
           </div>
         </div>
         <div id="dungeon-pills" class="flex flex-wrap gap-2"></div>
@@ -2064,7 +2059,6 @@
       view: 'home',
       selectedSlot: 'head',
       dungeon: 'dm',
-      dungeonMode: 'char',
       buffs: { campChair: true, fort: true, rumsey: false, elixirFort: false },
       names: {},
       levels: {},
@@ -2081,20 +2075,19 @@
     function loadLocal() {
       try {
         const p = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}');
-        ['char', 'view', 'selectedSlot', 'dungeon', 'dungeonMode'].forEach(k => { if (typeof p[k] === 'string') state[k] = p[k]; });
+        ['char', 'view', 'selectedSlot', 'dungeon'].forEach(k => { if (typeof p[k] === 'string') state[k] = p[k]; });
         wantedChar = state.char;   // may be a build the database hasn't sent yet; loadShared picks it up
         if (!CHARACTERS[state.char]) state.char = defaultCharId();
         if (!VIEWS.includes(state.view)) state.view = 'home';
         if (!SLOTS[state.selectedSlot]) state.selectedSlot = 'head';
         if (!DUNGEONS[state.dungeon]) state.dungeon = 'dm';
-        state.dungeonMode = ['all', 'duo'].includes(state.dungeonMode) ? 'all' : 'char';   // older saves: 'priest', 'warrior', 'duo'
         if (p.buffs) state.buffs = { ...state.buffs, ...p.buffs };
       } catch (e) { console.warn('Local prefs load failed:', e); }
     }
 
     function saveLocal() {
-      const { char, view, selectedSlot, dungeon, dungeonMode, buffs } = state;
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, dungeonMode, buffs })); } catch (e) {}
+      const { char, view, selectedSlot, dungeon, buffs } = state;
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, buffs })); } catch (e) {}
     }
 
     /* ---------------- Supabase: config, auth, load, live updates, writes ---------------- */
@@ -3584,14 +3577,14 @@
        7. RENDER: DUNGEON RUNNER & CHECKLIST
        ========================================================================= */
 
-    // Which of the group's characters can wear this item (for the "Everyone" view).
+    // Which of the group's characters can wear this item (for the list shown when no character is selected).
     function wearersOf(item) {
       return sortedCharIds().filter(id => canWear(item, id));
     }
     function wearerChips(item) {
       const ids = wearersOf(item);
       if (!ids.length) return '<span class="chip text-slate-500">nobody in the group</span>';
-      const shown = ids.slice(0, 3).map(id => `<span class="chip" style="color:${CLASSES[CHARACTERS[id].class].color}">${esc(charName(id))}</span>`).join('');
+      const shown = '<span class="text-[10px] text-slate-500">Can wear:</span>' + ids.slice(0, 3).map(id => `<span class="chip" style="color:${CLASSES[CHARACTERS[id].class].color}">${esc(charName(id))}</span>`).join('');
       return shown + (ids.length > 3 ? `<span class="chip">+${ids.length - 3}</span>` : '');
     }
 
@@ -3643,16 +3636,8 @@
     }
 
     function renderDungeonRunner() {
-      const hasChar = !!CHARACTERS[state.char];
-      const mode = hasChar ? state.dungeonMode : 'all';
-      document.getElementById('dmode-char-label').textContent = hasChar ? 'For ' + charName(state.char) : 'This character';
-      ['char', 'all'].forEach(m => {
-        const btn = document.getElementById(`btn-dmode-${m}`);
-        btn.setAttribute('aria-pressed', String(mode === m));
-        btn.className = (mode === m
-          ? 'px-2.5 py-1 rounded text-xs font-semibold bg-wowgold text-obsidian transition'
-          : 'px-2.5 py-1 rounded text-xs font-semibold text-slate-300 hover:text-white transition') + ' min-w-0';
-      });
+      // The page follows the character selected at the top; the full list is only for when there is none.
+      const mode = CHARACTERS[state.char] ? 'char' : 'all';
 
       // For one character, each pill counts the picks still to get there.
       const need = d => mode === 'char' ? picksIn(d, state.char).filter(p => !state.obtained[p.item.id]).length : 0;
@@ -4256,7 +4241,6 @@
     function selectSlot(s) { state.selectedSlot = s; slotQuery = ''; slotShown = 20; saveLocal(); renderPaperdoll(); }
     function toggleBuff(b) { state.buffs[b] = !state.buffs[b]; saveLocal(); renderPaperdoll(); }
     function selectDungeon(d) { state.dungeon = d; saveLocal(); renderDungeonRunner(); }
-    function setDungeonMode(m) { state.dungeonMode = m; saveLocal(); renderDungeonRunner(); }
 
     // Shared changes: update the screen at once, then save; the other player sees it live.
     // Each one checks canEdit first so a read-only viewer gets a clear message

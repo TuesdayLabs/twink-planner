@@ -86,14 +86,20 @@ test("someone else's character: picks and acquired state show, nothing is editab
   await expect(page.getByTestId('boss-drops').getByRole('button', { name: /^Pick/ })).toHaveCount(0);
 });
 
-test('Everyone still lists every drop with who can wear it', async ({ page }) => {
+test('the page follows the character selected at the top: no Everyone view, no other characters', async ({ page }) => {
   await openPlanner(page, SCENARIOS.member);
+  await pickCharacter(page, 'priest');
   await openView(page, 'dungeon');
   await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
-  await page.locator('#btn-dmode-all').click();
-  await expect(page.getByTestId('dungeon-picks')).toHaveCount(0);
-  await expect(page.locator('#dungeon-content')).toContainText('Golemguard Chest');
-  await expect(page.locator('#dungeon-content')).toContainText('Dark Ritual Leggings');
-  // Read-only: acquired is marked in a character's own view, not here.
-  await expect(page.locator('#dungeon-content input[type="checkbox"]')).toHaveCount(0);
+  await expect(page.locator('#btn-dmode-all')).toHaveCount(0);
+  const content = page.locator('#dungeon-content'), picks = page.getByTestId('dungeon-picks');
+  await expect(picks).toContainText("Pastor Bedtime's picks from The Deadmines");
+  await expect(picks).toContainText('Dark Ritual Leggings');
+  await expect(content).not.toContainText('Tauren Warrior');   // nobody else's name or chips
+
+  await pickCharacter(page, 'warrior');
+  await expect(picks).toContainText("Tauren Warrior's picks from The Deadmines");
+  await expect(picks).toContainText('Cruel Barb');
+  await expect(picks).not.toContainText('Dark Ritual Leggings');   // the priest's pick, not the warrior's
+  await expect(content).not.toContainText('Pastor Bedtime');
 });

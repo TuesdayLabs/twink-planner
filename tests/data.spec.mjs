@@ -111,7 +111,6 @@ test('dungeons: bands and boss names from client data; new dungeons and sourced 
   await expect(pills.getByRole('button', { name: /Hall of Thanes/ })).toContainText('(13–20)');
   await pills.getByRole('button', { name: /Wailing Caverns/ }).click();
   await expect(page.getByTestId('game-bosses')).toContainText('Mutanus the Devourer');
-  await page.locator('#btn-dmode-all').click();
   await expect(page.getByTestId('sourced-card')).toContainText('Feyscale Cloak');
   await expect(page.getByTestId('sourced-card')).toContainText("Skum's Bucket");
   await pills.getByRole('button', { name: /Ruins of Lordaeron/ }).click();
