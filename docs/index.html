@@ -2917,7 +2917,13 @@
 
     // Tooltip text for any item (pick or client item). Names, numbers and texts come from our data files.
     const PRIMARY = [['stam', 'Stamina'], ['int', 'Intellect'], ['str', 'Strength'], ['agi', 'Agility'], ['spi', 'Spirit']];
-    const SKIP_IN_LIST = new Set(['armor', 'stam', 'int', 'str', 'agi', 'spi', 'heal', 'sp', 'mp5']);
+    // Rating stats show as green Equip lines, in Forever's own words (client GlobalStrings ITEM_MOD_*, build 1.60.1.71309).
+    const EQUIP_STAT = { def_rating: 'Increases defense skill by', dodge_rating: 'Increases your dodge by',
+      parry_rating: 'Increases your parry by', block_rating: 'Increases your shield block by', hit_rating: 'Increases your hit by',
+      crit_rating: 'Increases your critical strike by', resilience: 'Increases your PvP resilience by',
+      haste_rating: 'Increases your haste by', expertise: 'Increases your expertise by', spell_pen: 'Increases spell piercing by',
+      block_value: 'Increases the block value of your shield by' };
+    const SKIP_IN_LIST = new Set(['armor', 'stam', 'int', 'str', 'agi', 'spi', 'heal', 'sp', 'mp5', ...Object.keys(EQUIP_STAT)]);
     const slotLabel = item => {
       const s = item.slot || '';
       if (item.inv === 'two-hand') return 'Two-Hand';
@@ -2944,6 +2950,7 @@
       if (st.heal) lines.push(`<div class="text-wowEnchant">Equip: Increases healing done by spells by up to ${st.heal}.${draftTag('heal')}</div>`);
       if (st.sp) lines.push(`<div class="text-wowEnchant">Equip: Increases damage done by spells by up to ${st.sp}.${draftTag('sp')}</div>`);
       if (st.mp5) lines.push(`<div class="text-wowEnchant">Equip: Restores ${st.mp5} mana per 5 sec.${draftTag('mp5')}</div>`);
+      Object.entries(EQUIP_STAT).forEach(([k, s]) => { if (st[k]) lines.push(`<div class="text-wowEnchant">Equip: ${s} ${st[k]}.</div>`); });
       const TRIGGER = { use: 'Use', learn: 'Use', 'chance on hit': 'Chance on hit', equip: 'Equip' };
       (item.effects || []).forEach(e => lines.push(`<div class="text-wowEnchant">${TRIGGER[e.trigger] || 'Equip'}: ${esc(e.text || e.name)}${e.text_incomplete ? ' <span class="text-slate-400">(text incomplete in client data)</span>' : ''}</div>`));
       if (item.equipText) lines.push(`<div class="text-wowEnchant">${esc(item.equipText)}</div>`);

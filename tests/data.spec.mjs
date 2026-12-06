@@ -141,3 +141,12 @@ test('buffs read item values from consumables.json; picks without a sourced fact
   expect(apron).toContain('Shadowfang Keep — Razorclaw the Butcher');
   expect(apron).toContain('(corroborated)');
 });
+
+test('rating stats read as Forever words them: a green Equip line, never a data key', async ({ page }) => {
+  await gearFor(page, SCENARIOS.member, 'priest');
+  // Guard's Gloves (250509): +3 defense, ItemModType 12. Client GlobalStrings: "Increases defense skill by %s."
+  await page.waitForFunction(() => getItem('250509'));   // items.json loads after the page opens
+  const tip = await page.evaluate(() => tooltipHTML(getItem('250509')));
+  expect(tip).toContain('Equip: Increases defense skill by 3.');
+  expect(tip).not.toMatch(/ItemModType|def_rating|not checked/);
+});
