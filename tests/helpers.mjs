@@ -49,7 +49,7 @@ export const SCENARIOS = {
 };
 
 /** Route the supabase-js import to the fake, block the real project, seed fixtures, open the page. */
-export async function openPlanner(page, scenario, { waitFor = 'planner' } = {}) {
+export async function openPlanner(page, scenario, { waitFor = 'planner', url = '/' } = {}) {
   const errors = [];
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', e => errors.push(String(e)));
@@ -65,7 +65,7 @@ export async function openPlanner(page, scenario, { waitFor = 'planner' } = {}) 
 
   const seed = typeof scenario === 'function' ? scenario() : scenario;
   await page.addInitScript(s => { window.__FAKE_SB__ = s; }, seed);
-  await page.goto('/');
+  await page.goto(url);
   if (waitFor === 'planner') await page.locator('#login-overlay').waitFor({ state: 'hidden' });
   return { errors };
 }

@@ -4,8 +4,8 @@
   "hotfix_build": "1.60.1.71309",
   "source": "facts",
   "generator": "scripts/build-inventory.py",
-  "generated": "2026-12-06",
-  "facts_checked": "2026-12-06",
+  "generated": "2026-12-07",
+  "facts_checked": "2026-12-07",
   "what": "Blizzard hotfixes that change items, recipes or rules the planner uses, newest first, from the fact store (apps/twink-planner/data/facts.jsonl, kind hotfix). 'rule' holds machine-readable values (multipliers, caps); each entry's label carries its Blizzard source.",
   "hotfixes": [
     {

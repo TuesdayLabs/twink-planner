@@ -40,7 +40,10 @@ test('the drop list says it is partial and names the bosses with no recorded dro
   await pickCharacter(page, 'warrior');
   await openView(page, 'dungeon');
   const content = page.locator('#dungeon-content');
-  for (const [pill, gap] of [[/Deadmines/, ['Miner Johnson', 'Cookie']], [/Hall of Thanes/, ['Faldrim Anvilmar', 'Infurnus']], [/Blackfathom/, ['Ghamoo-ra', "Aku'mai"]]]) {
+  // Shadowfang Keep: method.gg alone lists these bosses' drops, so they have no checked drop (WoW P-72).
+  // Blackfathom Deeps: no boss drop a 19 can wear. Ruins of Lordaeron: client names fan sources don't use.
+  for (const [pill, gap] of [[/Shadowfang/, ['Odo the Blindwatcher', 'Fenrus the Devourer']], [/Blackfathom/, ['Ghamoo-ra', "Aku'mai"]],
+                             [/Ruins of Lordaeron/, ['The Butcher', 'Lordaeron Captain']]]) {
     await page.locator('#dungeon-pills').getByRole('button', { name: pill }).click();
     const side = page.getByTestId('boss-drops');
     await expect(side).toContainText('Known boss drops');
@@ -48,15 +51,67 @@ test('the drop list says it is partial and names the bosses with no recorded dro
     await expect(content).not.toContainText(/\bAll boss drops\b/);
     for (const boss of gap) await expect(side.getByTestId('bosses-no-drops')).toContainText(boss);
   }
-  // A boss with a card isn't listed as missing: Mr. Smite and Sneed have cards.
+  await expect(page.getByTestId('bosses-no-drops')).not.toContainText('Witherfang');   // a checked card names it
+
+  // The Deadmines: method.gg and ForeverDungeonJournal agree on a drop for every boss, so no gap line.
   await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
-  // The owner's report: the warrior's Dull Sawblade (method.gg + ForeverDungeonJournal) shows, under its boss.
   const side = page.getByTestId('boss-drops');
+  await expect(side).toContainText('Known boss drops');
+  await expect(page.getByTestId('bosses-no-drops')).toHaveCount(0);
+  // The owner's report: the warrior's Dull Sawblade shows, under its boss.
   await expect(side.getByTestId('sourced-card').filter({ hasText: "Sneed's Shredder" })).toContainText('Dull Sawblade');
   await expect(side.getByTestId('sourced-card').filter({ hasText: 'Captain Greenskin' })).toContainText('Blackened Defias Belt');
+  await expect(side.getByTestId('sourced-card').filter({ hasText: 'Miner Johnson' })).toContainText('Gold-plated Buckler');
   await expect(side.getByRole('button', { name: 'Pick: Dull Sawblade' })).toBeVisible();
-  await expect(page.getByTestId('bosses-no-drops')).not.toContainText('Mr. Smite');
-  await expect(page.getByTestId('bosses-no-drops')).not.toContainText(/\bSneed\b/);
+
+  // Hall of Thanes: the game's data calls the second boss Infurnus, the fan sources Magmatus (WoW P-73).
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Hall of Thanes/ }).click();
+  await expect(side.getByTestId('sourced-card').filter({ hasText: "Magmatus (checked source; the game's data says Infurnus)" })).toContainText('Flamefist Grips');
+  await expect(page.getByTestId('bosses-no-drops')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('a local fan drop list loads on this device only, is labelled, and the gap line ignores it (WoW P-72 A)', async ({ page }) => {
+  const { errors } = await openPlanner(page, SCENARIOS.member);
+  await pickCharacter(page, 'warrior');
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Shadowfang/ }).click();
+  const side = page.getByTestId('boss-drops');
+  await expect(side.getByTestId('local-drops-load')).toHaveCount(0);   // hidden without ?local
+
+  await page.goto('/?local');
+  await page.locator('#login-overlay').waitFor({ state: 'hidden' });
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Shadowfang/ }).click();
+  const list = {
+    fdj: '3.0.1', read: '2026-12-06', dungeons: {
+      'Shadowfang Keep': [
+        // Invented rows (real SFK trash items a warrior can wear at 19, under made-up bosses).
+        { boss: 'Fenrus the Devourer', items: [{ id: 1483, log_pct: 12.5 }] },
+        { boss: '<img src=x onerror="window.__xss=1">', items: [{ id: 1318 }, { id: 'nope' }] },
+      ],
+    },
+  };
+  await side.locator('input[type=file]').setInputFiles({ name: 'local-drops.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(list)) });
+  await expect(page.locator('#toast')).toContainText('this device only');
+  const fenrus = side.getByTestId('local-card').filter({ hasText: 'Fenrus the Devourer (fan data, this device)' });
+  await expect(fenrus).toContainText('Face Smasher');
+  await expect(fenrus).toContainText('12.5% in a loot log');
+  await expect(side.getByTestId('local-card').filter({ hasText: '<img src=x' })).toHaveCount(1);   // shown as text
+  expect(await page.evaluate(() => window.__xss)).toBeUndefined();
+  await expect(side.getByTestId('local-drops-note')).toContainText('never uploaded');
+  // Fan data isn't checked: Fenrus stays in the "no drops recorded" line.
+  await expect(side.getByTestId('bosses-no-drops')).toContainText('Fenrus the Devourer');
+
+  // Kept on this device: a plain reload still shows it, and Forget removes it.
+  await page.goto('/');
+  await page.locator('#login-overlay').waitFor({ state: 'hidden' });
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Shadowfang/ }).click();
+  await expect(side.getByTestId('local-card')).toHaveCount(2);
+  await side.getByRole('button', { name: 'Forget it' }).click();
+  await expect(side.getByTestId('local-card')).toHaveCount(0);
+  await expect(side.getByTestId('local-drops-load')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -105,7 +160,7 @@ test("someone else's character: picks and acquired state show, nothing is editab
   await openView(page, 'dungeon');
   await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
   const picks = page.getByTestId('dungeon-picks');
-  await expect(picks).toContainText('Dark Ritual Leggings');
+  await expect(picks).toContainText('Lavishly Jeweled Ring');
   await expect(picks).toContainText('Needed');
   await expect(picks.getByRole('button', { name: /acquired/i })).toHaveCount(0);
   await expect(page.getByTestId('boss-drops').getByRole('button', { name: /^Pick/ })).toHaveCount(0);
@@ -119,12 +174,12 @@ test('the page follows the character selected at the top: no Everyone view, no o
   await expect(page.locator('#btn-dmode-all')).toHaveCount(0);
   const content = page.locator('#dungeon-content'), picks = page.getByTestId('dungeon-picks');
   await expect(picks).toContainText("Pastor Bedtime's picks from The Deadmines");
-  await expect(picks).toContainText('Dark Ritual Leggings');
+  await expect(picks).toContainText('Lavishly Jeweled Ring');
   await expect(content).not.toContainText('Tauren Warrior');   // nobody else's name or chips
 
   await pickCharacter(page, 'warrior');
   await expect(picks).toContainText("Tauren Warrior's picks from The Deadmines");
   await expect(picks).toContainText('Cruel Barb');
-  await expect(picks).not.toContainText('Dark Ritual Leggings');   // the priest's pick, not the warrior's
+  await expect(picks).not.toContainText('Lavishly Jeweled Ring');   // the priest's pick, not the warrior's
   await expect(content).not.toContainText('Pastor Bedtime');
 });

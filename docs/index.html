@@ -1196,8 +1196,10 @@
         id: 'cultists_armguards', name: 'Cultist\'s Armguards', quality: 'rare', ilvl: 24, slot: 'wrist', armorType: 'Mail',
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
         stats: { armor: 92, stam: 6, str: 3 },
-        sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Forever 1.60.1 Drop',
-        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
+        // Was "Shadowfang Keep drop" until 2026-12-06: a Blackfathom Villainy reward choice per ForeverDungeonJournal
+        // (WoW P-73).
+        sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy (reward choice)',
+        xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest (about 3,300 XP). One reward per character: this, Gravestone Scepter, Dark Ritual Leggings or Arctic Buckler.'
       },
 
       // HANDS
@@ -1251,8 +1253,10 @@
         id: 'dark_ritual_leggings', name: 'Dark Ritual Leggings', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
         stats: { armor: 41, stam: 8, int: 6, heal: 13, sp: 5 },
-        sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Rhahk\'Zor (Forever 1.60.1)',
-        xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS Priest legs.'
+        // Was "The Deadmines — Rhahk'Zor" until 2026-12-06: ForeverDungeonJournal and GearQuestForever (fan addons,
+        // read locally) both list it as a Blackfathom Villainy reward choice; no Deadmines table has it (WoW P-73).
+        sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy (reward choice)',
+        xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest (about 3,300 XP). One reward per character: this, Gravestone Scepter, Cultist\'s Armguards or Arctic Buckler.'
       },
       gaze_dreamer_pants: {
         id: 'gaze_dreamer_pants', name: 'Gaze Dreamer Pants', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Cloth',
@@ -1428,7 +1432,7 @@
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
         stats: { sp: 5, heal: 5 }, equipText: '29.0 DPS Shadow Wand',
         sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy',
-        xpRisk: 'high', xpNote: 'HIGH XP RISK! Only do at Level 18 if budgeted.'
+        xpRisk: 'high', xpNote: 'HIGH XP RISK! Only do at Level 18 if budgeted. One reward per character: this, Dark Ritual Leggings, Cultist\'s Armguards or Arctic Buckler.'
       },
       outriders_bow: {
         id: 'outriders_bow', name: 'Outrider\'s Bow', quality: 'rare', ilvl: 23, slot: 'ranged', armorType: 'Bow',
@@ -1454,7 +1458,6 @@
         id: 'dm', name: 'The Deadmines', bracket: '17–26', minCarry: 'Level 39+', carryUnconfirmed: true, priority: 'MUST-RUN FOR BOTH',
         protocol: 'Horde has ZERO quests here = Pure 0-XP farm with a high enough carry! Watch Westfall exploration XP on the run in.',
         bosses: [
-          { name: 'Rhahk\'Zor (Forever 1.60.1)', items: ['dark_ritual_leggings'] },
           { name: 'Sneed', items: ['gold_flecked_gloves'] },
           { name: 'Gilnid & Captain Greenskin', items: ['lavishly_jeweled_ring', 'emberstone_staff'] },
           { name: 'Mr. Smite', items: ['first_mate_band', 'smites_mighty_hammer'] },
@@ -1477,13 +1480,13 @@
         bosses: [
           { name: 'Quest: Arugal Must Die (Min Lvl 18)', items: ['seal_of_sylvanas'] },
           { name: 'Archmage Arugal', items: ['robes_of_arugal', 'belt_of_arugal'] },
-          { name: 'Baron Silverlaine & Forever 1.60.1', items: ['silverlaines_family_seal', 'cultists_armguards'] },
+          { name: 'Baron Silverlaine', items: ['silverlaines_family_seal'] },
           { name: 'SFK Trash / Rare BoEs', items: ['mindthrust_bracers', 'shadowfang'] }
         ]
       },
       wc: {
         id: 'wc', name: 'Wailing Caverns', bracket: '15–24', minCarry: 'Level 37+', carryUnconfirmed: true, priority: 'HIGH VALUE (WARRIOR + QUESTS)',
-        protocol: 'Do "In Nightmares" & "Leaders of the Fang" at Level 15–18! Boss kills are 0 XP with a high enough carry.',
+        protocol: 'Do "In Nightmares" at Level 15–18. "Leaders of the Fang" is a level 22 quest after the Barrens oasis chain (ForeverDungeonJournal): budget its XP. Boss kills are 0 XP with a high enough carry.',
         bosses: [
           { name: 'WC Quests (Pre-19 Only!)', items: ['talbar_mantle'] },
           { name: 'Lady Anacondra', items: ['serpents_shoulders'] },
@@ -1501,9 +1504,9 @@
       },
       bfd: {
         id: 'bfd', name: 'Blackfathom Deeps', bracket: '24–32', minCarry: 'Level 45+', carryUnconfirmed: true, priority: 'HIGH XP RISK',
-        protocol: 'Most boss drops require Level 20–24. Only enter at Level 18 if budgeting XP for Gravestone Scepter.',
+        protocol: 'Most boss drops require Level 20–24. Blackfathom Villainy (level 27 quest, from 18) gives ONE reward per character: Gravestone Scepter, Dark Ritual Leggings, Cultist\'s Armguards or Arctic Buckler. Budget its XP.',
         bosses: [
-          { name: 'Quest: Blackfathom Villainy (High XP!)', items: ['gravestone_scepter'] }
+          { name: 'Quest: Blackfathom Villainy (High XP! Pick one)', items: ['gravestone_scepter', 'dark_ritual_leggings', 'cultists_armguards'] }
         ]
       },
       pvp_prof: {
@@ -1823,6 +1826,71 @@
       if (!INV) return [];
       const want = dungeonKey(d.name);
       return [...INV.values()].filter(it => (it.sources || []).some(s => dungeonKey(s.dungeon) === want));
+    }
+    // Boss names: one matches another when either starts the other at a word break ("Verdan" = "Verdan the
+    // Everliving"; "Sneed" is not "Sneed's Shredder"). Aliases: the game's data name -> the name fan sources use
+    // (WoW P-73: Hall of Thanes' second boss is Infurnus in client data, Magmatus in FDJ and on method.gg).
+    const BOSS_ALIASES = { infurnus: 'magmatus' };
+    const bossNorm = s => String(s || '').toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\btrash\b/g, '').trim();
+    function bossNameMatch(gameName, name) {
+      const g = bossNorm(gameName), n = bossNorm(name);
+      const same = (a, b) => { const [s, l] = a.length <= b.length ? [a, b] : [b, a]; return !!s && l.startsWith(s) && (l.length === s.length || l[s.length] === ' '); };
+      return same(g, n) || (!!BOSS_ALIASES[g] && same(BOSS_ALIASES[g], n));
+    }
+
+    /* ---------------- Local fan drop list (WoW P-72 option A) ----------------
+       The owner's PC can load ForeverDungeonJournal's full loot tables: `scripts/fdj_loot.py local-view` writes
+       docs/data/local-drops.json (gitignored). The page reads the file in this browser and keeps it in this
+       browser's storage only: it is never sent to the server and never enters the repo (FDJ is a fan addon's
+       table; warcraftdb's loot-log rates may not be shown publicly). Its cards say "fan data". The load control
+       shows with ?local in the address, or once a list is stored. The file is untrusted data: only boss names
+       (escaped when shown), item ids and rates are kept. */
+    const LOCAL_DROPS_KEY = 'twink_planner_local_drops_v1';   // localStorage name, not a secret. gitleaks:allow
+    const LOCAL_ASKED = /[?&]local\b/.test(location.search);
+    function cleanLocalDrops(j) {
+      if (!j || typeof j !== 'object' || !j.dungeons || typeof j.dungeons !== 'object' || Array.isArray(j.dungeons)) return null;
+      const dungeons = {};
+      for (const [name, bosses] of Object.entries(j.dungeons).slice(0, 200)) {
+        if (!Array.isArray(bosses)) continue;
+        dungeons[String(name).slice(0, 80)] = bosses.slice(0, 60).filter(b => b && Array.isArray(b.items)).map(b => ({
+          boss: String(b.boss || 'Unknown').slice(0, 80), trash: !!b.trash, rare: !!b.rare,
+          items: b.items.slice(0, 200).filter(r => r && Number.isInteger(r.id) && r.id > 0)
+            .map(r => (Number.isFinite(r.log_pct) ? { id: r.id, log_pct: Math.round(r.log_pct * 10) / 10 } : { id: r.id })),
+        }));
+      }
+      return { fdj: String(j.fdj || '?').slice(0, 20), read: String(j.read || '?').slice(0, 10), dungeons };
+    }
+    let LOCAL_DROPS = null;
+    try { LOCAL_DROPS = cleanLocalDrops(JSON.parse(localStorage.getItem(LOCAL_DROPS_KEY) || 'null')); } catch (e) { LOCAL_DROPS = null; }
+    async function loadLocalDrops(input) {
+      const f = input.files && input.files[0];
+      if (!f) return;
+      let clean = null;
+      try { clean = cleanLocalDrops(JSON.parse(await f.text())); } catch (e) { clean = null; }
+      if (!clean) { showToast("That file isn't a local drop list (local-drops.json)"); return; }
+      LOCAL_DROPS = clean;
+      try { localStorage.setItem(LOCAL_DROPS_KEY, JSON.stringify(clean)); } catch (e) {}
+      showToast('Loaded the local drop list on this device only');
+      renderAll();
+    }
+    function forgetLocalDrops() {
+      LOCAL_DROPS = null;
+      try { localStorage.removeItem(LOCAL_DROPS_KEY); } catch (e) {}
+      showToast('Removed the local drop list from this device');
+      renderAll();
+    }
+    function localBossesFor(d) {
+      if (!LOCAL_DROPS) return [];
+      const want = dungeonKey(d.name);
+      const k = Object.keys(LOCAL_DROPS.dungeons).find(n => dungeonKey(n) === want);
+      return k ? LOCAL_DROPS.dungeons[k] : [];
+    }
+    function localDropsControlHTML() {
+      if (LOCAL_DROPS) return `<p class="text-[10px] text-sky-300/80" data-testid="local-drops-note">Also showing a fan drop list loaded on this device (ForeverDungeonJournal ${esc(LOCAL_DROPS.fdj)}, read ${esc(LOCAL_DROPS.read)}): not checked, never uploaded.
+        <button type="button" onclick="forgetLocalDrops()" class="underline hover:text-white">Forget it</button></p>`;
+      if (!LOCAL_ASKED) return '';
+      return `<label class="block text-[10px] text-slate-400" data-testid="local-drops-load">Load a local drop list (local-drops.json from the owner's PC; stays in this browser):
+        <input type="file" accept=".json,application/json" onchange="loadLocalDrops(this)" class="block mt-1 text-[10px] text-slate-300"></label>`;
     }
 
     /* ---------------- Buffs (docs/data/consumables.json for the items) ----------------
@@ -3818,8 +3886,8 @@
         }).join('');
 
         return `
-          <div class="bg-slatepanel border border-wowborder rounded-xl p-4 space-y-2" ${boss.sourcedCard ? 'data-testid="sourced-card"' : ''}>
-            <h3 class="font-serif text-sm font-bold text-wowgold">${esc(boss.name)}</h3>
+          <div class="bg-slatepanel border ${boss.localCard ? 'border-sky-900/70' : 'border-wowborder'} rounded-xl p-4 space-y-2" ${cardTestId(boss)}>
+            <h3 class="font-serif text-sm font-bold ${boss.localCard ? 'text-sky-300' : 'text-wowgold'}">${esc(boss.name)}</h3>
             <div class="space-y-1.5">${rows}</div>
           </div>
         `;
@@ -3831,12 +3899,14 @@
           ${bossCards || `<div class="col-span-2 text-center py-8 text-slate-400 text-xs">No picks for this dungeon yet. Search the Items tab for its gear.</div>`}
         </div>
         ${bossGapHTML(d)}
+        ${localDropsControlHTML()}
       `;
     }
 
     // Boss cards for dungeon d: the draft's, then one per boss for fact-overlay drops not already on a card
-    // (WoW P-69), in the game's boss order.
-    function dropCards(d) {
+    // (WoW P-69), in the game's boss order; then, on a device that loaded one, the local fan list's drops not
+    // already shown (WoW P-72 A), labelled fan data. withLocal = false gives the checked list only.
+    function dropCards(d, withLocal = true) {
       const onCards = new Set(d.bosses.flatMap(b => b.items));
       const want = dungeonKey(d.name), groups = new Map();
       for (const it of sourcedDrops(d)) {
@@ -3847,25 +3917,42 @@
         if (!groups.has(boss)) groups.set(boss, []);
         groups.get(boss).push(item.id);
       }
-      const order = boss => { const i = (d.gameBosses || []).findIndex(g => boss.startsWith(g)); return i < 0 ? 99 : i; };
-      const sourced = [...groups].sort((a, b) => order(a[0]) - order(b[0]))
-        .map(([boss, items]) => ({ name: `${boss} (checked source)`, items, sourcedCard: true }));
-      return [...d.bosses, ...sourced];
-    }
-
-    // The game's bosses for dungeon d with no recorded drop: no card names them and no checked source does (WoW P-69).
-    // Forever's client ships no loot tables, so the drop list is partial; the page says which bosses it lacks
-    // instead of calling the list "all". A card part matches a boss when one name starts the other at a word
-    // break ("Verdan" = "Verdan the Everliving"; "Sneed" is not "Sneed's Shredder").
-    function bossesWithoutDrops(d) {
-      const norm = s => String(s || '').toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\btrash\b/g, '').trim();
-      const same = (a, b) => { const [s, l] = a.length <= b.length ? [a, b] : [b, a]; return !!s && l.startsWith(s) && (l.length === s.length || l[s.length] === ' '); };
-      const named = d.bosses.flatMap(b => b.name.split(/\s*&\s*/)).map(norm).filter(Boolean);
-      const want = dungeonKey(d.name);
-      for (const card of dropCards(d)) for (const id of card.items) {
-        for (const s of (getItem(id) || {}).sources || []) if (s.npc && dungeonKey(s.dungeon) === want) named.push(norm(s.npc));
+      const gameIdx = boss => (d.gameBosses || []).findIndex(g => bossNameMatch(g, boss));
+      const order = boss => { const i = gameIdx(boss); return i < 0 ? 99 : i; };
+      const sourced = [...groups].sort((a, b) => order(a[0]) - order(b[0])).map(([boss, items]) => {
+        const g = (d.gameBosses || [])[gameIdx(boss)];
+        const aka = g && !bossNorm(boss).includes(bossNorm(g)) && !bossNorm(g).includes(bossNorm(boss)) ? `; the game's data says ${g}` : '';
+        return { name: `${boss} (checked source${aka})`, items, sourcedCard: true };
+      });
+      const cards = [...d.bosses, ...sourced];
+      if (!withLocal) return cards;
+      const shown = new Set(cards.flatMap(c => c.items));
+      for (const b of localBossesFor(d)) {
+        const rates = {}, items = [];
+        for (const r of b.items) {
+          const it = getItem(String(r.id));
+          const key = it && itemKey(it);
+          if (!key || !getItem(key) || shown.has(key)) continue;
+          shown.add(key);
+          items.push(key);
+          if (r.log_pct != null) rates[key] = r.log_pct;
+        }
+        if (items.length) cards.push({ name: `${b.boss}${b.rare ? ' (rare)' : ''} (fan data, this device)`, items, rates, localCard: true });
       }
-      return (d.gameBosses || []).filter(g => !named.some(n => same(norm(g), n)));
+      return cards;
+    }
+    const cardTestId = c => (c.sourcedCard ? 'data-testid="sourced-card"' : c.localCard ? 'data-testid="local-card"' : '');
+
+    // The game's bosses for dungeon d with no checked drop: no card names them and no checked source does (WoW
+    // P-69). Forever's client ships no loot tables, so the drop list is partial; the page says which bosses it
+    // lacks instead of calling the list "all". The local fan list never fills this line: it isn't checked.
+    function bossesWithoutDrops(d) {
+      const named = d.bosses.flatMap(b => b.name.split(/\s*&\s*/)).filter(n => bossNorm(n));
+      const want = dungeonKey(d.name);
+      for (const card of dropCards(d, false)) for (const id of card.items) {
+        for (const s of (getItem(id) || {}).sources || []) if (s.npc && dungeonKey(s.dungeon) === want) named.push(s.npc);
+      }
+      return (d.gameBosses || []).filter(g => !named.some(n => bossNameMatch(g, n)));
     }
     function bossGapHTML(d) {
       const gap = bossesWithoutDrops(d);
@@ -3908,8 +3995,8 @@
         const items = boss.items.map(id => getItem(id)).filter(item => item && canWear(item, cid));
         if (!items.length) return '';
         return `
-          <div class="space-y-1" ${boss.sourcedCard ? 'data-testid="sourced-card"' : ''}>
-            <h4 class="text-[11px] font-bold text-wowgold/90 uppercase tracking-wide">${esc(boss.name)}</h4>
+          <div class="space-y-1" ${cardTestId(boss)}>
+            <h4 class="text-[11px] font-bold ${boss.localCard ? 'text-sky-300/90' : 'text-wowgold/90'} uppercase tracking-wide">${esc(boss.name)}</h4>
             ${items.map(item => {
               const on = picked.has(item.id), got = !!state.obtained[item.id];
               const btn = editable
@@ -3922,7 +4009,7 @@
                   ${itemIcon(item, 22)}
                   <div class="min-w-0">
                     <div class="text-[11px] font-semibold truncate q-${item.quality}">${esc(item.name)}${got ? ' <span class="text-emerald-300" title="Acquired">✓</span>' : ''}</div>
-                    <div class="text-[10px] text-slate-500">${esc(slotLabel(item))} • Req ${item.reqLevel}</div>
+                    <div class="text-[10px] text-slate-500">${esc(slotLabel(item))} • Req ${item.reqLevel}${boss.rates && boss.rates[item.id] != null ? ` • ${boss.rates[item.id]}% in a loot log` : ''}</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">${btn}${infoButton(item.id)}</div>
@@ -3948,6 +4035,7 @@
             </div>
             ${sideCards || '<p class="text-[11px] text-slate-500">Nothing recorded here that ' + name + ' can wear.</p>'}
             ${bossGapHTML(d)}
+            ${localDropsControlHTML()}
           </aside>
         </div>
       `;
@@ -3965,7 +4053,7 @@
             ${d.gameBosses && d.gameBosses.length ? `<p class="text-[11px] text-slate-300" data-testid="game-bosses"><span class="text-slate-500">Bosses:</span> ${d.gameBosses.map(esc).join(' · ')}</p>` : ''}
             ${d.faction ? `<p class="text-[11px] text-amber-300/90">${esc(d.faction)}</p>` : ''}
             <p class="text-[11px] text-slate-500">${d.bandFromData
-              ? `Level band ${esc(d.bracket)} and boss names from the game's data${DUNGEON_META && DUNGEON_META.client_build ? ' ' + esc(DUNGEON_META.client_build) : ''} (the band is who the Group Finder suggests it to, not an entry limit). The game's data has no loot tables: which boss drops what is a hand-typed draft plus checked sources, and covers only some bosses.`
+              ? `Level band ${esc(d.bracket)} and boss names from the game's data${DUNGEON_META && DUNGEON_META.client_build ? ' ' + esc(DUNGEON_META.client_build) : ''} (the band is who the Group Finder suggests it to, not an entry limit). The game's data has no loot tables: which boss drops what is a hand-typed draft plus checked sources (two fan sources that agree), and may miss drops.`
               : 'Boss lists, notes and level bands are a hand-typed draft.'}</p>
           </div>
           <div class="shrink-0 bg-obsidian border ${d.carryUnconfirmed ? 'border-amber-700/60' : 'border-emerald-700/60'} rounded-xl px-4 py-2 text-center md:max-w-[14rem]" data-testid="carry-box">
