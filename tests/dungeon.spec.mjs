@@ -115,6 +115,52 @@ test('a local fan drop list loads on this device only, is labelled, and the gap 
   expect(errors).toEqual([]);
 });
 
+test('one reward per quest: a second Blackfathom Villainy reward cannot be picked anywhere (owner 2026-12-07, WoW P-73)', async ({ page }) => {
+  const { errors } = await openPlanner(page, SCENARIOS.member);
+  await pickCharacter(page, 'warrior');   // the warrior's wrist pick is Cultist's Armguards, a Blackfathom Villainy reward
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Blackfathom/ }).click();
+  const side = page.getByTestId('boss-drops');
+  const blocked = side.getByRole('button', { name: /^Not available: Dark Ritual Leggings/ });
+  await expect(blocked).toBeDisabled();
+  await expect(side).toContainText("One reward per character from Blackfathom Villainy: Cultist's Armguards is planned");
+
+  // Every control goes through equipItem: it refuses, says why, and writes nothing.
+  const before = (await writes(page)).length;
+  expect(await page.evaluate(() => equipItem('legs', 'dark_ritual_leggings'))).toBe(false);
+  await expect(page.locator('#toast')).toContainText("Cultist's Armguards is planned (Wrist). Remove it to pick Dark Ritual Leggings.");
+  expect((await writes(page)).length).toBe(before);
+
+  // The Gear slot list greys it out too.
+  await openView(page, 'paperdoll');
+  await page.evaluate(() => selectSlot('legs'));
+  await expect(page.locator('[data-quest-taken]').filter({ hasText: 'Dark Ritual Leggings' }).first()).toContainText('One reward per character');
+
+  // With the armguards out of the plan, the leggings can be picked.
+  await page.evaluate(() => equipItem('wrist', ''));
+  await openView(page, 'dungeon');
+  await side.getByRole('button', { name: 'Pick: Dark Ritual Leggings' }).click();
+  await expect.poll(async () => (await writes(page)).find(w => w.table === 'slots' && w.payload.slot === 'legs')?.payload.equipped_item)
+    .toBe('dark_ritual_leggings');
+  await expect(side.getByRole('button', { name: /^Not available: Cultist's Armguards/ })).toBeDisabled();
+  expect(errors).toEqual([]);
+});
+
+test('a plan saved with two rewards from one quest is flagged on the dungeon page', async ({ page }) => {
+  const both = () => {
+    const s = SCENARIOS.member();
+    s.tables.slots = [{ char_id: 'warrior', slot: 'legs', equipped_item: 'dark_ritual_leggings', enchant: '' }];
+    return s;
+  };
+  await openPlanner(page, both);
+  await pickCharacter(page, 'warrior');
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Blackfathom/ }).click();
+  const clash = page.getByTestId('dungeon-picks').getByTestId('quest-clash');
+  await expect(clash).toHaveCount(2);
+  await expect(clash.first()).toContainText('Only one of these: Blackfathom Villainy');
+});
+
 test('side column: picking a drop puts it in the plan (replacing the slot), picking again removes it', async ({ page }) => {
   await openPlanner(page, SCENARIOS.member);
   await pickCharacter(page, 'warrior');

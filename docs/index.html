@@ -1831,6 +1831,29 @@
     // Everliving"; "Sneed" is not "Sneed's Shredder"). Aliases: the game's data name -> the name fan sources use
     // (WoW P-73: Hall of Thanes' second boss is Infurnus in client data, Magmatus in FDJ and on method.gg).
     const BOSS_ALIASES = { infurnus: 'magmatus' };
+
+    // Quest reward choices: a character gets ONE item from each, so the controls offer only one (owner
+    // 2026-12-07, WoW P-73 (7)). Client item ids, from ForeverDungeonJournal 3.0.1 (a fan addon read locally),
+    // only for quests our picks come from, not its whole table. More groups come with quest-reward facts (P-71).
+    const QUEST_CHOICES = [
+      { quest: 'Blackfathom Villainy', ids: [7001, 7002, 270031, 270032] },   // Gravestone Scepter, Arctic Buckler, Dark Ritual Leggings, Cultist's Armguards
+      { quest: 'Leaders of the Fang', ids: [6505, 6504, 270018] },            // Crescent Staff, Wingblade, Hammerbone
+      { quest: 'In Nightmares', ids: [10657, 10658] },                        // Talbar Mantle, Quagmire Galoshes
+    ];
+    const clientIdOf = it => (!it ? null : it.genId != null ? Number(it.genId) : /^\d+$/.test(String(it.id)) ? Number(it.id) : null);
+    // The plan's other reward from the same quest as item id for character cid (outside slotKey), or null.
+    function questRewardTaken(cid, id, slotKey = null) {
+      const mine = clientIdOf(getItem(id));
+      const q = mine != null && QUEST_CHOICES.find(g => g.ids.includes(mine));
+      if (!q) return null;
+      for (const [s, other] of Object.entries(state.equipped[cid] || {})) {
+        if (!other || s === slotKey) continue;
+        const n = clientIdOf(getItem(other));
+        if (n != null && n !== mine && q.ids.includes(n)) return { quest: q.quest, item: getItem(other), slot: s };
+      }
+      return null;
+    }
+    const questTakenText = t => `One reward per character from ${t.quest}: ${t.item.name} is planned`;
     const bossNorm = s => String(s || '').toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/\btrash\b/g, '').trim();
     function bossNameMatch(gameName, name) {
       const g = bossNorm(gameName), n = bossNorm(name);
@@ -3240,7 +3263,7 @@
       const cid = state.char, ws = wornState(cid, slot);
       if (!ws || !ws.item || ws.same || !guardEdit(cid)) return;
       const prev = (state.equipped[cid] || {})[slot] || '', now = ws.item.id;
-      equipItem(slot, now);
+      if (!equipItem(slot, now)) return;
       showToast(`${SLOTS[slot].label}: plan set to ${ws.item.name}, what you wear.`, () => {
         if (state.char !== cid || (state.equipped[cid] || {})[slot] !== now) return;
         equipItem(slot, prev);
@@ -3626,13 +3649,14 @@
         : `<span id="slot-rank-for" class="text-[11px] text-slate-400">${rankSpec(cid) ? `Ranked for ${esc(rankSpec(cid).name)}` : 'Ranked by class: set a spec above to rank for it'}</span>`;
       const cards = picks.map(item => {
         const isEq = currentItem && item.id === currentItem.id;
+        const taken = !isEq && questRewardTaken(cid, item.id, slotKey);
         return `
           <div
-            onclick="equipItem('${slotKey}', '${item.id}')"
+            ${taken ? 'data-quest-taken aria-disabled="true"' : `onclick="equipItem('${slotKey}', '${item.id}')"`}
             onmouseenter="showTooltip(event, '${item.id}')"
             onmousemove="moveTooltip(event)"
             onmouseleave="hideTooltip()"
-            class="p-2.5 rounded-xl border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-slatecard border-wowborder hover:border-wowgold/70'}"
+            class="p-2.5 rounded-xl border transition ${taken ? 'opacity-50 cursor-not-allowed bg-slatecard border-wowborder' : `cursor-pointer ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-slatecard border-wowborder hover:border-wowgold/70'}`}"
           >
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
@@ -3640,6 +3664,7 @@
                 <div class="min-w-0">
                   <div class="font-bold text-xs sm:text-sm truncate q-${item.quality}">${esc(item.name)}</div>
                   <div class="text-[11px] text-slate-400 truncate">${esc(item.sourceDetail || '')}</div>
+                  ${taken ? `<div class="text-[11px] text-amber-300/90">${esc(questTakenText(taken))}</div>` : ''}
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -3729,13 +3754,14 @@
       document.getElementById('slot-all-count').textContent = `${list.length.toLocaleString()} items${more60}`;
       el.innerHTML = list.slice(0, slotShown).map(it => {
         const isEq = current && current.id === itemKey(it);
+        const taken = !isEq && questRewardTaken(cid, itemKey(it), slotKey);
         return `
-        <div onclick="equipItem('${slotKey}', '${itemKey(it)}')" onmouseenter="showTooltip(event, '${it.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"
-          class="flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-obsidian/70 border-slate-800 hover:border-wowgold/60'}">
+        <div ${taken ? 'data-quest-taken aria-disabled="true"' : `onclick="equipItem('${slotKey}', '${itemKey(it)}')"`} onmouseenter="showTooltip(event, '${it.id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"
+          class="flex items-center gap-2.5 p-2 rounded-lg border transition ${taken ? 'opacity-50 cursor-not-allowed bg-obsidian/70 border-slate-800' : `cursor-pointer ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-obsidian/70 border-slate-800 hover:border-wowgold/60'}`}">
           ${itemIcon(it, 32)}
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${tierChip(it)}${profChip(it)}${it.set ? specChip(it, cid) : ''}</div>
-            <div class="text-[11px] text-slate-400 truncate">iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${isEq ? '' : '· ' + (deltaChips(it, current, ch.class) || 'no change on key stats')}</div>
+            <div class="text-[11px] ${taken ? 'text-amber-300/90' : 'text-slate-400'} truncate">${taken ? esc(questTakenText(taken)) : `iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${isEq ? '' : '· ' + (deltaChips(it, current, ch.class) || 'no change on key stats')}`}</div>
           </div>
           ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0" title="This is the plan\'s pick for the slot. Acquired is the separate checkbox above.">IN PLAN</span>' : ''}
           ${infoButton(it.id)}
@@ -3841,7 +3867,7 @@
       const target = slots.find(s => !eq[s]) || slots[0];
       if (!target) return;
       const prev = eq[target] || '', was = getItem(prev);
-      equipItem(target, id);
+      if (!equipItem(target, id)) return;
       showToast(`Picked ${item.name} for ${SLOTS[target].label}${was ? ` (replaced ${was.name})` : ''}.`, undoTo(target, prev, id));
     }
 
@@ -3982,6 +4008,7 @@
                 <div class="text-sm font-bold truncate q-${item.quality} ${got ? 'line-through' : ''}">${esc(item.name)}</div>
                 <div class="text-[11px] text-slate-300 truncate"><span class="text-slate-500">From:</span> ${esc(where)}</div>
                 <div class="text-[10px] text-slate-500">${slots.map(s => esc(SLOTS[s].label)).join(', ')} • Req ${item.reqLevel}</div>
+                ${(() => { const t = questRewardTaken(cid, item.id, slots[0]); return t ? `<div class="text-[11px] text-amber-300" data-testid="quest-clash">Only one of these: ${esc(t.quest)} also gives ${esc(t.item.name)}, also planned</div>` : ''; })()}
               </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">${toggle}${infoButton(item.id)}</div>
@@ -3999,7 +4026,11 @@
             <h4 class="text-[11px] font-bold ${boss.localCard ? 'text-sky-300/90' : 'text-wowgold/90'} uppercase tracking-wide">${esc(boss.name)}</h4>
             ${items.map(item => {
               const on = picked.has(item.id), got = !!state.obtained[item.id];
-              const btn = editable
+              const taken = !on && questRewardTaken(cid, item.id);
+              const btn = editable && taken
+                ? `<button type="button" disabled data-quest-taken title="${esc(questTakenText(taken))}" aria-label="Not available: ${esc(item.name)}. ${esc(questTakenText(taken))}"
+                     class="px-2 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-500 cursor-not-allowed">Taken</button>`
+                : editable
                 ? `<button type="button" onclick="togglePickFromDungeon('${item.id}')" aria-pressed="${on}" aria-label="${on ? 'Picked' : 'Pick'}: ${esc(item.name)}"
                      class="px-2 py-0.5 rounded text-[10px] font-bold border transition ${on ? 'bg-amber-500/20 border-wowgold text-amber-200' : 'border-wowborder text-slate-300 hover:border-wowgold'}">${on ? '✓ Picked' : '+ Pick'}</button>`
                 : (on ? '<span class="chip text-amber-200">Picked</span>' : '');
@@ -4010,6 +4041,7 @@
                   <div class="min-w-0">
                     <div class="text-[11px] font-semibold truncate q-${item.quality}">${esc(item.name)}${got ? ' <span class="text-emerald-300" title="Acquired">✓</span>' : ''}</div>
                     <div class="text-[10px] text-slate-500">${esc(slotLabel(item))} • Req ${item.reqLevel}${boss.rates && boss.rates[item.id] != null ? ` • ${boss.rates[item.id]}% in a loot log` : ''}</div>
+                    ${taken ? `<div class="text-[10px] text-amber-300/90">${esc(questTakenText(taken))}</div>` : ''}
                   </div>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">${btn}${infoButton(item.id)}</div>
@@ -4267,7 +4299,7 @@
       closeItemPanel();
       if (!SLOTS[slot]) return;
       state.selectedSlot = slot;
-      equipItem(slot, id);
+      if (!equipItem(slot, id)) return;
       switchView('paperdoll');
       showToast(`Equipped ${getItem(id).name} on ${charName(state.char)}.`);
     }
@@ -4507,9 +4539,16 @@
     // Shared changes: update the screen at once, then save; the other player sees it live.
     // Each one checks canEdit first so a read-only viewer gets a clear message
     // instead of a refused write (the database refuses it either way).
+    // Returns false when nothing changed: read-only, or a second reward from a quest that gives one (WoW P-73).
     function equipItem(s, id) {
-      const c = state.char; if (!guardEdit(c)) return;
+      const c = state.char; if (!guardEdit(c)) return false;
+      const taken = id && questRewardTaken(c, id, s);
+      if (taken) {
+        showToast(`${questTakenText(taken)} (${SLOTS[taken.slot].label}). Remove it to pick ${getItem(id).name}.`);
+        return false;
+      }
       (state.equipped[c] ||= {})[s] = id; renderAll(); writeSlot(c, s);
+      return true;
     }
     function setEnchant(s, id) { const c = state.char; if (!guardEdit(c)) return; (state.enchants[c] ||= {})[s] = id; renderPaperdoll(); writeSlot(c, s); }
     function toggleObtained(id) { const c = state.char; if (!guardEdit(c)) return; const now = !state.obtained[id]; state.obtained[id] = now; renderAll(); writeOwned(c, id, now); }
