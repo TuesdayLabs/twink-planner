@@ -107,6 +107,7 @@ begin
   perform rls_test.chk('member renames A build',  $$update public.characters set name = 'x' where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member sets A spec',      $$update public.characters set spec = 'holy' where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member sets A mode',      $$update public.characters set mode = 'main' where id = 'rls-a'$$, 'rows=0');
+  perform rls_test.chk('member sets A professions', $$update public.characters set professions = '{Mining}' where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member changes A slot',   $$update public.slots set equipped_item = 'y' where char_id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member sets A worn item', $$update public.slots set worn_item = 'y' where char_id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member adds A slot',      $$insert into public.slots (char_id, slot) values ('rls-a', 'neck')$$, 'err=42501');
@@ -132,6 +133,12 @@ begin
   perform rls_test.chk('co-editor sets A mode',     $$update public.characters set mode = 'main' where id = 'rls-a'$$, 'rows=1');
   perform rls_test.chk('co-editor sets A levelling', $$update public.characters set mode = 'levelling' where id = 'rls-a'$$, 'rows=1');
   perform rls_test.chk('mode outside the list',     $$update public.characters set mode = 'raid' where id = 'rls-a'$$, 'err=23514');
+  perform rls_test.chk('co-editor sets A professions', $$update public.characters set professions = '{Blacksmithing,Engineering}' where id = 'rls-a'$$, 'rows=1');
+  perform rls_test.chk('co-editor clears A professions', $$update public.characters set professions = null where id = 'rls-a'$$, 'rows=1');
+  perform rls_test.chk('profession outside the list', $$update public.characters set professions = '{Fishing}' where id = 'rls-a'$$, 'err=23514');
+  perform rls_test.chk('three professions',         $$update public.characters set professions = '{Mining,Skinning,Tailoring}' where id = 'rls-a'$$, 'err=23514');
+  perform rls_test.chk('same profession twice',     $$update public.characters set professions = '{Mining,Mining}' where id = 'rls-a'$$, 'err=23514');
+  perform rls_test.chk('null in professions',       $$update public.characters set professions = array['Mining', null] where id = 'rls-a'$$, 'err=23514');
   perform rls_test.chk('co-editor adds A slot',    $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'neck', 'z')$$, 'rows=1');
   perform rls_test.chk('co-editor upserts A slot',  $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'head', 'w') on conflict (char_id, slot) do update set equipped_item = excluded.equipped_item$$, 'rows=1');
   perform rls_test.chk('co-editor sets A worn item', $$update public.slots set worn_item = 'w' where char_id = 'rls-a' and slot = 'head'$$, 'rows=1');

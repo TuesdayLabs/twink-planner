@@ -34,8 +34,18 @@ notes, and the two spell buffs (camp chair, Fortitude).
   rule (A10) hides; our hand picks are the twinks' kit, so they show only up to 19. The level button is the twink's
   18/19 switch and does nothing at other levels. Base stats (no gear) are known only for the two seeded race-class
   pairs, as draft numbers; any other character shows what gear and buffs add, labelled so.
-- **Professions** (WoW P-65, `recipes.json`): two primary-profession pickers beside Plan as and Spec, saved on
-  this device (not in the database, so friends don't see each other's). Gear only a profession can have, an item
+- **Upgrade view** (WoW P-74): every row in a slot's lists carries Upgrade +n%, Sidegrade (within 3%) or
+  Downgrade, from the same weights the list is ranked by, plus a per-stat line over every stat those weights count
+  (armor included). "Compare with" switches the base from the plan pick to what the last Import from game said is
+  worn (an empty worn slot makes everything an upgrade); "Upgrades only" hides the rest; the paper doll marks a slot
+  (green ▲) when a better reachable item exists. `specs.json` also has a Flag carrier set per class (ours, rough:
+  Stamina first).
+- **Professions** (WoW P-65, P-75, `recipes.json`): two primary-profession pickers beside Plan as and Spec, saved
+  with the build in `characters.professions` (since P-75; only the build's editors change them, and a device-only
+  choice from before moves into the build on first load). A "What would a profession add?" panel in Gear lists, per
+  primary profession, the slots where its best reachable piece beats the plan pick, with the gain; the item panel
+  shows the recipe's reagents, tools and the Plans item that teaches it (where that drops is unknown until a fact
+  lands). Gear only a profession can have, an item
   that needs a skill to wear (Engineering goggles) or a bind-on-pickup craft (Forever's Veteran's and Brawler's
   sets), shows in the slot list and the Levelling panel only for that profession and only up to the level's skill
   cap (150 below 20; A9). Fishing, First Aid and Cooking gear always shows. Each such item carries a
@@ -107,7 +117,7 @@ depends on it, and move it up only with evidence.
 
 | Assumption | Drives | Status |
 |---|---|---|
-| RLS lets members read all builds and only owners and co-editors write; anon gets nothing | The whole security model | **By effect:** `rls-test.sql`, 67/67 (2026-12-05, after `characters.mode` gained 'levelling': a member can't set another's mode, a co-editor can set any of the three, a value outside the list is refused) |
+| RLS lets members read all builds and only owners and co-editors write; anon gets nothing | The whole security model | **By effect:** `rls-test.sql`, 74/74 (2026-12-07, after `characters.professions` (P-75): a member can't set another's professions, a co-editor can set and clear them, and a name outside the primary list, three names, a repeat or a null element is refused) |
 | "Grant API access automatically: off" means no table grants | Grants in `schema.sql` | **Wrong, fixed:** Supabase's default privileges still granted ALL. rls-test check 32 caught it; `schema.sql` now revokes all first |
 | The request label is the Discord username (`full_name`), which members can't change | Admins can tell who is asking | **By effect:** first two real sign-ins |
 | Join requests file and show up for the admin | The friend flow | **By effect** 2026-12-04: filed, shown in Group, Approve let the second account into the planner. Reject and Remove in the page are **unverified** |

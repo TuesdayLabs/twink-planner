@@ -3,7 +3,7 @@
 // count, armor included. "Compare with" switches the base from the plan pick to what the last Import from game
 // said is worn; "Upgrades only" hides the rest; the paper doll marks slots where a better reachable item exists.
 import { test, expect } from '@playwright/test';
-import { openPlanner, SCENARIOS, openView, pickCharacter } from './helpers.mjs';
+import { openPlanner, SCENARIOS, openView, pickCharacter, OWNER } from './helpers.mjs';
 
 // Friend's Tauren warrior as a Protection twink. Worn (from an import): a Rough Leather Vest (799, no stats)
 // on the chest and nothing on the feet. The plan is the page's default kit (chest: Blackened Defias Armor).
@@ -11,6 +11,7 @@ const protWarrior = () => {
   const s = SCENARIOS.admin();
   s.tables.join_requests = [];
   Object.assign(s.tables.characters[1], { class: 'warrior', race: 'tauren', spec: 'protection' });
+  s.tables.build_editors = [{ char_id: 'warrior', user_id: OWNER }];   // so the admin can set its professions
   s.tables.slots = [
     { char_id: 'warrior', slot: 'chest', equipped_item: null, enchant: null, worn_item: '799' },
     { char_id: 'warrior', slot: 'feet', equipped_item: null, enchant: null, worn_item: '' },

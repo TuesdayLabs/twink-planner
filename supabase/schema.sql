@@ -164,6 +164,16 @@ alter table public.characters add column if not exists offspec text check (offsp
 alter table public.characters add column if not exists mode text;
 alter table public.characters drop constraint if exists characters_mode_check;
 alter table public.characters add constraint characters_mode_check check (mode in ('twink', 'levelling', 'main'));
+-- The build's primary professions (P-75, 2026-12-07): up to two names from the primary list, no repeats, no
+-- nulls (an element-wise <@ fails on a null element). Null or '{}' means none. Before this they were saved per device.
+alter table public.characters add column if not exists professions text[];
+alter table public.characters drop constraint if exists characters_professions_check;
+alter table public.characters add constraint characters_professions_check check (
+  array_ndims(professions) = 1
+  and cardinality(professions) <= 2
+  and professions <@ array['Alchemy', 'Blacksmithing', 'Enchanting', 'Engineering', 'Herbalism',
+                           'Leatherworking', 'Mining', 'Skinning', 'Tailoring']::text[]
+  and (cardinality(professions) < 2 or professions[1] <> professions[2]));
 
 create table if not exists public.slots (
   char_id        text not null references public.characters (id) on delete cascade,
@@ -345,7 +355,7 @@ grant select, insert, delete on public.join_requests to authenticated;
 grant select, insert, delete on public.characters to authenticated;
 -- Column-level UPDATE: id and owner_id are not in the list, so nobody can move or steal a build.
 revoke update on public.characters from authenticated;
-grant update (name, class, race, profile, level, spec, offspec, mode, updated_at, updated_by) on public.characters to authenticated;
+grant update (name, class, race, profile, level, spec, offspec, mode, professions, updated_at, updated_by) on public.characters to authenticated;
 grant select, insert, update, delete on public.slots, public.owned to authenticated;
 grant select, insert, delete on public.build_editors to authenticated;
 

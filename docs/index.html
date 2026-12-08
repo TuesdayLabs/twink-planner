@@ -459,7 +459,7 @@
                 <select id="char-offspec" onchange="setSpec('offspec', this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
               </span>
               <!-- P-65: two primary professions; the slot lists then offer the gear only they can make or wear -->
-              <span id="char-prof-row" class="inline-flex flex-wrap items-center justify-center gap-1.5 min-w-0 max-w-full"title="Your two primary professions. The slot lists then show gear only they can make or wear (bind-on-pickup crafts, Engineering goggles), up to the skill your level allows. Fishing, First Aid and Cooking anyone can learn, so their gear always shows. Saved on this device.">
+              <span id="char-prof-row" class="inline-flex flex-wrap items-center justify-center gap-1.5 min-w-0 max-w-full"title="Your two primary professions. The slot lists then show gear only they can make or wear (bind-on-pickup crafts, Engineering goggles), up to the skill your level allows. Fishing, First Aid and Cooking anyone can learn, so their gear always shows. Saved with the build, so everyone viewing it sees them.">
                 <label for="char-prof1">Professions</label>
                 <select id="char-prof1" onchange="setProf(0, this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
                 <select id="char-prof2" aria-label="Second profession" onchange="setProf(1, this.value)" class="bg-black/50 border border-wowbronze rounded px-1.5 py-0.5 text-[11px] text-amber-100 focus:outline-none focus:border-wowgold"></select>
@@ -2217,12 +2217,46 @@
     }
     function setProf(i, v) {
       const c = state.char;
+      if (!guardEdit(c)) { renderPaperdoll(); return; }
       const arr = [...profsOf(c)];
       arr[i] = PRIMARY_PROFS.includes(v) ? v : null;
       if (arr[i] && arr[1 - i] === arr[i]) arr[1 - i] = null;   // the same profession twice: the other steps aside
       const clean = [arr[0] || null, arr[1] || null];
       if (clean.some(Boolean)) profsByChar[c] = clean; else delete profsByChar[c];
-      saveLocal(); renderAll();
+      saveLocal(); renderAll(); writeProfs(c);
+    }
+    /* P-75: professions live in characters.professions (up to two primary names; the database checks the list).
+       Before that they were saved per device. A row with the column decides; on the first load that sees the
+       column, a device-only choice for a build this person can edit is written to the build, and a choice for
+       someone else's build is dropped. After that this device stops saving professions locally. */
+    let profsMigrated = false;
+    const cleanProfs = arr => {
+      const c = [0, 1].map(i => Array.isArray(arr) && PRIMARY_PROFS.includes(arr[i]) ? arr[i] : null);
+      if (c[0] && c[0] === c[1]) c[1] = null;
+      return c;
+    };
+    function applyProfsRow(r) {
+      if (!('professions' in r)) return;                   // a database without the column: keep this device's choice
+      const db = cleanProfs(r.professions);
+      if (db.some(Boolean)) profsByChar[r.id] = db;
+      else if (profsMigrated || !profsByChar[r.id]) delete profsByChar[r.id];   // else: moved by migrateLocalProfs
+    }
+    function migrateLocalProfs(rows) {
+      if (profsMigrated || !rows.some(r => 'professions' in r)) return;
+      for (const r of rows) {
+        if (!('professions' in r) || cleanProfs(r.professions).some(Boolean) || !profsByChar[r.id]) continue;
+        if (canEdit(r.id)) writeProfs(r.id); else delete profsByChar[r.id];
+      }
+      profsMigrated = true;
+      saveLocal();
+    }
+    async function writeProfs(charId) {
+      if (!sb || !signedInAs) return;
+      const list = profsOf(charId).filter(Boolean);
+      const { error } = await sb.from('characters')
+        .update({ professions: list.length ? list : null, updated_at: new Date().toISOString() })
+        .eq('id', charId);
+      if (error) writeFailed(error);
     }
     function setSlotProfOnly(on) { slotProfOnly = !!on; slotShown = 20; renderSlotAll(); }
 
@@ -2273,8 +2307,10 @@
         if (!SLOTS[state.selectedSlot]) state.selectedSlot = 'head';
         if (!DUNGEONS[state.dungeon]) state.dungeon = 'dm';
         if (p.buffs) state.buffs = { ...state.buffs, ...p.buffs };
-        // P-65: two primary professions per character id; anything else in the save is dropped.
-        if (p.profs && typeof p.profs === 'object') {
+        // P-65: two primary professions per character id; anything else in the save is dropped. P-75: a device that
+        // has moved them into the database keeps none.
+        if (p.profsMigrated === true) profsMigrated = true;
+        else if (p.profs && typeof p.profs === 'object') {
           for (const [id, arr] of Object.entries(p.profs)) {
             if (!Array.isArray(arr)) continue;
             const clean = [0, 1].map(i => PRIMARY_PROFS.includes(arr[i]) ? arr[i] : null);
@@ -2287,7 +2323,9 @@
 
     function saveLocal() {
       const { char, view, selectedSlot, dungeon, buffs } = state;
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, buffs, profs: profsByChar })); } catch (e) {}
+      // P-75: once the build's professions come from the database, this device stops keeping its own copy.
+      const profs = profsMigrated ? { profsMigrated } : { profs: profsByChar };
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, buffs, ...profs })); } catch (e) {}
     }
 
     /* ---------------- Supabase: config, auth, load, live updates, writes ---------------- */
@@ -2502,7 +2540,7 @@
 
     async function loadShared() {
       const [c, s, o] = await Promise.all([
-        sb.from('characters').select('id,name,class,race,profile,level,spec,offspec,mode,owner_id'),
+        sb.from('characters').select('id,name,class,race,profile,level,spec,offspec,mode,professions,owner_id'),
         sb.from('slots').select('char_id,slot,equipped_item,enchant,worn_item'),
         sb.from('owned').select('char_id,item_id')
       ]);
@@ -2515,6 +2553,7 @@
       Object.keys(CHARACTERS).forEach(removeCharacter);
       state.equipped = {}; state.enchants = {}; state.ownedByChar = {}; state.worn = {};
       c.data.forEach(applyCharacterRow);
+      migrateLocalProfs(c.data);
       s.data.forEach(applySlotRow);
       o.data.forEach(r => applyOwnedRow(r, true));
       state.char = [wantedChar, keep].find(id => id && CHARACTERS[id]) || defaultCharId();
@@ -2529,6 +2568,7 @@
       // The database checks ids against this too; checked again because ids go into click handlers.
       if (!r || typeof r.id !== 'string' || !/^[a-z0-9_-]{2,40}$/.test(r.id)) return;
       setCharacter(r);
+      applyProfsRow(r);
     }
 
     function applySlotRow(r) {
@@ -3155,6 +3195,22 @@
       if (item.xpRisk === 'high') return '<span class="text-rose-400 font-semibold">High XP Risk</span>';
       return '';
     }
+    // P-75: how to make a crafted item, from recipes.json (client data): reagents, tools and the recipe item that
+    // teaches it. Where a Plans or Pattern item drops or is sold is server-side, so it says unknown until a fact lands.
+    function recipeLines(r) {
+      if (!r) return '';
+      const reag = (r.reagents || []).map(x => `${x.count} ${esc(x.name || 'item ' + x.item)}`).join(', ');
+      const taught = (r.taught_by || []).map(t => {
+        const src = getItem(t.item);
+        const where = src && src.sources && src.sources.length ? esc(src.sourceDetail) : 'where it drops or is sold isn\'t in our data yet';
+        return `${esc(t.name || 'item ' + t.item)} (${where})`;
+      }).join('; ');
+      return `<div class="text-[11px] text-slate-300 space-y-0.5" data-recipe>
+          ${reag ? `<div data-reagents><span class="text-slate-400">Reagents:</span> ${reag}</div>` : ''}
+          ${(r.tools || []).length ? `<div data-tools><span class="text-slate-400">Tools:</span> ${r.tools.map(esc).join(', ')}</div>` : ''}
+          <div data-taught-by><span class="text-slate-400">Learned from:</span> ${taught || 'no recipe item in the game\'s data (likely a trainer)'}</div>
+        </div>`;
+    }
     function tooltipHTML(item, enchantLine = '', withClose = true) {
       const st = item.stats || {};
       const statName = k => (INV_META && INV_META.stat_keys[k]) || k.replace(/_/g, ' ');
@@ -3195,7 +3251,7 @@
         <div class="space-y-0.5">${lines.join('')}</div>
         ${enchantLine}
         <div class="text-slate-300 mt-1.5 text-[11px]">Requires Level ${item.reqLevel ?? '?'}${item.skill ? ` · ${esc(item.skill.name)} (${item.skill.rank})` : ''}</div>
-        ${craftOf(item) ? `<div class="text-sky-300 text-[11px]" data-made-by>Made by ${[...new Set(craftOf(item).map(r => `${esc(r.profession)} (yellow at ${r.yellow})`))].join(' or ')}${item.bind === 'BoP' ? ': bind on pickup, so only the crafter can wear it' : ''}</div>` : ''}
+        ${craftOf(item) ? `<div class="text-sky-300 text-[11px]" data-made-by>Made by ${[...new Set(craftOf(item).map(r => `${esc(r.profession)} (yellow at ${r.yellow})`))].join(' or ')}${item.bind === 'BoP' ? ': bind on pickup, so only the crafter can wear it' : ''}</div>${recipeLines(craftOf(item)[0])}` : ''}
         <div class="mt-2 pt-1.5 border-t border-slate-700/80 text-[11px] space-y-0.5">
           <div class="text-wowgoldlight font-medium" data-source>Source: ${esc(src)}${label ? ` <span class="text-slate-400">(${esc(label.status)})</span>`
             : item.sourceDraft ? ' <span class="text-amber-300/80">(draft)</span>' : ''}</div>
@@ -3445,6 +3501,7 @@
         </div>
         ${!isTwink(id) && hasWorn(id) ? goalsLeft(id) : ''}
         ${modeOf(id) === 'levelling' && planLevel(id) < 60 ? levellingPanel(id) : ''}
+        ${profGainsPanel(id)}
         <p class="mt-2 text-[11px] text-slate-500">Stats and icons come from the game's own data${INV_META && INV_META.client_build ? ' (client ' + esc(INV_META.client_build) + ')' : ''}. Our picks, drop locations and XP notes are a hand-typed draft.
           ${ch.baseKnown ? 'Base stats (no gear) are draft numbers, unverified.' : 'Base stats for this race and class aren\'t known yet, so totals show what gear and buffs add.'}</p>`;
     }
@@ -3489,13 +3546,14 @@
       if (document.activeElement !== specSel) specSel.innerHTML = specOpts(char.spec, 'None');
       if (document.activeElement !== offSel) offSel.innerHTML = specOpts(char.offspec, 'None');
       specSel.disabled = offSel.disabled = !canEdit(state.char) || !specList(char.class).length;
-      // Professions are a view setting kept on this device, so anyone can set them for any character.
+      // Professions are saved with the build (P-75), so like the spec only its editors change them.
       const profs = profsOf(state.char);
       const profOpts = cur => '<option value="">None</option>' + PRIMARY_PROFS
         .map(p => `<option value="${esc(p)}" ${p === cur ? 'selected' : ''}>${esc(p)}</option>`).join('');
       ['char-prof1', 'char-prof2'].forEach((id, i) => {
         const sel = document.getElementById(id);
         if (document.activeElement !== sel) sel.innerHTML = profOpts(profs[i] || '');
+        sel.disabled = !canEdit(state.char);
       });
 
       document.getElementById('stage-backdrop').innerHTML =
@@ -3630,6 +3688,70 @@
       const v = verdict(best, base, cid);
       return v.kind === 'up' ? { item: best, v, base } : null;
     }
+    /* P-75: what each primary profession would add, at a glance. For each one, the slots where its best reachable
+       profession-only piece (a skill to wear it, or a bind-on-pickup craft) beats the plan pick by the weights the
+       lists are ranked by, up to the level's skill cap. A view only: it changes no saved picker. */
+    let profGainsOpen = false;
+    let profBestCache = { key: null, best: {} };
+    function profBest(cid) {
+      const ch = CHARACTERS[cid];
+      if (!INV || !ch) return {};
+      const sp = rankSpec(cid), lvl = planLevel(cid), cap = profCap(lvl);
+      const key = [cid, ch.class, lvl, modeOf(cid), sp ? sp.id : '', INV.size, String(INV60)].join('|');
+      if (profBestCache.key === key) return profBestCache.best;
+      const slots = Object.keys(SLOTS).filter(s => s !== 'shirt' && s !== 'tabard'), best = {};
+      for (const it of INV.values()) {
+        const n = profNeed(it);
+        if (!n || !PRIMARY_PROFS.includes(n.prof) || n.rank > cap || QUALITY_RANK[it.quality] < 1 || !reachableFor(it, cid)) continue;
+        const score = rankScore(it, cid);
+        for (const s of slots) {
+          if (!fitsSlot(it, s) || !canWear(it, cid, s)) continue;
+          const top = ((best[n.prof] ||= {})[s] ||= []);
+          top.push({ it, score });
+          top.sort((x, y) => y.score - x.score);
+          if (top.length > 3) top.pop();
+        }
+      }
+      profBestCache = { key, best };
+      return best;
+    }
+    // [{ prof, rows: [{ slot, item, v }] }] in PRIMARY_PROFS order; rows biggest gain first, empty slots last.
+    function profGains(cid) {
+      const best = profBest(cid), eq = state.equipped[cid] || {};
+      const twoHand = getItem(eq.mainhand)?.isTwoHand;
+      return PRIMARY_PROFS.map(prof => {
+        const rows = [];
+        for (const [slot, top] of Object.entries(best[prof] || {})) {
+          if (slot === 'offhand' && twoHand) continue;
+          const base = getItem(eq[slot]), pair = PAIR[slot] && getItem(eq[PAIR[slot]]);
+          const it = top.map(x => x.it).find(c => !sameItem(c, base) && !sameItem(c, pair) && !questRewardTaken(cid, itemKey(c), slot));
+          const v = it && verdict(it, base, cid);
+          if (v && v.kind === 'up') rows.push({ slot, item: it, v });
+        }
+        rows.sort((a, b) => (b.v.pct ?? -Infinity) - (a.v.pct ?? -Infinity));
+        return { prof, rows };
+      });
+    }
+    function profGainsPanel(cid) {
+      if (!INV || (INV_META && INV_META.failed)) return '';
+      const gains = profGains(cid), mine = profsOf(cid), sp = rankSpec(cid);
+      const some = gains.filter(g => g.rows.length), none = gains.filter(g => !g.rows.length).map(g => g.prof);
+      const gainText = r => r.v.pct == null ? 'empty now' : `+${Math.min(999, Math.round(r.v.pct))}%`;
+      const lines = some.map(g => `<li data-prof-gain="${esc(g.prof)}" class="leading-relaxed">
+          <span class="font-semibold text-slate-100">${esc(g.prof)}</span>${mine.includes(g.prof) ? ' <span class="chip text-wowgold border-wowgold/50">yours</span>' : ''}:
+          ${g.rows.map(r => `<button type="button" data-gain-slot="${r.slot}" onclick="selectSlot('${r.slot}')" title="${esc(r.item.name)} (${esc(profNeed(r.item).prof)} ${profNeed(r.item).rank})"
+            class="inline-flex items-baseline gap-1 px-1.5 py-0.5 rounded border border-slate-700 hover:border-wowgold/60 text-left">${esc(SLOTS[r.slot].label)}
+            <span class="text-emerald-300">${gainText(r)}</span><span class="text-slate-500 text-[10px]">${esc(r.item.name)}</span></button>`).join(' ')}</li>`).join('');
+      return `<details id="prof-gains" class="panel mt-2 p-3 text-xs" ${profGainsOpen ? 'open' : ''} ontoggle="profGainsOpen = this.open">
+          <summary class="cursor-pointer font-semibold text-amber-100">What would a profession add?
+            <span class="font-normal text-slate-400">${some.length ? some.map(g => `${esc(g.prof)} ${g.rows.length}`).join(' · ') : 'nothing beats the plan'}</span></summary>
+          <ul class="mt-2 space-y-1.5">${lines}</ul>
+          ${none.length ? `<p class="mt-1.5 text-slate-400" data-prof-none>Nothing over the plan from ${none.map(esc).join(', ')}.</p>` : ''}
+          <p class="mt-1.5 text-[10px] text-slate-500">Against the plan pick, by ${sp ? esc(sp.name) + '\'s' : 'the class\'s'} rough weights (the ones the lists are ranked by), up to skill ${profCap(planLevel(cid))} at this level.
+            Only gear a profession must make or wear; crafts anyone can buy are in the lists already. Set Professions above to put these in the slot lists.</p>
+        </details>`;
+    }
+
     const upgradeText = u => `Better item in reach: ${u.item.name} (${u.v.pct == null ? 'slot is empty' : `+${Math.min(999, Math.round(u.v.pct))}%`})`;
     const upgradeMark = (u, slotKey) => u ? `<span class="upgrade-pip" data-upgrade="${slotKey}" title="${esc(upgradeText(u))}" aria-hidden="true">▲</span>` : '';
 

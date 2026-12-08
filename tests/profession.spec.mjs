@@ -2,9 +2,12 @@
 // Plan as and Spec and kept on this device. Gear only a profession can have (a skill to wear it, or a
 // bind-on-pickup craft from docs/data/recipes.json) is offered only to that profession, up to the skill cap
 // for the level (150 below 20). Fishing, First Aid and Cooking gear always shows.
+// P-75 (2026-12-07): professions are saved with the build (characters.professions), so only its editors change
+// them; the admin here is made a co-editor of Friend's warrior.
 import { test, expect } from '@playwright/test';
-import { openPlanner, SCENARIOS, openView, pickCharacter } from './helpers.mjs';
+import { openPlanner, SCENARIOS as BASE, openView, pickCharacter, writes, OWNER } from './helpers.mjs';
 
+const SCENARIOS = { admin: () => { const s = BASE.admin(); s.tables.build_editors = [{ char_id: 'warrior', user_id: OWNER }]; return s; } };
 const row = (page, name) => page.locator('#slot-all-list [onclick^="equipItem"]', { hasText: name });
 
 async function openSlot(page, slot) {
