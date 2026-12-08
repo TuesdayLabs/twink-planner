@@ -35,7 +35,7 @@ test('New character: a paladin with Protection and a Holy off-spec saves both', 
   await page.locator('#nc-name').fill('Shield Wallace');
   await page.locator('#nc-races').getByRole('button', { name: 'Tauren' }).click();
   await page.locator('#nc-classes').getByRole('button', { name: 'Paladin' }).click();
-  await expect(page.locator('#nc-spec option')).toHaveText(['Not sure yet', 'Holy', 'Protection', 'Retribution']);
+  await expect(page.locator('#nc-spec option')).toHaveText(['Not sure yet', 'Holy', 'Protection', 'Retribution', 'Flag carrier']);
   await page.locator('#nc-level').fill('60');
   await page.locator('#nc-spec').selectOption('protection');
   // Picking a race again keeps the spec choice.

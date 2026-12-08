@@ -163,6 +163,20 @@
       pointer-events: none;
     }
 
+    /* P-74: a better reachable item than the slot's base (plan pick, or worn when comparing with the import) */
+    .upgrade-pip {
+      position: absolute;
+      top: 50%;
+      left: -8px;   /* left, not right: overflow to the right would widen the button (devices.spec) */
+      transform: translateY(-50%);
+      font-size: 10px;
+      line-height: 1;
+      color: #34d399;
+      text-shadow: 0 0 2px #000, 0 0 2px #000, 0 0 3px #000;
+      pointer-events: none;
+    }
+    .upgrade-pip.legend { position: static; display: inline-block; transform: none; vertical-align: middle; }
+
     /* Authentic WoW Floating Tooltip */
     #wow-tooltip {
       position: fixed;
@@ -481,6 +495,7 @@
                     <div data-testid="slot-legend" class="text-[10px] leading-snug text-slate-300 bg-black/55 px-2 py-1 rounded border border-stone-700/70 space-y-0.5">
                       <div><span class="obtained-pip legend" aria-hidden="true">✓</span> Acquired</div>
                       <div><span class="enchant-pip legend" aria-hidden="true"></span> Enchanted</div>
+                      <div><span class="upgrade-pip legend" aria-hidden="true">▲</span> Better item in reach</div>
                       <div class="text-amber-200/80">Click a slot to swap</div>
                     </div>
                   </div>
@@ -3275,6 +3290,7 @@
       const ench = activeEnchant(state.char, slotKey);
       const isSelected = state.selectedSlot === slotKey;
       const isObtained = item && !!state.obtained[item.id];
+      const up = slotUpgrade(state.char, slotKey);
       return `
         <button
           type="button"
@@ -3284,6 +3300,7 @@
           onmousemove="moveTooltip(event)"
           onmouseleave="hideTooltip()"
           aria-label="${SLOTS[slotKey].label}${item ? ': ' + esc(item.name) : ' (empty)'}${wornLabel(state.char, slotKey)}${goalMark(state.char, slotKey) ? '; goal differs' : ''}"
+          ${up ? `aria-description="${esc(upgradeText(up))}"` : ''}
           title="${SLOTS[slotKey].label}"
           data-slot="${slotKey}"
         >
@@ -3292,6 +3309,7 @@
           ${isObtained ? '<span class="obtained-pip" title="Acquired">✓</span>' : ''}
           ${wornMark(state.char, slotKey)}
           ${goalMark(state.char, slotKey)}
+          ${upgradeMark(up, slotKey)}
         </button>
       `;
     }
@@ -3519,15 +3537,101 @@
       renderLiveStats(stats);
     }
 
-    // "+3 Stam · -2 Int": what swapping in this item changes, on the stats this class cares about.
-    function deltaChips(item, current, cls) {
-      const keys = [...new Set(['stam', ...CLASSES[cls].focus])];
-      const names = { stam: 'Stam', int: 'Int', str: 'Str', agi: 'Agi', heal: 'Heal', sp: 'SP', spi: 'Spi' };
+    /* ---------------- Upgrade view (P-74) ----------------
+       One verdict per item against the slot's base: the plan pick (default) or what the last Import from game
+       said is worn. It is scored by rankScore, the same weights the lists sort by, so a verdict never contradicts
+       the order beside it. Within SIDE_PCT of the base is a sidegrade; an empty base makes everything an upgrade.
+       The per-stat line covers every stat those weights count (armor included), largest weight first. */
+    const SIDE_PCT = 3;
+    let compareWorn = false;     // "Compare with": false = the plan pick, true = worn in game (P-3's import)
+    let upgradesOnly = false;    // slot lists: only items that beat the base
+    const sameItem = (a, b) => !!a && !!b && (a.id === b.id || (a.genId != null && a.genId === b.genId));
+    // { item, from: 'plan' | 'worn', note }: item null means the slot is empty there.
+    function compareBase(cid, slotKey) {
+      const plan = getItem((state.equipped[cid] || {})[slotKey]);
+      if (!compareWorn) return { item: plan, from: 'plan', note: '' };
+      const ws = wornState(cid, slotKey);
+      if (ws && !ws.w) return { item: null, from: 'worn', note: '' };
+      if (ws && ws.item) return { item: ws.item, from: 'worn', note: '' };
+      return { item: plan, from: 'plan', note: ws ? 'The worn item isn\'t in our item data, so this compares with the plan pick.'
+        : 'No Import from game for this slot yet, so this compares with the plan pick.' };
+    }
+    // { kind: 'up' | 'side' | 'down', pct } for item against base (null base: an empty slot).
+    function verdict(item, base, cid) {
+      if (!base) return { kind: 'up', pct: null };
+      const b = rankScore(base, cid), pct = (rankScore(item, cid) - b) / Math.max(b, 1) * 100;
+      return { kind: pct >= SIDE_PCT ? 'up' : pct <= -SIDE_PCT ? 'down' : 'side', pct };
+    }
+    function verdictChip(v, base) {
+      const n = v.pct == null ? '' : ` ${v.pct > 0 ? '+' : '−'}${Math.min(999, Math.round(Math.abs(v.pct)))}%`;
+      const vs = base ? `than ${base.name}, by the weights the list is ranked by` : 'the slot is empty';
+      const [cls, word] = v.kind === 'up' ? ['text-emerald-300 border-emerald-700/70', 'Upgrade' + (v.pct == null ? '' : n)]
+        : v.kind === 'down' ? ['text-rose-300 border-rose-800/70', 'Downgrade' + n] : ['text-slate-300 border-slate-600', 'Sidegrade'];
+      const title = v.kind === 'side' ? `Within ${SIDE_PCT}% of ${base.name}` : v.pct == null ? `Upgrade: ${vs}` : `${v.kind === 'up' ? 'Better' : 'Worse'} ${vs}`;
+      return `<span class="chip verdict-chip ${cls}" data-verdict="${v.kind}" title="${esc(title)}">${word}</span>`;
+    }
+    const STAT_SHORT = { stam: 'Stam', int: 'Int', str: 'Str', agi: 'Agi', spi: 'Spi', armor: 'Armor', heal: 'Heal', sp: 'SP',
+      spell_power: 'SP', mp5: 'MP5', hp5: 'HP5', hp: 'HP', ap: 'AP', rap: 'RAP', def_rating: 'Def', dodge_rating: 'Dodge',
+      parry_rating: 'Parry', block_rating: 'Block', block_value: 'Block value', hit_rating: 'Hit', crit_rating: 'Crit',
+      haste_rating: 'Haste', expertise: 'Expertise', holy_sp: 'Holy SP', shadow_sp: 'Shadow SP', fire_sp: 'Fire SP',
+      frost_sp: 'Frost SP', nature_sp: 'Nature SP', arcane_sp: 'Arcane SP' };
+    // "+3 Stam · -2 Agi · +40 Armor": what swapping in this item changes, on every stat the ranking counts.
+    function deltaChips(item, base, cid) {
+      const sp = rankSpec(cid), focus = (CLASSES[CHARACTERS[cid].class] || CLASSES.warrior).focus;
+      const stats = it => (it ? (sp ? it.rawStats || it.stats : it.stats) : null) || {};
+      const weight = k => sp ? sp.weights[k] || 0 : (STAT_WEIGHT[k] || 0) * (focus.includes(k) ? 1.5 : 0.4);
+      const a = stats(item), b = stats(base);
+      const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => weight(k) > 0).sort((x, y) => weight(y) - weight(x));
       return keys.map(k => {
-        const d = ((item.stats || {})[k] || 0) - (((current && current.stats) || {})[k] || 0);
-        return d ? `<span class="${d > 0 ? 'text-emerald-400' : 'text-rose-400'}">${d > 0 ? '+' : ''}${d} ${names[k] || k}</span>` : '';
+        const d = (a[k] || 0) - (b[k] || 0);
+        return d ? `<span class="${d > 0 ? 'text-emerald-400' : 'text-rose-400'}" data-stat="${esc(k)}">${d > 0 ? '+' : ''}${d} ${esc(STAT_SHORT[k] || k)}</span>` : '';
       }).filter(Boolean).join(' · ');
     }
+    function setCompareWorn(on) { compareWorn = !!on; renderPaperdoll(); }
+    function setUpgradesOnly(on) { upgradesOnly = !!on; slotShown = 20; renderSlotInspector(); }
+
+    // The best few reachable items per slot for a character, cached until something that changes them changes.
+    // Same filters as the slot list (renderSlotAll), with no name filter and no "crafted only".
+    let bestCache = { key: null, bySlot: {} };
+    function bestBySlot(cid) {
+      const ch = CHARACTERS[cid];
+      if (!INV || !ch) return {};
+      const sp = rankSpec(cid), lvl = planLevel(cid), twinkPicks = modeOf(cid) === 'twink' && lvl <= 19;
+      const key = [cid, ch.class, lvl, modeOf(cid), sp ? sp.id : '', profsOf(cid).join('+'), INV.size, String(INV60)].join('|');
+      if (bestCache.key === key) return bestCache.bySlot;
+      const slots = Object.keys(SLOTS).filter(s => s !== 'shirt' && s !== 'tabard'), bySlot = {};
+      const consider = it => {
+        const score = rankScore(it, cid);
+        for (const s of slots) {
+          if (!fitsSlot(it, s) || !canWear(it, cid, s)) continue;
+          const top = bySlot[s] || (bySlot[s] = []);
+          top.push({ it, score });
+          top.sort((x, y) => y.score - x.score);
+          if (top.length > 4) top.pop();
+        }
+      };
+      for (const it of INV.values()) {
+        if (twinkPicks && DRAFT_BY_GEN.has(it.genId)) continue;
+        if (QUALITY_RANK[it.quality] >= 1 && reachableFor(it, cid) && profOk(it, cid)) consider(it);
+      }
+      if (twinkPicks) Object.values(ITEMS).filter(it => profOk(it, cid)).forEach(consider);
+      bestCache = { key, bySlot };
+      return bySlot;
+    }
+    // The best reachable item that beats the slot's base, with its verdict, or null.
+    function slotUpgrade(cid, slotKey) {
+      if (slotKey === 'shirt' || slotKey === 'tabard') return null;
+      if (slotKey === 'offhand' && getItem((state.equipped[cid] || {}).mainhand)?.isTwoHand) return null;
+      const base = compareBase(cid, slotKey).item;
+      const pair = PAIR[slotKey] && getItem((state.equipped[cid] || {})[PAIR[slotKey]]);
+      const best = (bestBySlot(cid)[slotKey] || []).map(x => x.it)
+        .find(it => !sameItem(it, base) && !sameItem(it, pair) && !questRewardTaken(cid, itemKey(it), slotKey));
+      if (!best) return null;
+      const v = verdict(best, base, cid);
+      return v.kind === 'up' ? { item: best, v, base } : null;
+    }
+    const upgradeText = u => `Better item in reach: ${u.item.name} (${u.v.pct == null ? 'slot is empty' : `+${Math.min(999, Math.round(u.v.pct))}%`})`;
+    const upgradeMark = (u, slotKey) => u ? `<span class="upgrade-pip" data-upgrade="${slotKey}" title="${esc(upgradeText(u))}" aria-hidden="true">▲</span>` : '';
 
     function xpTag(item) {
       if (item.xpRisk === 'safe') return '<span class="px-1.5 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800">0-XP Safe</span>';
@@ -3635,8 +3739,26 @@
           <p class="text-[10px] text-slate-500">Best of what the game's data shows you can get without a raid, by our rough stat weights; dungeon drops join once sourced.</p>
         </div>`;
       })();
-      const picks = !twink ? [] : Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey))
+      // P-74: what every row is measured against, and the "Upgrades only" filter.
+      const cmp = compareBase(cid, slotKey);
+      const picks = !twink ? [] : Object.values(ITEMS).filter(item => fitsSlot(item, slotKey) && canWear(item, cid, slotKey)
+          && (!upgradesOnly || (!sameItem(item, cmp.item) && verdict(item, cmp.item, cid).kind === 'up')))
         .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
+      const wornOk = hasWorn(cid);
+      const compareRow = `
+        <div id="upgrade-controls" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
+          <label class="inline-flex items-center gap-1.5">Compare with
+            <select id="slot-compare" onchange="setCompareWorn(this.value === 'worn')" class="max-w-[11rem] bg-obsidian border border-wowborder rounded px-1.5 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-wowgold">
+              <option value="plan" ${compareWorn ? '' : 'selected'}>the plan pick</option>
+              <option value="worn" ${compareWorn ? 'selected' : ''} ${wornOk ? '' : 'disabled'}>worn in game${wornOk ? '' : ' (import first)'}</option>
+            </select></label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="slot-upgrades-only" type="checkbox" ${upgradesOnly ? 'checked' : ''} onchange="setUpgradesOnly(this.checked)" class="accent-emerald-500" />
+            Upgrades only</label>
+        </div>
+        <p id="slot-compare-note" class="text-[11px] text-slate-500">${cmp.note ? esc(cmp.note) + ' ' : ''}${cmp.item
+          ? `Upgrade, Sidegrade (within ${SIDE_PCT}%) or Downgrade against ${esc(cmp.item.name)}${cmp.from === 'worn' ? ' (worn)' : ''}, by the same weights the lists are ranked by.`
+          : `Nothing ${cmp.from === 'worn' ? 'worn' : 'planned'} here, so every item is an upgrade.`}</p>`;
       // What the lists are ranked for: the spec, a main/off-spec switch when both are set, or the class.
       const mainSpec = specOf(ch.class, ch.spec), offSpec = specOf(ch.class, ch.offspec);
       if (!offSpec) rankForOff = false;
@@ -3673,7 +3795,7 @@
               </div>
             </div>
             <div class="flex items-center justify-between gap-2 mt-2 pt-1.5 border-t border-slate-800/80 text-[11px]">
-              <div class="flex items-center gap-2 flex-wrap">${xpTag(item)} ${profChip(item)}${profNeed(item) && !profOk(item, cid) ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800" data-not-your-prof>Not your profession</span>' : ''} ${item.unverified ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800">Unverified</span>' : ''} ${isEq ? '' : deltaChips(item, currentItem, ch.class)}</div>
+              <div class="flex items-center gap-2 flex-wrap">${xpTag(item)} ${profChip(item)}${profNeed(item) && !profOk(item, cid) ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800" data-not-your-prof>Not your profession</span>' : ''} ${item.unverified ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-950 text-amber-300 border border-amber-800">Unverified</span>' : ''} ${sameItem(item, cmp.item) ? '' : verdictChip(verdict(item, cmp.item, cid), cmp.item) + ' ' + deltaChips(item, cmp.item, cid)}</div>
               <span class="text-slate-400 shrink-0">Req ${item.reqLevel}</span>
             </div>
           </div>
@@ -3693,9 +3815,11 @@
           ${enchNote}
         </div>
 
+        ${compareRow}
+
         <div class="space-y-2">
           <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Our picks (click to put in the plan)</div>
-          ${cards || (twink ? '<div class="text-xs text-slate-400">No picks for this slot and class yet.</div>'
+          ${cards || (twink ? `<div class="text-xs text-slate-400">${upgradesOnly ? 'None of our picks beats it.' : 'No picks for this slot and class yet.'}</div>`
             : `<div id="no-picks-60" class="text-xs text-slate-400">${!isTwink(cid) ? `Our picks are for level-19 twinks; this is a ${MODE_LABEL[modeOf(cid)]} character.` : 'Our picks are for level-19 twinks.'} Use the ranked list below.</div>`)}
         </div>
 
@@ -3740,7 +3864,10 @@
       const fitting = [...INV.values()].filter(it => !(twinkPicks && DRAFT_BY_GEN.has(it.genId)) && reachableFor(it, cid) &&
           (cosmetic || QUALITY_RANK[it.quality] >= 1) && fitsSlot(it, slotKey) && canWear(it, cid, slotKey) &&
           (!q || it.name.toLowerCase().includes(q)) && (!slotProfOnly || profNeed(it) || craftOf(it)));
-      const list = fitting.filter(it => profOk(it, cid)).sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
+      const cmp = compareBase(cid, slotKey);
+      const list = fitting.filter(it => profOk(it, cid) &&
+          (!upgradesOnly || (!sameItem(it, cmp.item) && verdict(it, cmp.item, cid).kind === 'up')))
+        .sort((a, b) => rankScore(b, cid) - rankScore(a, cid));
       const cap = profCap(planLevel(cid)), byProf = {};
       fitting.forEach(it => { const n = profNeed(it); if (n && n.rank <= cap && !profOk(it, cid)) byProf[n.prof] = (byProf[n.prof] || 0) + 1; });
       const profNote = document.getElementById('slot-prof-note');
@@ -3760,15 +3887,15 @@
           class="flex items-center gap-2.5 p-2 rounded-lg border transition ${taken ? 'opacity-50 cursor-not-allowed bg-obsidian/70 border-slate-800' : `cursor-pointer ${isEq ? 'bg-amber-500/10 border-wowgold' : 'bg-obsidian/70 border-slate-800 hover:border-wowgold/60'}`}">
           ${itemIcon(it, 32)}
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${tierChip(it)}${profChip(it)}${it.set ? specChip(it, cid) : ''}</div>
-            <div class="text-[11px] ${taken ? 'text-amber-300/90' : 'text-slate-400'} truncate">${taken ? esc(questTakenText(taken)) : `iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${isEq ? '' : '· ' + (deltaChips(it, current, ch.class) || 'no change on key stats')}`}</div>
+            <div class="flex items-center gap-1.5 min-w-0"><span class="text-xs font-bold truncate q-${it.quality}">${esc(it.name)}</span>${tierChip(it)}${profChip(it)}${it.set ? specChip(it, cid) : ''}${sameItem(it, cmp.item) ? '' : verdictChip(verdict(it, cmp.item, cid), cmp.item)}</div>
+            <div class="text-[11px] ${taken ? 'text-amber-300/90' : 'text-slate-400'} truncate">${taken ? esc(questTakenText(taken)) : `iLvl ${it.ilvl} · Req ${it.reqLevel} · ${esc(it.armorType)}${it.bind === 'BoE' ? ' · BoE' : ''} ${sameItem(it, cmp.item) ? '' : '· ' + (deltaChips(it, cmp.item, cid) || 'no change on ranked stats')}`}</div>
           </div>
           ${isEq ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-wowgold text-obsidian shrink-0" title="This is the plan\'s pick for the slot. Acquired is the separate checkbox above.">IN PLAN</span>' : ''}
           ${infoButton(it.id)}
         </div>`;
       }).join('') + (list.length > slotShown
         ? `<button type="button" onclick="slotShown += 30; renderSlotAll()" class="w-full py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-300 hover:border-wowgold">Show more (${(list.length - slotShown).toLocaleString()} left)</button>`
-        : '') || '<div class="text-xs text-slate-400">No items match.</div>';
+        : '') || `<div class="text-xs text-slate-400">${upgradesOnly && cmp.item && !q ? `Nothing in reach beats ${esc(cmp.item.name)} by these weights.` : 'No items match.'}</div>`;
     }
 
     function renderLiveStats(stats) {

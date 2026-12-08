@@ -7,8 +7,8 @@
   "generated": "2026-12-07",
   "facts_checked": "2026-12-07",
   "label": "rough",
-  "updated": "2026-12-04",
-  "what": "Talent specs per class and the stats each one wants, for ranking gear by spec. Our own rough weights (value per point), not simulations and not client data: Forever's client lists one specialization per class (ChrSpecialization, checked 2026-12-04 on 1.60.1.71309), so the specs are the three Classic talent trees, with Feral split into tank and damage. A stat a spec doesn't list counts 0. scripts/build-inventory.py checks every stat key against items.json's stat_keys and copies this file to docs/data/specs.json; the page and `wowq.py fit` both read it.",
+  "updated": "2026-12-07",
+  "what": "Talent specs per class and the stats each one wants, for ranking gear by spec. Our own rough weights (value per point), not simulations and not client data: Forever's client lists one specialization per class (ChrSpecialization, checked 2026-12-04 on 1.60.1.71309), so the specs are the three Classic talent trees, with Feral split into tank and damage, plus a Flag carrier set per class for battleground flag runners (added 2026-12-07; nobody publishes flag-carrier weights, so this one is ours: Stamina first, then dodge, defense, armor and health regen, healers keeping some healing and Intellect). A stat a spec doesn't list counts 0. scripts/build-inventory.py checks every stat key against items.json's stat_keys and copies this file to docs/data/specs.json; the page and `wowq.py fit` both read it.",
   "classes": {
     "warrior": [
       {
@@ -61,6 +61,23 @@
           "hp": 0.08,
           "hp5": 0.5,
           "crit_rating": 0.2
+        }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "parry_rating": 0.4,
+          "block_rating": 0.3,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "agi": 0.3,
+          "str": 0.2
         }
       }
     ],
@@ -128,6 +145,27 @@
           "mp5": 0.4,
           "stam": 0.3
         }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "parry_rating": 0.4,
+          "block_rating": 0.3,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "heal": 0.3,
+          "spell_power": 0.3,
+          "int": 0.3,
+          "mp5": 0.6,
+          "agi": 0.2,
+          "str": 0.2
+        }
       }
     ],
     "hunter": [
@@ -178,6 +216,22 @@
           "mp5": 0.4,
           "stam": 0.35
         }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "agi": 0.4,
+          "int": 0.2,
+          "mp5": 0.3
+        }
       }
     ],
     "rogue": [
@@ -224,6 +278,22 @@
           "expertise": 0.8,
           "haste_rating": 0.6,
           "stam": 0.35
+        }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "parry_rating": 0.4,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "agi": 0.4,
+          "str": 0.1
         }
       }
     ],
@@ -276,6 +346,24 @@
           "haste_rating": 0.7,
           "mp5": 0.6,
           "stam": 0.3
+        }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "heal": 0.3,
+          "spell_power": 0.3,
+          "int": 0.3,
+          "spi": 0.2,
+          "mp5": 0.6
         }
       }
     ],
@@ -334,6 +422,26 @@
           "haste_rating": 0.6,
           "stam": 0.4
         }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "block_rating": 0.3,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "heal": 0.3,
+          "spell_power": 0.3,
+          "int": 0.3,
+          "mp5": 0.6,
+          "agi": 0.2,
+          "str": 0.2
+        }
       }
     ],
     "mage": [
@@ -386,6 +494,23 @@
           "haste_rating": 0.7,
           "mp5": 0.6,
           "stam": 0.35
+        }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "int": 0.3,
+          "sp": 0.1,
+          "spell_power": 0.1,
+          "mp5": 0.3
         }
       }
     ],
@@ -441,6 +566,23 @@
           "haste_rating": 0.7,
           "mp5": 0.5,
           "stam": 0.4
+        }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "int": 0.3,
+          "sp": 0.1,
+          "spell_power": 0.1,
+          "mp5": 0.3
         }
       }
     ],
@@ -511,6 +653,25 @@
           "crit_rating": 0.5,
           "haste_rating": 0.6,
           "stam": 0.4
+        }
+      },
+      {
+        "id": "flag_carrier",
+        "name": "Flag carrier",
+        "role": "tank",
+        "weights": {
+          "stam": 1.0,
+          "agi": 0.5,
+          "dodge_rating": 0.6,
+          "def_rating": 0.6,
+          "armor": 0.02,
+          "hp5": 0.6,
+          "hp": 0.08,
+          "heal": 0.3,
+          "spell_power": 0.3,
+          "int": 0.3,
+          "mp5": 0.6,
+          "str": 0.2
         }
       }
     ]
