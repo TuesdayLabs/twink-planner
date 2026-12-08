@@ -8,12 +8,13 @@
   "facts_checked": "2026-12-07",
   "what": "Build and date stamp of the generated planner data, with counts. 'conflicts' counts fact-store values that disagree with client data (client data is shown; each file lists its own).",
   "files": {
-    "items.json": 4543,
-    "items-60.json": 7931,
+    "items.json": 4534,
+    "items-60.json": 7894,
     "enchants.json": 203,
     "consumables.json": 583,
     "recipes.json": 674,
     "dungeons.json": 8,
+    "bands.json": 113,
     "specs.json": 37,
     "hotfixes.json": 15
   },

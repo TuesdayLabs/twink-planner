@@ -1,0 +1,884 @@
+{
+  "schema": 1,
+  "client_build": "1.60.1.71309",
+  "hotfix_build": "1.60.1.71309",
+  "source": "client",
+  "generator": "scripts/build-inventory.py",
+  "generated": "2026-12-07",
+  "facts_checked": "2026-12-07",
+  "what": "Every Group Finder level band in client data (GroupFinderActivity MinLevel and MaxLevelSuggestion): dungeons, raids, battlegrounds (one row per bracket) and Quests & Zones, at every level, by minimum level. dungeons.json is the twink page's cut of the same rows, with bosses.",
+  "note": "The band is who the Group Finder suggests the activity to, not a hard entry limit. Fan 'recommended' ranges can differ.",
+  "dungeons": [
+    {
+      "name": "Ragefire Chasm",
+      "gf_activity": 798,
+      "min": 13,
+      "max": 18,
+      "players": 5,
+      "map_id": 389,
+      "faction": "Horde only (PlayerCondition 923)"
+    },
+    {
+      "name": "Hall of Thanes",
+      "gf_activity": 1984,
+      "min": 13,
+      "max": 20,
+      "players": 5,
+      "map_id": 3065
+    },
+    {
+      "name": "Wailing Caverns",
+      "gf_activity": 796,
+      "min": 15,
+      "max": 24,
+      "players": 5,
+      "map_id": 43
+    },
+    {
+      "name": "Ruins of Lordaeron",
+      "gf_activity": 1982,
+      "min": 15,
+      "max": 22,
+      "players": 5,
+      "map_id": 2999
+    },
+    {
+      "name": "Deadmines",
+      "gf_activity": 799,
+      "min": 17,
+      "max": 26,
+      "players": 5,
+      "map_id": 36
+    },
+    {
+      "name": "Shadowfang Keep",
+      "gf_activity": 800,
+      "min": 20,
+      "max": 30,
+      "players": 5,
+      "map_id": 33
+    },
+    {
+      "name": "Blackfathom Deeps",
+      "gf_activity": 801,
+      "min": 24,
+      "max": 32,
+      "players": 5,
+      "map_id": 48
+    },
+    {
+      "name": "Stormwind Stockades",
+      "gf_activity": 802,
+      "min": 24,
+      "max": 32,
+      "players": 5,
+      "map_id": 34,
+      "faction": "Alliance only (PlayerCondition 924)"
+    },
+    {
+      "name": "Excavation Site: Wetlands",
+      "gf_activity": 1981,
+      "min": 26,
+      "max": 33,
+      "players": 5,
+      "map_id": 2998
+    },
+    {
+      "name": "City of Dalaran",
+      "gf_activity": 1983,
+      "min": 28,
+      "max": 35,
+      "players": 5,
+      "map_id": 2959
+    },
+    {
+      "name": "Gnomeregan",
+      "gf_activity": 803,
+      "min": 29,
+      "max": 38,
+      "players": 5,
+      "map_id": 90
+    },
+    {
+      "name": "Razorfen Kraul",
+      "gf_activity": 804,
+      "min": 29,
+      "max": 38,
+      "players": 5,
+      "map_id": 47
+    },
+    {
+      "name": "Scarlet Monastery - Graveyard",
+      "gf_activity": 805,
+      "min": 30,
+      "max": 38,
+      "players": 5,
+      "map_id": 189
+    },
+    {
+      "name": "Scarlet Monastery - Library",
+      "gf_activity": 829,
+      "min": 33,
+      "max": 41,
+      "players": 5,
+      "map_id": 189
+    },
+    {
+      "name": "The Drowned City",
+      "gf_activity": 1985,
+      "min": 35,
+      "max": 42,
+      "players": 5,
+      "map_id": 2970
+    },
+    {
+      "name": "Scarlet Monastery - Armory",
+      "gf_activity": 827,
+      "min": 36,
+      "max": 44,
+      "players": 5,
+      "map_id": 189
+    },
+    {
+      "name": "Razorfen Downs",
+      "gf_activity": 806,
+      "min": 37,
+      "max": 46,
+      "players": 5,
+      "map_id": 129
+    },
+    {
+      "name": "Scarlet Monastery - Cathedral",
+      "gf_activity": 828,
+      "min": 38,
+      "max": 46,
+      "players": 5,
+      "map_id": 189
+    },
+    {
+      "name": "Krol'dok Stronghold",
+      "gf_activity": 1986,
+      "min": 40,
+      "max": 47,
+      "players": 5,
+      "map_id": 3039
+    },
+    {
+      "name": "Uldaman",
+      "gf_activity": 807,
+      "min": 41,
+      "max": 51,
+      "players": 5,
+      "map_id": 70
+    },
+    {
+      "name": "Zul'Farrak",
+      "gf_activity": 808,
+      "min": 44,
+      "max": 54,
+      "players": 5,
+      "map_id": 209
+    },
+    {
+      "name": "Maraudon",
+      "gf_activity": 809,
+      "min": 46,
+      "max": 55,
+      "players": 5,
+      "map_id": 349
+    },
+    {
+      "name": "Alcaz Prison",
+      "gf_activity": 1980,
+      "min": 48,
+      "max": 55,
+      "players": 5,
+      "map_id": 2994
+    },
+    {
+      "name": "Sunken Temple",
+      "gf_activity": 810,
+      "min": 50,
+      "max": 60,
+      "players": 5,
+      "map_id": 109
+    },
+    {
+      "name": "Blackrock Depths",
+      "gf_activity": 811,
+      "min": 52,
+      "max": 60,
+      "players": 5,
+      "map_id": 230
+    },
+    {
+      "name": "Dire Maul (East)",
+      "gf_activity": 813,
+      "min": 54,
+      "max": 60,
+      "players": 5,
+      "map_id": 429
+    },
+    {
+      "name": "Lower Blackrock Spire",
+      "gf_activity": 812,
+      "min": 55,
+      "max": 60,
+      "players": 5,
+      "map_id": 229
+    },
+    {
+      "name": "Blackmaw Hold",
+      "gf_activity": 1979,
+      "min": 55,
+      "max": 60,
+      "players": 5,
+      "map_id": 2974
+    },
+    {
+      "name": "Dire Maul (West)",
+      "gf_activity": 814,
+      "min": 56,
+      "max": 60,
+      "players": 5,
+      "map_id": 429
+    },
+    {
+      "name": "Dire Maul (North)",
+      "gf_activity": 815,
+      "min": 56,
+      "max": 60,
+      "players": 5,
+      "map_id": 429
+    },
+    {
+      "name": "Scholomance",
+      "gf_activity": 797,
+      "min": 58,
+      "max": 60,
+      "players": 5,
+      "map_id": 289
+    },
+    {
+      "name": "Stratholme (Main Gate)",
+      "gf_activity": 816,
+      "min": 58,
+      "max": 60,
+      "players": 5,
+      "map_id": 329
+    },
+    {
+      "name": "Stratholme (Service Gate)",
+      "gf_activity": 1603,
+      "min": 58,
+      "max": 60,
+      "players": 5,
+      "map_id": 329
+    },
+    {
+      "name": "The Shaper's Terrace",
+      "gf_activity": 1978,
+      "min": 58,
+      "max": 60,
+      "players": 5,
+      "map_id": 3001
+    },
+    {
+      "name": "Upper Blackrock Spire",
+      "gf_activity": 837,
+      "min": 59,
+      "max": 60,
+      "players": 10,
+      "map_id": 229
+    },
+    {
+      "name": "Demon Fall Canyon",
+      "gf_activity": 1607,
+      "min": 60,
+      "max": 60,
+      "players": 5,
+      "map_id": 2784
+    },
+    {
+      "name": "Karazhan Crypts",
+      "gf_activity": 1693,
+      "min": 60,
+      "max": 60,
+      "players": 5,
+      "map_id": 2875
+    }
+  ],
+  "raids": [
+    {
+      "name": "Blackfathom Deeps",
+      "gf_activity": 1604,
+      "min": 25,
+      "max": 32,
+      "players": 10,
+      "map_id": 48
+    },
+    {
+      "name": "Gnomeregan",
+      "gf_activity": 1605,
+      "min": 40,
+      "max": 49,
+      "players": 10,
+      "map_id": 90
+    },
+    {
+      "name": "Sunken Temple",
+      "gf_activity": 1606,
+      "min": 50,
+      "max": 60,
+      "players": 20,
+      "map_id": 109
+    },
+    {
+      "name": "Zul'Gurub",
+      "gf_activity": 836,
+      "min": 60,
+      "max": 60,
+      "players": 20,
+      "map_id": 309
+    },
+    {
+      "name": "Onyxia's Lair",
+      "gf_activity": 838,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 249
+    },
+    {
+      "name": "Molten Core",
+      "gf_activity": 839,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 409
+    },
+    {
+      "name": "Blackwing Lair",
+      "gf_activity": 840,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 469
+    },
+    {
+      "name": "Naxxramas",
+      "gf_activity": 841,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 533
+    },
+    {
+      "name": "Ahn'Qiraj Ruins",
+      "gf_activity": 842,
+      "min": 60,
+      "max": 60,
+      "players": 20,
+      "map_id": 509
+    },
+    {
+      "name": "Ahn'Qiraj Temple",
+      "gf_activity": 843,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 531
+    },
+    {
+      "name": "Storm Cliffs",
+      "gf_activity": 1608,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 2791
+    },
+    {
+      "name": "The Tainted Scar",
+      "gf_activity": 1609,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 2789
+    },
+    {
+      "name": "Nightmare Grove",
+      "gf_activity": 1610,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 2832
+    },
+    {
+      "name": "The Crystal Vale",
+      "gf_activity": 1611,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 2804
+    },
+    {
+      "name": "Onyxia's Lair",
+      "gf_activity": 1612,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 249
+    },
+    {
+      "name": "Molten Core",
+      "gf_activity": 1613,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 409
+    },
+    {
+      "name": "Ahn'Qiraj Temple",
+      "gf_activity": 1614,
+      "min": 60,
+      "max": 60,
+      "players": 25,
+      "map_id": 531
+    },
+    {
+      "name": "Ahn'Qiraj Ruins",
+      "gf_activity": 1615,
+      "min": 60,
+      "max": 60,
+      "players": 15,
+      "map_id": 509
+    },
+    {
+      "name": "Scarlet Enclave",
+      "gf_activity": 1710,
+      "min": 60,
+      "max": 60,
+      "players": 40,
+      "map_id": 2856
+    }
+  ],
+  "battlegrounds": [
+    {
+      "name": "Warsong Gulch",
+      "gf_activity": 919,
+      "min": 10,
+      "max": 19,
+      "players": 10,
+      "map_id": 489
+    },
+    {
+      "name": "Warsong Gulch",
+      "gf_activity": 920,
+      "min": 20,
+      "max": 29,
+      "players": 10,
+      "map_id": 489
+    },
+    {
+      "name": "Arathi Basin",
+      "gf_activity": 926,
+      "min": 20,
+      "max": 29,
+      "players": 15,
+      "map_id": 529
+    },
+    {
+      "name": "Warsong Gulch",
+      "gf_activity": 921,
+      "min": 30,
+      "max": 39,
+      "players": 10,
+      "map_id": 489
+    },
+    {
+      "name": "Arathi Basin",
+      "gf_activity": 927,
+      "min": 30,
+      "max": 39,
+      "players": 15,
+      "map_id": 529
+    },
+    {
+      "name": "Darkspear Islands",
+      "gf_activity": 1995,
+      "min": 30,
+      "max": 39,
+      "players": 15,
+      "map_id": 2997
+    },
+    {
+      "name": "Warsong Gulch",
+      "gf_activity": 922,
+      "min": 40,
+      "max": 49,
+      "players": 10,
+      "map_id": 489
+    },
+    {
+      "name": "Arathi Basin",
+      "gf_activity": 928,
+      "min": 40,
+      "max": 49,
+      "players": 15,
+      "map_id": 529
+    },
+    {
+      "name": "Darkspear Islands",
+      "gf_activity": 1996,
+      "min": 40,
+      "max": 49,
+      "players": 15,
+      "map_id": 2997
+    },
+    {
+      "name": "Warsong Gulch",
+      "gf_activity": 923,
+      "min": 50,
+      "max": 59,
+      "players": 10,
+      "map_id": 489
+    },
+    {
+      "name": "Arathi Basin",
+      "gf_activity": 929,
+      "min": 50,
+      "max": 59,
+      "players": 15,
+      "map_id": 529
+    },
+    {
+      "name": "Darkspear Islands",
+      "gf_activity": 1997,
+      "min": 50,
+      "max": 59,
+      "players": 15,
+      "map_id": 2997
+    },
+    {
+      "name": "Alterac Valley",
+      "gf_activity": 932,
+      "min": 51,
+      "max": 60,
+      "players": 5,
+      "map_id": 30
+    },
+    {
+      "name": "Warsong Gulch",
+      "gf_activity": 924,
+      "min": 60,
+      "max": 60,
+      "players": 10,
+      "map_id": 489
+    },
+    {
+      "name": "Arathi Basin",
+      "gf_activity": 930,
+      "min": 60,
+      "max": 60,
+      "players": 15,
+      "map_id": 529
+    },
+    {
+      "name": "Darkspear Islands",
+      "gf_activity": 1992,
+      "min": 60,
+      "max": 60,
+      "players": 15,
+      "map_id": 2997
+    }
+  ],
+  "zones": [
+    {
+      "name": "Elwynn Forest",
+      "gf_activity": 853,
+      "min": 1,
+      "max": 14,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Dun Morogh",
+      "gf_activity": 856,
+      "min": 1,
+      "max": 14,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Tirisfal Glades",
+      "gf_activity": 871,
+      "min": 1,
+      "max": 14,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Durotar",
+      "gf_activity": 874,
+      "min": 1,
+      "max": 14,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Mulgore",
+      "gf_activity": 875,
+      "min": 1,
+      "max": 14,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Teldrassil",
+      "gf_activity": 885,
+      "min": 1,
+      "max": 14,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Zephras Isle",
+      "gf_activity": 1990,
+      "min": 1,
+      "max": 14,
+      "continent": "map 2991"
+    },
+    {
+      "name": "Westfall",
+      "gf_activity": 854,
+      "min": 8,
+      "max": 24,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Loch Modan",
+      "gf_activity": 857,
+      "min": 8,
+      "max": 24,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Silverpine Forest",
+      "gf_activity": 872,
+      "min": 8,
+      "max": 24,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "The Barrens",
+      "gf_activity": 876,
+      "min": 8,
+      "max": 30,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Darkshore",
+      "gf_activity": 886,
+      "min": 8,
+      "max": 24,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Redridge Mountains",
+      "gf_activity": 862,
+      "min": 13,
+      "max": 30,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Stonetalon Mountains",
+      "gf_activity": 877,
+      "min": 13,
+      "max": 32,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Duskwood",
+      "gf_activity": 855,
+      "min": 18,
+      "max": 34,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Wetlands",
+      "gf_activity": 858,
+      "min": 18,
+      "max": 34,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Hillsbrad Foothills",
+      "gf_activity": 867,
+      "min": 18,
+      "max": 34,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Ashenvale",
+      "gf_activity": 887,
+      "min": 18,
+      "max": 34,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Thousand Needles",
+      "gf_activity": 878,
+      "min": 23,
+      "max": 40,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Stranglethorn Vale",
+      "gf_activity": 859,
+      "min": 28,
+      "max": 50,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Arathi Highlands",
+      "gf_activity": 866,
+      "min": 28,
+      "max": 44,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Alterac Mountains",
+      "gf_activity": 873,
+      "min": 28,
+      "max": 44,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Desolace",
+      "gf_activity": 879,
+      "min": 28,
+      "max": 44,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Swamp of Sorrows",
+      "gf_activity": 861,
+      "min": 33,
+      "max": 50,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Badlands",
+      "gf_activity": 865,
+      "min": 33,
+      "max": 50,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Dustwallow Marsh",
+      "gf_activity": 881,
+      "min": 33,
+      "max": 50,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Riverglades",
+      "gf_activity": 1989,
+      "min": 33,
+      "max": 54,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Hinterlands",
+      "gf_activity": 868,
+      "min": 38,
+      "max": 54,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Feralas",
+      "gf_activity": 880,
+      "min": 38,
+      "max": 54,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Tanaris",
+      "gf_activity": 882,
+      "min": 38,
+      "max": 54,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Blasted Lands",
+      "gf_activity": 860,
+      "min": 43,
+      "max": 60,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Searing Gorge",
+      "gf_activity": 864,
+      "min": 43,
+      "max": 60,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Azshara",
+      "gf_activity": 889,
+      "min": 43,
+      "max": 60,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Un'Goro Crater",
+      "gf_activity": 883,
+      "min": 45,
+      "max": 60,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Felwood",
+      "gf_activity": 888,
+      "min": 46,
+      "max": 60,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Burning Steppes",
+      "gf_activity": 863,
+      "min": 48,
+      "max": 60,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Western Plaguelands",
+      "gf_activity": 869,
+      "min": 48,
+      "max": 60,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Eastern Plaguelands",
+      "gf_activity": 870,
+      "min": 53,
+      "max": 63,
+      "continent": "Eastern Kingdoms"
+    },
+    {
+      "name": "Silithus",
+      "gf_activity": 884,
+      "min": 53,
+      "max": 60,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Winterspring",
+      "gf_activity": 890,
+      "min": 53,
+      "max": 63,
+      "continent": "Kalimdor"
+    },
+    {
+      "name": "Mount Hyjal",
+      "gf_activity": 1991,
+      "min": 55,
+      "max": 60,
+      "continent": "Kalimdor"
+    }
+  ]
+}

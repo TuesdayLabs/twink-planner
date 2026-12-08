@@ -75,7 +75,8 @@ notes, and the two spell buffs (camp chair, Fortitude).
 
 Generated JSON in **`docs/data/`** (served by Pages at `https://tuesdaylabs.github.io/twink-planner/data/<file>`):
 `items.json`, `items-60.json` (required level 20-60), `enchants.json`, `consumables.json`, `recipes.json`,
-`dungeons.json`, `specs.json` (copied from the hand-written `data/specs.json` after its stat keys are checked) and
+`dungeons.json`, `bands.json` (every Group Finder band at every level: dungeons, raids, battleground brackets,
+zones; not read by the page yet), `specs.json` (copied from the hand-written `data/specs.json` after its stat keys are checked) and
 `manifest.json`. Every file carries `client_build` and `generated`. They are written by `scripts/build-inventory.py` in the WoW research repo
 from local client data, never by hand; field meanings, labels, how to rebuild and what has been checked are in
 `data/README.md`. Drops, quests, vendors and weapon damage are not client data and arrive later through the fact
