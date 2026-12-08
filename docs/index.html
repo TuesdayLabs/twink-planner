@@ -373,6 +373,7 @@
         <button id="tab-paperdoll" type="button" onclick="switchView('paperdoll')" class="nav-tab">Gear</button>
         <button id="tab-dungeon" type="button" onclick="switchView('dungeon')" class="nav-tab">Dungeons</button>
         <button id="tab-checklist" type="button" onclick="switchView('checklist')" class="nav-tab">Checklist</button>
+        <button id="tab-crafting" type="button" onclick="switchView('crafting')" class="nav-tab">Crafting</button>
         <button id="tab-items" type="button" onclick="switchView('items')" class="nav-tab">Items</button>
       </nav>
     </div>
@@ -642,6 +643,15 @@
           </table>
         </div>
       </div>
+    </section>
+
+    <!-- =====================================================================
+         CRAFTING (WoW P-79): the plan's crafts, the reagents still to gather, what a profession can make
+         ===================================================================== -->
+    <section id="view-crafting" class="hidden space-y-4">
+      <div id="craft-head" class="panel p-4"></div>
+      <div id="craft-plan" class="panel p-4"></div>
+      <div id="craft-make" class="panel p-4"></div>
     </section>
 
     <!-- =====================================================================
@@ -2180,6 +2190,7 @@
     const PRIMARY_PROFS = ['Alchemy', 'Blacksmithing', 'Enchanting', 'Engineering', 'Herbalism', 'Leatherworking', 'Mining', 'Skinning', 'Tailoring'];
     const SECONDARY_PROFS = ['Cooking', 'First Aid', 'Fishing'];
     let RECIPE_BY_ITEM = null;   // client item id (number) -> recipes that make it, lowest yellow first
+    let RECIPE_BY_SPELL = null;  // recipe spell id -> recipe (P-79)
     let profsByChar = {};        // char id -> up to two primary professions (saved on this device)
     let slotProfOnly = false;    // slot list: only gear a profession makes or gates
     const profsOf = cid => profsByChar[cid] || [];
@@ -2190,6 +2201,7 @@
       for (const r of j.recipes || []) if (r.item != null) (m.get(r.item) || m.set(r.item, []).get(r.item)).push(r);
       m.forEach(list => list.sort((a, b) => a.yellow - b.yellow));
       RECIPE_BY_ITEM = m;
+      RECIPE_BY_SPELL = new Map((j.recipes || []).map(r => [r.spell, r]));   // P-79: enchants name their recipe by spell
     }
     const craftOf = it => (RECIPE_BY_ITEM && it && it.genId != null && RECIPE_BY_ITEM.get(it.genId)) || null;
     // The profession an item needs, or null: a skill to wear it, or a bind-on-pickup craft with no other source.
@@ -2294,7 +2306,7 @@
       // Owned items are tracked per character; the UI shows the active character's.
       get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
     };
-    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'items'];
+    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'crafting', 'items'];
     let wantedChar = null;
 
     function loadLocal() {
@@ -4424,6 +4436,201 @@
     }
 
     /* =========================================================================
+       7a. CRAFTING (WoW P-79): one place for professions. (1) The plan's crafts: each planned item a recipe
+       makes and each planned enchant a recipe applies, who can make it, and an Acquired tick. (2) The reagents
+       for the crafts not ticked yet. (3) What a profession can make that this character can wear, ranked by the
+       same weights as the slot lists, with the verdict against the plan. A view only: it reads the plan and
+       writes nothing but ticks, picks and the build's professions, through the same controllers as Gear.
+       Enchant ticks are saved in `owned` as "ench:<slot>:<enchant id>" (item_id is free text), so a changed
+       enchant starts unticked.
+       ========================================================================= */
+
+    let craftProf = '';          // "What can I make": the profession shown; '' = the build's first that makes gear
+    let craftUpOnly = false;     // only items that beat the plan
+    let craftShown = 30;
+    const enchTick = (slot, e) => `ench:${slot}:${e.id}`;
+    const knows = (cid, prof) => SECONDARY_PROFS.includes(prof) || profsOf(cid).includes(prof);
+
+    // [{ kind: 'item' | 'enchant', slot, item?, ench?, recipe, tick, scroll? }] in paper-doll slot order.
+    function planCrafts(cid) {
+      const eq = state.equipped[cid] || {}, rows = [], seen = new Set();
+      const twoHand = getItem(eq.mainhand)?.isTwoHand;
+      for (const slot of Object.keys(SLOTS)) {
+        if (slot === 'offhand' && twoHand) continue;
+        const it = getItem(eq[slot]), rs = it && craftOf(it);
+        if (rs && !seen.has(it.id)) {
+          seen.add(it.id);
+          rows.push({ kind: 'item', slot, item: it, recipe: rs.find(r => knows(cid, r.profession)) || rs[0], tick: it.id });
+        }
+        const e = activeEnchant(cid, slot);
+        const src = e && (e.sources || []).find(s => s.kind === 'recipe');
+        if (src) rows.push({ kind: 'enchant', slot, ench: e, recipe: (RECIPE_BY_SPELL && RECIPE_BY_SPELL.get(src.spell)) || src,
+          tick: enchTick(slot, e), scroll: (e.sources || []).some(s => s.kind === 'item') });
+      }
+      return rows;
+    }
+    // Who makes it, as { tone, text }: the crafter's own, out of skill reach at this level, or someone else's.
+    function craftWho(row, cid) {
+      const r = row.recipe, cap = profCap(planLevel(cid)), mine = knows(cid, r.profession);
+      const bop = row.kind === 'item' && profNeed(row.item)?.kind === 'craft';
+      if (mine && r.yellow <= cap) return { tone: 'ok', text: `You make it: ${r.profession} (yellow at ${r.yellow})` };
+      if (mine) return { tone: 'warn', text: `Yours, but yellow at ${r.yellow}: above the ${cap} skill cap at level ${planLevel(cid)}` };
+      if (bop) return { tone: 'bad', text: `Not your profession: bind on pickup, so only a ${r.profession} crafter can make and wear it` };
+      if (row.kind === 'enchant') return { tone: 'buy', text: row.scroll ? `Buy the scroll, or ask an enchanter (${r.profession} ${r.yellow})` : `Ask an enchanter (${r.profession} ${r.yellow})` };
+      return { tone: 'buy', text: `Buy it, or ask a ${r.profession} crafter (${r.yellow}): not bind on pickup` };
+    }
+    const WHO_CLS = { ok: 'text-emerald-300 border-emerald-700/70', warn: 'text-amber-300 border-amber-700/70',
+      bad: 'text-rose-300 border-rose-800/70', buy: 'text-slate-300 border-slate-600' };
+    // Reagent totals over the rows not ticked: [{ name, count }] largest first.
+    function craftReagents(rows) {
+      const m = new Map();
+      for (const row of rows) {
+        if (state.obtained[row.tick]) continue;
+        for (const x of row.recipe.reagents || []) {
+          const k = x.name || 'item ' + x.item;
+          m.set(k, (m.get(k) || 0) + x.count);
+        }
+      }
+      return [...m].map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+    }
+
+    // Every item a profession makes that this character can wear: [{ it, slot, recipe, score }], best first.
+    // `over` counts the ones above the level's skill cap, left out.
+    function craftableBy(cid, prof) {
+      const cap = profCap(planLevel(cid)), out = [];
+      let over = 0;
+      if (!INV || !RECIPE_BY_ITEM) return { list: out, over };
+      const eq = state.equipped[cid] || {};
+      for (const it of INV.values()) {
+        const rs = craftOf(it), r = rs && rs.find(x => x.profession === prof);
+        if (!r || QUALITY_RANK[it.quality] < 1 || !reachableFor(it, cid)) continue;
+        const slots = Object.keys(SLOTS).filter(s => s !== 'shirt' && s !== 'tabard' && fitsSlot(it, s) && canWear(it, cid, s));
+        if (!slots.length) continue;
+        if (r.yellow > cap) { over++; continue; }
+        // A paired slot (rings, trinkets) compares with the weaker of the two plan picks.
+        const weak = s => { const b = getItem(eq[s]); return b ? rankScore(b, cid) : -Infinity; };
+        const slot = slots.reduce((a, b) => weak(b) < weak(a) ? b : a);
+        out.push({ it, slot, recipe: r, score: rankScore(it, cid) });
+      }
+      out.sort((a, b) => b.score - a.score);
+      return { list: out, over };
+    }
+    // Primary professions that make something this character can wear, the build's own first.
+    function gearProfs(cid) {
+      const makes = new Set();
+      if (RECIPE_BY_ITEM) for (const it of INV ? INV.values() : []) {
+        const rs = craftOf(it);
+        if (!rs || QUALITY_RANK[it.quality] < 1) continue;
+        const ps = rs.map(r => r.profession).filter(p => PRIMARY_PROFS.includes(p) && !makes.has(p));
+        if (ps.length && Object.keys(SLOTS).some(s => fitsSlot(it, s) && canWear(it, cid, s))) ps.forEach(p => makes.add(p));
+      }
+      const mine = profsOf(cid).filter(p => p && makes.has(p));
+      return [...mine, ...PRIMARY_PROFS.filter(p => makes.has(p) && !mine.includes(p))];
+    }
+    function setCraftProf(v) { craftProf = v; craftShown = 30; renderCrafting(); }
+    function setCraftUpOnly(on) { craftUpOnly = !!on; craftShown = 30; renderCrafting(); }
+    function planCraft(slot, key) { if (equipItem(slot, key)) showToast(`${getItem(key).name} is in the plan (${SLOTS[slot].label}).`); }
+
+    function renderCrafting() {
+      const head = document.getElementById('craft-head'), planEl = document.getElementById('craft-plan'), makeEl = document.getElementById('craft-make');
+      if (state.view !== 'crafting') return;   // the lists walk the whole inventory, so only the open tab renders
+      const cid = state.char, ch = CHARACTERS[cid];
+      if (!ch) { head.innerHTML = '<p class="text-sm text-slate-400">Create a character first.</p>'; planEl.innerHTML = makeEl.innerHTML = ''; return; }
+      if (!INV || !RECIPE_BY_ITEM || (INV_META && INV_META.failed)) {
+        const why = !INV ? 'Loading item and recipe data…' : `${INV_META && INV_META.failed ? 'Item' : 'Recipe'} data did not load, so crafts can't be listed. Reload the page to try again.`;
+        head.innerHTML = `<h2 class="font-serif text-lg font-bold text-wowgold">Crafting</h2><p class="text-xs text-slate-400" data-craft-failed>${why}</p>`;
+        planEl.innerHTML = makeEl.innerHTML = '';
+        return;
+      }
+      const lvl = planLevel(cid), cap = profCap(lvl), profs = profsOf(cid), edit = canEdit(cid);
+      const profOpts = cur => '<option value="">None</option>' + PRIMARY_PROFS.map(p => `<option value="${esc(p)}" ${p === cur ? 'selected' : ''}>${esc(p)}</option>`).join('');
+      const sel = (i, label) => `<select id="craft-prof${i + 1}" aria-label="${label}" onchange="setProf(${i}, this.value)" ${edit ? '' : 'disabled'}
+          class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-wowgold">${profOpts(profs[i] || '')}</select>`;
+      head.innerHTML = `<div class="flex flex-wrap items-end justify-between gap-3">
+          <div><h2 class="font-serif text-lg font-bold text-wowgold">Crafting · ${esc(charName(cid))}</h2>
+            <p class="text-xs text-slate-400">Level ${lvl}: profession skill tops out at ${cap}. Recipes from the game's own data (client ${esc((INV_META && INV_META.client_build) || '?')}).</p></div>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300"><span>Professions</span>${sel(0, 'First profession')}${sel(1, 'Second profession')}</div>
+        </div>
+        ${profs.some(Boolean) ? '' : `<p class="mt-2 text-xs text-amber-300" data-craft-noprof>No professions set for this build, so every craft below reads as someone else's.${edit ? ' Pick yours above.' : ''}</p>`}`;
+
+      // (1) and (2): the plan's crafts and their reagents.
+      const rows = planCrafts(cid), done = rows.filter(r => state.obtained[r.tick]).length;
+      const reag = craftReagents(rows);
+      const rowHTML = row => {
+        const who = craftWho(row, cid), got = !!state.obtained[row.tick];
+        const name = row.kind === 'item' ? row.item.name : row.ench.name;
+        const icon = row.kind === 'item' ? itemIcon(row.item, 36) : iconImg('inv_misc_enchantedscroll', 36);
+        return `<li class="py-3 flex gap-3 items-start" data-craft-row="${esc(row.kind)}:${row.slot}" data-tone="${who.tone}">
+            <label class="tap-box pt-1"><input type="checkbox" ${got ? 'checked' : ''} ${edit ? '' : 'disabled'} onchange="toggleObtained('${esc(row.tick)}')"
+              aria-label="${row.kind === 'item' ? 'Acquired' : 'Applied'} ${esc(name)}" class="accent-emerald-500 w-4 h-4 cursor-pointer" /></label>
+            ${icon}
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${row.kind === 'item' ? infoButton(row.item.id) : ''}
+                <span class="font-bold ${row.kind === 'item' ? 'q-' + row.item.quality : 'text-wowEnchant'} ${got ? 'line-through opacity-60' : ''}">${esc(name)}</span>
+                <span class="text-[10px] text-slate-400">${esc(SLOTS[row.slot].label)}${row.kind === 'enchant' ? ' enchant' : ''}</span>
+              </div>
+              <span class="chip ${WHO_CLS[who.tone]}" style="white-space: normal; border-radius: 8px" data-who>${esc(who.text)}</span>
+              ${recipeLines(row.recipe)}
+            </div>
+          </li>`;
+      };
+      planEl.innerHTML = `<div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h3 class="font-serif font-bold text-amber-100">To craft for this plan</h3>
+          <span class="text-xs text-slate-400" data-craft-count>${rows.length ? `${done} of ${rows.length} done` : ''}</span>
+        </div>
+        ${rows.length ? `<ul class="divide-y divide-slate-800/70" id="craft-plan-list">${rows.map(rowHTML).join('')}</ul>
+          <div class="mt-3 pt-3 border-t border-slate-800" id="craft-reagents">
+            <h4 class="text-xs font-semibold text-slate-200 mb-1.5">Reagents to gather <span class="font-normal text-slate-500">(for the crafts not ticked)</span></h4>
+            ${reag.length ? `<div class="flex flex-wrap gap-1.5">${reag.map(x => `<span class="chip text-slate-200" data-reagent="${esc(x.name)}">${x.count} × ${esc(x.name)}</span>`).join('')}</div>`
+              : '<p class="text-xs text-emerald-300">Nothing left to gather.</p>'}
+          </div>`
+          : '<p class="mt-2 text-xs text-slate-400" data-craft-none>Nothing in this plan is crafted. The list below shows what a profession could add.</p>'}`;
+
+      // (3): what a profession can make.
+      const choices = gearProfs(cid);
+      const prof = choices.includes(craftProf) ? craftProf : choices[0] || '';
+      const { list, over } = prof ? craftableBy(cid, prof) : { list: [], over: 0 };
+      const eq = state.equipped[cid] || {};
+      const planned = it => Object.keys(SLOTS).find(s => sameItem(getItem(eq[s]), it));
+      const shown = list.map(x => ({ ...x, v: verdict(x.it, getItem(eq[x.slot]), cid), at: planned(x.it) }))
+        .filter(x => !craftUpOnly || (!x.at && x.v.kind === 'up'));
+      const makeRow = x => {
+        const it = x.it, base = getItem(eq[x.slot]), key = itemKey(it), bop = it.bind === 'BoP';
+        return `<li class="py-2.5 flex gap-3 items-start" data-make="${esc(String(it.genId))}">
+            ${itemIcon(it, 36)}
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">${infoButton(key)}
+                <span class="font-bold q-${it.quality}">${esc(it.name)}</span>
+                <span class="text-[10px] text-slate-400">${esc(SLOTS[x.slot].label)} · Req ${it.reqLevel || 1} · ${esc(prof)} ${x.recipe.yellow}${bop ? ' · bind on pickup' : ''}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                ${x.at ? `<span class="chip text-wowgold border-wowgold/50" data-in-plan>In plan (${esc(SLOTS[x.at].label)})</span>` : verdictChip(x.v, base)}
+                ${x.at ? '' : deltaChips(it, base, cid)}
+              </div>
+            </div>
+            ${x.at || !edit ? '' : `<button type="button" onclick="planCraft('${x.slot}', '${esc(key)}')" data-plan-it
+              class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wowgold/60 text-wowgold hover:bg-amber-500/10">Put in plan</button>`}
+          </li>`;
+      };
+      const sp = rankSpec(cid);
+      makeEl.innerHTML = `<div class="flex flex-wrap items-end justify-between gap-2">
+          <h3 class="font-serif font-bold text-amber-100">What a profession can make for ${esc(charName(cid))}</h3>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+            <select id="craft-prof-view" aria-label="Profession to list" onchange="setCraftProf(this.value)"
+              class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+              ${choices.map(p => `<option value="${esc(p)}" ${p === prof ? 'selected' : ''}>${esc(p)}${profs.includes(p) ? ' (yours)' : ''}</option>`).join('')}</select>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="craft-up-only" type="checkbox" ${craftUpOnly ? 'checked' : ''} onchange="setCraftUpOnly(this.checked)" class="accent-amber-500" /> Upgrades only</label>
+          </div>
+        </div>
+        <p class="mt-1 text-[11px] text-slate-500">Uncommon and better gear ${esc(charName(cid))} can wear, up to skill ${cap}, ranked by ${sp ? esc(sp.name) + '\'s' : 'the class\'s'} rough weights and judged against the plan pick for the slot.
+          ${over ? `<span data-craft-over>${over} more need skill above ${cap}.</span>` : ''}</p>
+        ${shown.length ? `<ul class="divide-y divide-slate-800/70" id="craft-make-list">${shown.slice(0, craftShown).map(makeRow).join('')}</ul>
+          ${shown.length > craftShown ? `<button type="button" onclick="craftShown += 30; renderCrafting()" class="mt-2 text-xs text-wowgold hover:underline">Show more (${shown.length - craftShown} left)</button>` : ''}`
+          : `<p class="mt-2 text-xs text-slate-400" data-make-none>${prof ? (craftUpOnly ? `Nothing ${esc(prof)} makes beats the plan.` : `${esc(prof)} makes nothing ${esc(charName(cid))} can wear at this level.`) : 'No profession makes gear this character can wear.'}</p>`}`;
+    }
+
+    /* =========================================================================
        7b. ITEMS: the whole client inventory, filterable
        ========================================================================= */
 
@@ -4706,7 +4913,7 @@
     function charCard(id) {
       const ch = CHARACTERS[id];
       const s = calculateStats(id);
-      const looted = Object.values(state.ownedByChar[id] || {}).filter(Boolean).length;
+      const looted = Object.entries(state.ownedByChar[id] || {}).filter(([k, v]) => v && !k.startsWith('ench:')).length;   // P-79: enchant ticks aren't items
       const color = CLASSES[ch.class].color;
       return `
         <button type="button" onclick="openCharacter('${id}')" data-char="${id}"
@@ -4964,6 +5171,7 @@
       renderPaperdoll();
       renderDungeonRunner();
       renderChecklist();
+      renderCrafting();
       renderItems();
     }
 
