@@ -64,7 +64,8 @@ notes, and the two spell buffs (camp chair, Fortitude).
 - **Dungeons** (`dungeons.json`): Group Finder level bands, boss names and faction limits from the client. A
   client dungeon with no draft entry (Hall of Thanes, Ruins of Lordaeron) gets its own page; items whose
   fact-overlay source names a dungeon appear there under "Drops with a checked source".
-- **Items:** every wearable client item up to required level 19, filterable by name, slot, class and quality. By
+- **Items:** every wearable client item up to required level 19 (BoP quest rewards whose quest needs more
+  than 19 sit in `items-60.json` instead, data/README.md A15), filterable by name, slot, class and quality. By
   default it hides BoP items with no real level requirement (0 or 1) from item level 25 up that no source places
   in reach (data/README.md A10), and level-1 epics with no known source, labelled "Source unknown" (A14). An item opens a panel: full stats, Equip on the current character, Mark looted,
   and a link to its Wowhead Forever page.

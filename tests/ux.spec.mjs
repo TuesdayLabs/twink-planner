@@ -139,10 +139,12 @@ test('Items hides no-requirement BoP gear from high content unless asked', async
   await openPlanner(page, withMage);
   await openView(page, 'items');
   await page.locator('#items-class').selectOption('');
-  await page.locator('#items-q').fill('Icebane Leggings');
+  // Icy Scale Spaulders: level-60 raid BoP, no level requirement. (Icebane Leggings, a quest reward, moved to
+  // items-60.json in P-56.)
+  await page.locator('#items-q').fill('Icy Scale Spaulders');
   await expect(page.locator('#items-list')).toContainText('No items match');
   await page.locator('#items-obtainable').uncheck();
-  await expect(page.locator('#items-list')).toContainText('Icebane Leggings');
+  await expect(page.locator('#items-list')).toContainText('Icy Scale Spaulders');
 });
 
 test('level-1 epics with no known source: labelled in Items, kept out of the slot picker (A14)', async ({ page }) => {

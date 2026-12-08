@@ -3,8 +3,8 @@
   "client_build": "1.60.1.71309",
   "hotfix_build": "1.60.1.71309",
   "generator": "scripts/build-goals.py",
-  "generated": "2026-12-06",
-  "facts_checked": "2026-12-06",
+  "generated": "2026-12-07",
+  "facts_checked": "2026-12-07",
   "what": "Best level-60 pre-raid items per slot for each class and spec (FUTURE_WORK P-52), best first. Only items client data or a confirmed/corroborated fact proves obtainable without a raid: Tier 0 and 0.5 set pieces (where they come from is not in client data yet, P-54), crafted gear, reputation rewards, and dungeon drops with a confirmed or corroborated source (P-55; a drop whose only boss source is a Classic carry-over stays a lead, left out). Ranked by specs.json's rough weights, not simulations. Each slot keeps the top 5 per faction (an entry with `faction` is that side's only) plus the spec's best Tier 0 and Tier 0.5 piece. An entry with `needs` takes that profession rank to wear, says so in its source, and is never a slot's first entry. `excluded` counts items left out on purpose; `excluded_items` lists them.",
   "rules": {"min_ilvl": 50, "per_slot": 5, "raid_factions": ["Brood of Nozdormu", "Hydraxian Waterlords", "Zandalar Tribe"], "raid_materials": {"Bloodvine": "Zul'Gurub", "Core Leather": "Molten Core", "Elementium Ore": "Blackwing Lair", "Fiery Core": "Molten Core", "Frozen Rune": "Naxxramas", "Large Obsidian Shard": "Ahn'Qiraj", "Lava Core": "Molten Core", "Primal Tiger Leather": "Zul'Gurub", "Scale of Onyxia": "Onyxia's Lair", "Small Obsidian Shard": "Ahn'Qiraj", "Sulfuron Ingot": "Molten Core", "Wartorn Plate Scrap": "Naxxramas"}, "tier_sets": {"druid": {"T0": [185], "T0.5": [1667], "T0.5_classic_fallback": [513]}, "hunter": {"T0": [186, 1668], "T0.5": [1669], "T0.5_classic_fallback": [515]}, "mage": {"T0": [181, 1670], "T0.5": [1671], "T0.5_classic_fallback": [517]}, "paladin": {"T0": [188, 1672], "T0.5": [1673], "T0.5_classic_fallback": [516]}, "priest": {"T0": [182, 1674], "T0.5": [1675], "T0.5_classic_fallback": [514]}, "rogue": {"T0": [184, 1677], "T0.5": [1676], "T0.5_classic_fallback": [512]}, "shaman": {"T0": [187, 1678], "T0.5": [1679], "T0.5_classic_fallback": [519]}, "warlock": {"T0": [183, 1680], "T0.5": [1681], "T0.5_classic_fallback": [518]}, "warrior": {"T0": [189], "T0.5": [1778], "T0.5_classic_fallback": [511]}}},
   "excluded": {"pvp rank": 919, "raid faction": 50, "raid material": 62},
@@ -1547,6 +1547,136 @@
           {"id":279251,"name":"Idol of the Ursine Twins","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
           {"id":220606,"name":"Idol of the Dream","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.2}
         ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":252485,"name":"Warbear Helm","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":47.9},
+          {"id":226801,"name":"Feralheart Faceguard","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":47.1},
+          {"id":279253,"name":"Outlaw's Collar","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":46.0},
+          {"id":226819,"name":"Feralheart Helm","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":38.4},
+          {"id":226792,"name":"Feralheart Cap","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.8},
+          {"id":16720,"name":"Wildheart Cowl","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":25.8}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":19.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":19.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.8,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.8,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":11.3},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":20061,"name":"Highlander's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.1,"faction":"alliance"},
+          {"id":20176,"name":"Defiler's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.1,"faction":"horde"},
+          {"id":20060,"name":"Highlander's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":33.1,"faction":"alliance"},
+          {"id":20175,"name":"Defiler's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":33.1,"faction":"horde"},
+          {"id":273890,"name":"Grovekeeper Mantle","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":32.6},
+          {"id":20059,"name":"Highlander's Leather Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":32.5,"faction":"alliance"},
+          {"id":20194,"name":"Defiler's Leather Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":32.5,"faction":"horde"},
+          {"id":226798,"name":"Feralheart Pauldrons","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.4},
+          {"id":16718,"name":"Wildheart Spaulders","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":24.1}
+        ],
+        "back": [
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":25.9},
+          {"id":18510,"name":"Hide of the Wild","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":25.8},
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":279270,"name":"Cloak of Earth and Sky","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":20068,"name":"Deathguard's Cloak","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":15.8,"faction":"horde"},
+          {"id":20073,"name":"Cloak of the Honor Guard","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":15.8,"faction":"alliance"}
+        ],
+        "chest": [
+          {"id":226804,"name":"Feralheart Armor","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":48.9},
+          {"id":15064,"name":"Warbear Harness","ilvl":55,"reqLevel":50,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":42.5},
+          {"id":226822,"name":"Feralheart Chest","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":40.7},
+          {"id":226783,"name":"Feralheart Embrace","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":39.6},
+          {"id":279266,"name":"Robes of Fiery Devastation","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":37.5},
+          {"id":16706,"name":"Wildheart Vest","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":27.1}
+        ],
+        "wrist": [
+          {"id":226796,"name":"Feralheart Wristguards","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.8},
+          {"id":226788,"name":"Feralheart Bands","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":20.6},
+          {"id":226782,"name":"Feralheart Bindings","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":19.0},
+          {"id":226815,"name":"Feralheart Wrists","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":18.2},
+          {"id":19687,"name":"Primal Batskin Bracers","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":16.9},
+          {"id":16714,"name":"Wildheart Bracers","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":10.8}
+        ],
+        "hands": [
+          {"id":226802,"name":"Feralheart Grips","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.4},
+          {"id":271948,"name":"Theramore Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.5,"faction":"alliance"},
+          {"id":272099,"name":"Raider Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.5,"faction":"horde"},
+          {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":32.9,"faction":"alliance"},
+          {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":32.9,"faction":"horde"},
+          {"id":271949,"name":"Theramore Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":28.8,"faction":"alliance"},
+          {"id":272100,"name":"Raider Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":28.8,"faction":"horde"},
+          {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.7,"faction":"alliance"},
+          {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.7,"faction":"horde"},
+          {"id":16717,"name":"Wildheart Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":9.3}
+        ],
+        "waist": [
+          {"id":279252,"name":"Elderwild Waistcord","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.5},
+          {"id":226797,"name":"Feralheart Waistguard","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.2},
+          {"id":275608,"name":"Swarmtender's Cord","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":27.9},
+          {"id":275614,"name":"Hivethrasher's Girdle","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.5},
+          {"id":226780,"name":"Feralheart Cord","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.4},
+          {"id":16716,"name":"Wildheart Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":20.4}
+        ],
+        "legs": [
+          {"id":226799,"name":"Feralheart Legguards","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":48.6},
+          {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.8},
+          {"id":273896,"name":"Grovekeeper Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":41.9},
+          {"id":273884,"name":"Grovekeeper Trousers","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":36.4},
+          {"id":226818,"name":"Feralheart Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":34.2},
+          {"id":16719,"name":"Wildheart Kilt","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":32.0}
+        ],
+        "feet": [
+          {"id":226803,"name":"Feralheart Treads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.4},
+          {"id":273899,"name":"Grovekeeper Treads","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.7},
+          {"id":226821,"name":"Feralheart Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.7},
+          {"id":19052,"name":"Dawn Treaders","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":30.2},
+          {"id":226794,"name":"Feralheart Walkers","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.2},
+          {"id":16715,"name":"Wildheart Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":19.5}
+        ],
+        "finger": [
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275983,"name":"Warden's Signet of Resolve","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":22.4},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":275979,"name":"Watcher's Signet of Resolve","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":21.1},
+          {"id":276396,"name":"Ezra's Seal of Authenticity","ilvl":59,"reqLevel":54,"source":"Ezra Grimm, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":20.4}
+        ],
+        "trinket": [
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":20.1,"faction":"alliance"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":20.1,"faction":"horde"},
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":16022,"name":"Arcanite Dragonling","ilvl":60,"reqLevel":50,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":1.2,"needs":"Engineering 300"}
+        ],
+        "mainhand": [
+          {"id":279261,"name":"Greenhammer","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":17.3},
+          {"id":271936,"name":"Guerrilla's Jagged Mace","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":14.3,"faction":"alliance"},
+          {"id":272091,"name":"Darkspear Skirmisher's Bludgeon","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":14.3,"faction":"horde"},
+          {"id":250618,"name":"Bagh Nakh","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":12.8},
+          {"id":271928,"name":"Clever Expeditionary's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.6,"faction":"alliance"},
+          {"id":272083,"name":"Darkspear Insurgent's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.6,"faction":"horde"},
+          {"id":271937,"name":"Guerrilla's Jagged Mace","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.1,"faction":"alliance"},
+          {"id":272092,"name":"Darkspear Skirmisher's Bludgeon","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.1,"faction":"horde"}
+        ],
+        "offhand": [
+          {"id":271932,"name":"Insurgent's Manifesto","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":22.8,"faction":"alliance"},
+          {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":22.8,"faction":"horde"},
+          {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":18.4,"faction":"alliance"},
+          {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":18.4,"faction":"horde"},
+          {"id":249456,"name":"Twisting Essence Jar","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":14.7},
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":14.4}
+        ],
+        "ranged": [
+          {"id":279250,"name":"Idol of Swiftness","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
+          {"id":279251,"name":"Idol of the Ursine Twins","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
+          {"id":220606,"name":"Idol of the Dream","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.2}
+        ]
       }
     },
     "hunter": {
@@ -1944,6 +2074,134 @@
           {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
           {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.9,"needs":"Engineering 285"}
         ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":279253,"name":"Outlaw's Collar","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.9},
+          {"id":252485,"name":"Warbear Helm","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":42.9},
+          {"id":226887,"name":"Beastmaster's Cap","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":42.5},
+          {"id":226901,"name":"Beastmaster's Helm","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":39.7},
+          {"id":16677,"name":"Beaststalker's Cap","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":37.8}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":18.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":18.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":15.9,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":15.9,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":11.3},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":20055,"name":"Highlander's Chain Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":36.9,"faction":"alliance"},
+          {"id":20158,"name":"Defiler's Chain Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":36.9,"faction":"horde"},
+          {"id":20056,"name":"Highlander's Mail Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.1,"faction":"alliance"},
+          {"id":20203,"name":"Defiler's Mail Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.1,"faction":"horde"},
+          {"id":273902,"name":"Wildstalker's Spaulders","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.0},
+          {"id":226884,"name":"Beastmaster's Mantle","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.6},
+          {"id":226899,"name":"Beastmaster's Shoulders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.8},
+          {"id":16679,"name":"Beaststalker's Mantle","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":29.3}
+        ],
+        "back": [
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":24.2},
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":20068,"name":"Deathguard's Cloak","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":15.3,"faction":"horde"},
+          {"id":20073,"name":"Cloak of the Honor Guard","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":15.3,"faction":"alliance"},
+          {"id":271907,"name":"Expeditionary's Cape","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":13.4,"faction":"alliance"},
+          {"id":272063,"name":"Darkspear Raider's Cloak","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":13.4,"faction":"horde"},
+          {"id":18509,"name":"Chromatic Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":12.2}
+        ],
+        "chest": [
+          {"id":15064,"name":"Warbear Harness","ilvl":55,"reqLevel":50,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":38.5},
+          {"id":226886,"name":"Beastmaster's Tunic","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.5},
+          {"id":226904,"name":"Beastmaster's Chest","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.5},
+          {"id":16674,"name":"Beaststalker's Tunic","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":35.7},
+          {"id":279266,"name":"Robes of Fiery Devastation","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":35.1}
+        ],
+        "wrist": [
+          {"id":279256,"name":"Tranquil Wristguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":20.9},
+          {"id":226897,"name":"Beastmaster's Wrists","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":19.0},
+          {"id":226885,"name":"Beastmaster's Bindings","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":18.4},
+          {"id":16681,"name":"Beaststalker's Bindings","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":18.1},
+          {"id":19687,"name":"Primal Batskin Bracers","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":15.5}
+        ],
+        "hands": [
+          {"id":279257,"name":"Mourning Handguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":35.7},
+          {"id":271948,"name":"Theramore Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":29.6,"faction":"alliance"},
+          {"id":272099,"name":"Raider Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":29.6,"faction":"horde"},
+          {"id":275616,"name":"Scalegut Clenchers","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":28.9},
+          {"id":271950,"name":"Theramore Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.7,"faction":"alliance"},
+          {"id":272101,"name":"Raider Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.7,"faction":"horde"},
+          {"id":275613,"name":"Hivethrasher's Claws","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.0},
+          {"id":226883,"name":"Beastmaster's Gauntlets","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":25.2},
+          {"id":16676,"name":"Beaststalker's Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.1}
+        ],
+        "waist": [
+          {"id":226888,"name":"Beastmaster's Belt","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.0},
+          {"id":226898,"name":"Beastmaster's Waist","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.0},
+          {"id":275617,"name":"Scalegut Belt","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.6},
+          {"id":275614,"name":"Hivethrasher's Girdle","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.8},
+          {"id":275620,"name":"Broodwatcher's Belt","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.0},
+          {"id":16680,"name":"Beaststalker's Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":16.8}
+        ],
+        "legs": [
+          {"id":226882,"name":"Beastmaster's Pants","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.5},
+          {"id":226900,"name":"Beastmaster's Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.1},
+          {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.8},
+          {"id":15079,"name":"Heavy Scorpid Leggings","ilvl":57,"reqLevel":52,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.5},
+          {"id":16678,"name":"Beaststalker's Pants","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":25.9}
+        ],
+        "feet": [
+          {"id":226881,"name":"Beastmaster's Treads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.5},
+          {"id":20050,"name":"Highlander's Chain Greaves","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":30.0,"faction":"alliance"},
+          {"id":20051,"name":"Highlander's Mail Greaves","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":30.0,"faction":"alliance"},
+          {"id":20154,"name":"Defiler's Chain Greaves","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":30.0,"faction":"horde"},
+          {"id":20199,"name":"Defiler's Mail Greaves","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":30.0,"faction":"horde"},
+          {"id":19048,"name":"Heavy Timbermaw Boots","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.2},
+          {"id":19052,"name":"Dawn Treaders","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.0},
+          {"id":16675,"name":"Beaststalker's Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":24.0}
+        ],
+        "finger": [
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":275975,"name":"Tracker's Signet of Vigilance","ilvl":68,"reqLevel":60,"source":"Reputation: Honored with The Watchers","label":"client","tier":null,"score":19.6},
+          {"id":276396,"name":"Ezra's Seal of Authenticity","ilvl":59,"reqLevel":54,"source":"Ezra Grimm, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":18.6},
+          {"id":271913,"name":"Militant's Band","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":18.5,"faction":"alliance"},
+          {"id":272068,"name":"Darkspear Signet","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":18.5,"faction":"horde"}
+        ],
+        "trinket": [
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":15.6,"faction":"alliance"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":15.6,"faction":"horde"},
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":16022,"name":"Arcanite Dragonling","ilvl":60,"reqLevel":50,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":1.2,"needs":"Engineering 300"}
+        ],
+        "mainhand": [
+          {"id":22383,"name":"Sageblade","ilvl":64,"reqLevel":59,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":16.5},
+          {"id":279259,"name":"Ironwood Blade","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":13.3},
+          {"id":250618,"name":"Bagh Nakh","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":11.5},
+          {"id":271928,"name":"Clever Expeditionary's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":11.5,"faction":"alliance"},
+          {"id":272083,"name":"Darkspear Insurgent's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":11.5,"faction":"horde"},
+          {"id":250614,"name":"Thorium Cestus","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":10.1}
+        ],
+        "offhand": [
+          {"id":271932,"name":"Insurgent's Manifesto","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":19.7,"faction":"alliance"},
+          {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":19.7,"faction":"horde"},
+          {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":16.3,"faction":"alliance"},
+          {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":16.3,"faction":"horde"},
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":10.6},
+          {"id":249456,"name":"Twisting Essence Jar","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.0}
+        ],
+        "ranged": [
+          {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":10.2},
+          {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":9.3},
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":9.1,"needs":"Engineering 285"},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":1.1,"needs":"Blacksmithing 270"}
+        ]
       }
     },
     "mage": {
@@ -2315,6 +2573,133 @@
           {"id":249237,"name":"Greater Eternal Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":10.2},
           {"id":279246,"name":"Torch of Light","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.5},
           {"id":249232,"name":"Lesser Eternal Wand","ilvl":54,"reqLevel":49,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.1}
+        ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":226941,"name":"Sorcerer's Helm","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":27.3},
+          {"id":226935,"name":"Sorcerer's Crown","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.3},
+          {"id":16686,"name":"Magister's Crown","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.8},
+          {"id":14140,"name":"Mooncloth Circlet","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":17.4},
+          {"id":16008,"name":"Master Engineer's Goggles","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering; needs Engineering 280 to wear","label":"client","tier":null,"score":18.4,"needs":"Engineering 280"}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":19.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":19.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.8,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.8,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":11.3},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":20061,"name":"Highlander's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":30.5,"faction":"alliance"},
+          {"id":20176,"name":"Defiler's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":30.5,"faction":"horde"},
+          {"id":271953,"name":"Theramore Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.1,"faction":"alliance"},
+          {"id":272103,"name":"Darkspear Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.1,"faction":"horde"},
+          {"id":22758,"name":"Sylvan Shoulders","ilvl":70,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":21.6},
+          {"id":226939,"name":"Sorcerer's Shoulders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":19.7},
+          {"id":226936,"name":"Sorcerer's Mantle","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":19.2},
+          {"id":16689,"name":"Magister's Mantle","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":15.9}
+        ],
+        "back": [
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":17.4},
+          {"id":271907,"name":"Expeditionary's Cape","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":15.0,"faction":"alliance"},
+          {"id":272063,"name":"Darkspear Raider's Cloak","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":15.0,"faction":"horde"},
+          {"id":18510,"name":"Hide of the Wild","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":14.6},
+          {"id":20068,"name":"Deathguard's Cloak","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":20073,"name":"Cloak of the Honor Guard","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"}
+        ],
+        "chest": [
+          {"id":279266,"name":"Robes of Fiery Devastation","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":37.5},
+          {"id":226932,"name":"Sorcerer's Robes","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.2},
+          {"id":226944,"name":"Sorcerer's Chest","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.2},
+          {"id":18486,"name":"Mooncloth Robe","ilvl":61,"reqLevel":56,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.4},
+          {"id":16688,"name":"Magister's Robes","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.6}
+        ],
+        "wrist": [
+          {"id":226937,"name":"Sorcerer's Wrists","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":14.5},
+          {"id":226929,"name":"Sorcerer's Bindings","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":12.8},
+          {"id":16683,"name":"Magister's Bindings","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":11.7},
+          {"id":254061,"name":"Nethergeld Cuffs","ilvl":50,"reqLevel":45,"source":"Crafted: Tailoring","label":"client","tier":null,"score":11.4},
+          {"id":254063,"name":"Netherfroth Cuffs","ilvl":50,"reqLevel":45,"source":"Crafted: Tailoring","label":"client","tier":null,"score":10.7}
+        ],
+        "hands": [
+          {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":26.5,"faction":"alliance"},
+          {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":26.5,"faction":"horde"},
+          {"id":275604,"name":"Venomspew Gloves","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.5},
+          {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":21.8,"faction":"alliance"},
+          {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":21.8,"faction":"horde"},
+          {"id":273905,"name":"Manaflare Gloves","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":19.9},
+          {"id":226930,"name":"Sorcerer's Gauntlets","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":19.6},
+          {"id":16684,"name":"Magister's Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":15.1}
+        ],
+        "waist": [
+          {"id":275608,"name":"Swarmtender's Cord","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.6},
+          {"id":279267,"name":"Mana-infused Cord","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.4},
+          {"id":275605,"name":"Venomspew Cord","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.3},
+          {"id":226934,"name":"Sorcerer's Belt","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":21.6},
+          {"id":226938,"name":"Sorcerer's Waist","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":19.9},
+          {"id":16685,"name":"Magister's Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":15.1}
+        ],
+        "legs": [
+          {"id":226940,"name":"Sorcerer's Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.1},
+          {"id":226933,"name":"Sorcerer's Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":22.6},
+          {"id":16687,"name":"Magister's Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":19.9},
+          {"id":20538,"name":"Runed Stygian Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.8},
+          {"id":14137,"name":"Mooncloth Leggings","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.7}
+        ],
+        "feet": [
+          {"id":19056,"name":"Argent Boots","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.1},
+          {"id":20054,"name":"Highlander's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":24.1,"faction":"alliance"},
+          {"id":20159,"name":"Defiler's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":24.1,"faction":"horde"},
+          {"id":279268,"name":"Rime-encrusted Boots","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.7},
+          {"id":226943,"name":"Sorcerer's Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":23.4},
+          {"id":226931,"name":"Sorcerer's Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":21.4},
+          {"id":16682,"name":"Magister's Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":14.4}
+        ],
+        "finger": [
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":275975,"name":"Tracker's Signet of Vigilance","ilvl":68,"reqLevel":60,"source":"Reputation: Honored with The Watchers","label":"client","tier":null,"score":19.6},
+          {"id":276396,"name":"Ezra's Seal of Authenticity","ilvl":59,"reqLevel":54,"source":"Ezra Grimm, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":18.6},
+          {"id":271913,"name":"Militant's Band","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":18.5,"faction":"alliance"},
+          {"id":272068,"name":"Darkspear Signet","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":18.5,"faction":"horde"}
+        ],
+        "trinket": [
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":15.6,"faction":"alliance"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":15.6,"faction":"horde"},
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":16022,"name":"Arcanite Dragonling","ilvl":60,"reqLevel":50,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":1.2,"needs":"Engineering 300"}
+        ],
+        "mainhand": [
+          {"id":22383,"name":"Sageblade","ilvl":64,"reqLevel":59,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":17.1},
+          {"id":279259,"name":"Ironwood Blade","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":13.3},
+          {"id":271928,"name":"Clever Expeditionary's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.6,"faction":"alliance"},
+          {"id":272083,"name":"Darkspear Insurgent's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.6,"faction":"horde"},
+          {"id":271929,"name":"Clever Expeditionary's Spellblade","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272084,"name":"Darkspear Insurgent's Spellblade","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":20070,"name":"Sageclaw","ilvl":60,"reqLevel":55,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":9.8,"faction":"alliance"},
+          {"id":20214,"name":"Mindfang","ilvl":60,"reqLevel":55,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":9.8,"faction":"horde"}
+        ],
+        "offhand": [
+          {"id":271932,"name":"Insurgent's Manifesto","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":21.2,"faction":"alliance"},
+          {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":21.2,"faction":"horde"},
+          {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":17.4,"faction":"alliance"},
+          {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":17.4,"faction":"horde"},
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":12.4},
+          {"id":249456,"name":"Twisting Essence Jar","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.6}
+        ],
+        "ranged": [
+          {"id":249385,"name":"Brilliant Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":4.2},
+          {"id":249237,"name":"Greater Eternal Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":2.1},
+          {"id":249232,"name":"Lesser Eternal Wand","ilvl":54,"reqLevel":49,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.9},
+          {"id":279246,"name":"Torch of Light","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.9}
         ]
       }
     },
@@ -2708,6 +3093,132 @@
           {"id":279248,"name":"Libram of Infusion","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
           {"id":228175,"name":"Libram of Holy Alacrity","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.2}
         ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":226989,"name":"Soulforge Faceguard","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":57.0},
+          {"id":12620,"name":"Enchanted Thorium Helm","ilvl":62,"reqLevel":57,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":44.6},
+          {"id":250597,"name":"Enriched Thorium Helm","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":44.6},
+          {"id":252485,"name":"Warbear Helm","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.7},
+          {"id":226981,"name":"Soulforge Crown","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":43.3},
+          {"id":16727,"name":"Lightforge Helm","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":42.3}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":19.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":19.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.8,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.8,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":11.3},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":271957,"name":"Theramore Mantle","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":47.5,"faction":"alliance"},
+          {"id":272107,"name":"Darkspear Mantle","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":47.5,"faction":"horde"},
+          {"id":271959,"name":"Theramore Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":41.8,"faction":"alliance"},
+          {"id":272108,"name":"Darkspear Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":41.8,"faction":"horde"},
+          {"id":20057,"name":"Highlander's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":39.4,"faction":"alliance"},
+          {"id":20212,"name":"Defiler's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":39.4,"faction":"horde"},
+          {"id":226987,"name":"Soulforge Pauldrons","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":38.7},
+          {"id":279255,"name":"Eternity Pauldrons","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":37.5},
+          {"id":16729,"name":"Lightforge Spaulders","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":31.4}
+        ],
+        "back": [
+          {"id":18510,"name":"Hide of the Wild","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":25.8},
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":20.8},
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":271907,"name":"Expeditionary's Cape","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":15.0,"faction":"alliance"},
+          {"id":272063,"name":"Darkspear Raider's Cloak","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":15.0,"faction":"horde"},
+          {"id":20068,"name":"Deathguard's Cloak","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":14.3,"faction":"horde"},
+          {"id":20073,"name":"Cloak of the Honor Guard","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":14.3,"faction":"alliance"}
+        ],
+        "chest": [
+          {"id":226992,"name":"Soulforge Chestguards","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":56.5},
+          {"id":226984,"name":"Soulforge Embrace","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":53.8},
+          {"id":250595,"name":"Enriched Thorium Breastplate","ilvl":62,"reqLevel":57,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":48.8},
+          {"id":12618,"name":"Enchanted Thorium Breastplate","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":48.2},
+          {"id":19693,"name":"Darksoul Breastplate","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":48.0},
+          {"id":16726,"name":"Lightforge Breastplate","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":42.8}
+        ],
+        "wrist": [
+          {"id":226985,"name":"Soulforge Wristguards","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.1},
+          {"id":279256,"name":"Tranquil Wristguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":25.1},
+          {"id":226970,"name":"Soulforge Bracers","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.4},
+          {"id":226993,"name":"Soulforge Wrists","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.1},
+          {"id":250583,"name":"Warder's Wristguards","ilvl":50,"reqLevel":45,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":23.5},
+          {"id":16722,"name":"Lightforge Bracers","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.1}
+        ],
+        "hands": [
+          {"id":273917,"name":"Justice Handguards","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":40.0},
+          {"id":226990,"name":"Soulforge Handguards","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.0},
+          {"id":279264,"name":"Heavy Thorium Gauntlets","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":35.9},
+          {"id":271950,"name":"Theramore Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.6,"faction":"alliance"},
+          {"id":272101,"name":"Raider Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.6,"faction":"horde"},
+          {"id":250553,"name":"Warder's Gloves","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":34.2},
+          {"id":16724,"name":"Lightforge Gauntlets","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.2}
+        ],
+        "waist": [
+          {"id":226986,"name":"Soulforge Waistguard","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.2},
+          {"id":279252,"name":"Elderwild Waistcord","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.5},
+          {"id":250574,"name":"Prefect's Waistguard","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":32.6},
+          {"id":250573,"name":"Warder's Waistguard","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":32.1},
+          {"id":226994,"name":"Soulforge Waist","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.2},
+          {"id":16723,"name":"Lightforge Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":25.6}
+        ],
+        "legs": [
+          {"id":226988,"name":"Soulforge Legguards","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":50.1},
+          {"id":279265,"name":"Azerothium Legplates","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":49.6},
+          {"id":250596,"name":"Enriched Thorium Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":48.4},
+          {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.8},
+          {"id":273908,"name":"Justice Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":43.3},
+          {"id":16728,"name":"Lightforge Legplates","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":37.6}
+        ],
+        "feet": [
+          {"id":226991,"name":"Soulforge Sabatons","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":42.9},
+          {"id":226974,"name":"Soulforge Warboots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.9},
+          {"id":226999,"name":"Soulforge Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.6},
+          {"id":279263,"name":"Depleted Thorium Sabatons","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":35.2},
+          {"id":226983,"name":"Soulforge Treads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.7},
+          {"id":16725,"name":"Lightforge Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":29.9}
+        ],
+        "finger": [
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275983,"name":"Warden's Signet of Resolve","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":22.4},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":275979,"name":"Watcher's Signet of Resolve","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":21.1},
+          {"id":276396,"name":"Ezra's Seal of Authenticity","ilvl":59,"reqLevel":54,"source":"Ezra Grimm, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":20.4}
+        ],
+        "trinket": [
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":20.1,"faction":"alliance"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":20.1,"faction":"horde"},
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":16022,"name":"Arcanite Dragonling","ilvl":60,"reqLevel":50,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":1.2,"needs":"Engineering 300"}
+        ],
+        "mainhand": [
+          {"id":22383,"name":"Sageblade","ilvl":64,"reqLevel":59,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":17.1},
+          {"id":279259,"name":"Ironwood Blade","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":14.9},
+          {"id":279261,"name":"Greenhammer","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":14.9},
+          {"id":271936,"name":"Guerrilla's Jagged Mace","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":14.3,"faction":"alliance"},
+          {"id":272091,"name":"Darkspear Skirmisher's Bludgeon","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":14.3,"faction":"horde"},
+          {"id":271937,"name":"Guerrilla's Jagged Mace","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.1,"faction":"alliance"},
+          {"id":272092,"name":"Darkspear Skirmisher's Bludgeon","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.1,"faction":"horde"}
+        ],
+        "offhand": [
+          {"id":279262,"name":"Evergreen Shield","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":73.6},
+          {"id":276879,"name":"Backroom Bulwark","ilvl":56,"reqLevel":51,"source":"Phalanx, Blackrock Depths","label":"corroborated","tier":null,"score":57.1},
+          {"id":276456,"name":"Plague Defiled Buckler","ilvl":60,"reqLevel":55,"source":"Black Guard Swordsmith, Stratholme (Service Gate)","label":"corroborated","tier":null,"score":54.2},
+          {"id":280014,"name":"Raptorscale Bulwark","ilvl":63,"reqLevel":58,"source":"Tor'Rel, The Shaper's Terrace","label":"corroborated","tier":null,"score":50.3},
+          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":63.3,"needs":"Engineering 300"}
+        ],
+        "ranged": [
+          {"id":279247,"name":"Steadfast Libram","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
+          {"id":279248,"name":"Libram of Infusion","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
+          {"id":228175,"name":"Libram of Holy Alacrity","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.2}
+        ]
       }
     },
     "priest": {
@@ -3086,6 +3597,133 @@
           {"id":279246,"name":"Torch of Light","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":10.6},
           {"id":249237,"name":"Greater Eternal Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":10.2},
           {"id":249232,"name":"Lesser Eternal Wand","ilvl":54,"reqLevel":49,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.1}
+        ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":226947,"name":"Virtuous Crown","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.9},
+          {"id":14140,"name":"Mooncloth Circlet","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":34.0},
+          {"id":226965,"name":"Virtuous Helm","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":33.9},
+          {"id":226957,"name":"Virtuous Cowl","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":33.3},
+          {"id":16693,"name":"Devout Crown","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":31.9}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":19.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":19.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.8,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.8,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":12.9},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":20061,"name":"Highlander's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.1,"faction":"alliance"},
+          {"id":20176,"name":"Defiler's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.1,"faction":"horde"},
+          {"id":273926,"name":"Pauldrons of Conviction","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":33.1},
+          {"id":271953,"name":"Theramore Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":29.5,"faction":"alliance"},
+          {"id":272103,"name":"Darkspear Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":29.5,"faction":"horde"},
+          {"id":226951,"name":"Virtuous Mantle","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":27.6},
+          {"id":14139,"name":"Mooncloth Shoulders","ilvl":61,"reqLevel":56,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.8},
+          {"id":16695,"name":"Devout Mantle","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":17.9}
+        ],
+        "back": [
+          {"id":18510,"name":"Hide of the Wild","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":25.8},
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":17.4},
+          {"id":271907,"name":"Expeditionary's Cape","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.2,"faction":"alliance"},
+          {"id":272063,"name":"Darkspear Raider's Cloak","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.2,"faction":"horde"},
+          {"id":271921,"name":"Expeditionary's Cape","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":14.0,"faction":"alliance"},
+          {"id":272076,"name":"Darkspear Raider's Cloak","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":14.0,"faction":"horde"}
+        ],
+        "chest": [
+          {"id":14154,"name":"Truefaith Vestments","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":42.3},
+          {"id":226968,"name":"Virtuous Chest","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":40.9},
+          {"id":226945,"name":"Virtuous Robe","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":38.0},
+          {"id":279266,"name":"Robes of Fiery Devastation","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":37.5},
+          {"id":226960,"name":"Virtuous Gown","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.9},
+          {"id":16690,"name":"Devout Robe","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":32.2}
+        ],
+        "wrist": [
+          {"id":226949,"name":"Virtuous Bracers","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":20.4},
+          {"id":226961,"name":"Virtuous Wrists","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":18.0},
+          {"id":226953,"name":"Virtuous Wraps","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":17.8},
+          {"id":254061,"name":"Nethergeld Cuffs","ilvl":50,"reqLevel":45,"source":"Crafted: Tailoring","label":"client","tier":null,"score":17.7},
+          {"id":16697,"name":"Devout Bracers","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":16.5}
+        ],
+        "hands": [
+          {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":32.9,"faction":"alliance"},
+          {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":32.9,"faction":"horde"},
+          {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.7,"faction":"alliance"},
+          {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.7,"faction":"horde"},
+          {"id":226966,"name":"Virtuous Gloves","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.4},
+          {"id":226950,"name":"Virtuous Mitts","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.3},
+          {"id":18409,"name":"Mooncloth Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":26.0},
+          {"id":16692,"name":"Devout Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.1}
+        ],
+        "waist": [
+          {"id":275608,"name":"Swarmtender's Cord","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":27.9},
+          {"id":226948,"name":"Virtuous Belt","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":27.8},
+          {"id":279267,"name":"Mana-infused Cord","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":27.0},
+          {"id":254081,"name":"Gilded Waistcord","ilvl":52,"reqLevel":47,"source":"Crafted: Tailoring","label":"client","tier":null,"score":25.3},
+          {"id":226962,"name":"Virtuous Waist","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.2},
+          {"id":16696,"name":"Devout Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":17.2}
+        ],
+        "legs": [
+          {"id":226946,"name":"Virtuous Skirt","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.6},
+          {"id":273920,"name":"Pants of Conviction","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":34.7},
+          {"id":16694,"name":"Devout Skirt","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":31.0},
+          {"id":226964,"name":"Virtuous Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.9},
+          {"id":226956,"name":"Virtuous Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.4}
+        ],
+        "feet": [
+          {"id":226952,"name":"Virtuous Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.6},
+          {"id":226967,"name":"Virtuous Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.6},
+          {"id":279268,"name":"Rime-encrusted Boots","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":27.3},
+          {"id":254107,"name":"Gilded Sandals","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":27.2},
+          {"id":226959,"name":"Virtuous Slippers","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.9},
+          {"id":16691,"name":"Devout Sandals","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.0}
+        ],
+        "finger": [
+          {"id":275983,"name":"Warden's Signet of Resolve","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":25.2},
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275979,"name":"Watcher's Signet of Resolve","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":23.7},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":275974,"name":"Tracker's Signet of Resolve","ilvl":68,"reqLevel":60,"source":"Reputation: Honored with The Watchers","label":"client","tier":null,"score":21.4}
+        ],
+        "trinket": [
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":20.1,"faction":"alliance"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":20.1,"faction":"horde"},
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":13503,"name":"Alchemist's Stone","ilvl":50,"reqLevel":45,"source":"Crafted: Alchemy; needs Alchemy 275 to wear","label":"client","tier":null,"score":1.8,"needs":"Alchemy 275"}
+        ],
+        "mainhand": [
+          {"id":271936,"name":"Guerrilla's Jagged Mace","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":14.3,"faction":"alliance"},
+          {"id":272091,"name":"Darkspear Skirmisher's Bludgeon","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":14.3,"faction":"horde"},
+          {"id":271928,"name":"Clever Expeditionary's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":13.6,"faction":"alliance"},
+          {"id":272083,"name":"Darkspear Insurgent's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":13.6,"faction":"horde"},
+          {"id":279261,"name":"Greenhammer","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":13.3},
+          {"id":271937,"name":"Guerrilla's Jagged Mace","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.1,"faction":"alliance"},
+          {"id":272092,"name":"Darkspear Skirmisher's Bludgeon","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.1,"faction":"horde"},
+          {"id":271929,"name":"Clever Expeditionary's Spellblade","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":11.9,"faction":"alliance"},
+          {"id":272084,"name":"Darkspear Insurgent's Spellblade","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":11.9,"faction":"horde"}
+        ],
+        "offhand": [
+          {"id":271932,"name":"Insurgent's Manifesto","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":22.8,"faction":"alliance"},
+          {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":22.8,"faction":"horde"},
+          {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":18.4,"faction":"alliance"},
+          {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":18.4,"faction":"horde"},
+          {"id":249456,"name":"Twisting Essence Jar","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":16.3},
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":14.4}
+        ],
+        "ranged": [
+          {"id":279246,"name":"Torch of Light","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":8.6},
+          {"id":249385,"name":"Brilliant Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":6.0},
+          {"id":249237,"name":"Greater Eternal Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":3.9},
+          {"id":249232,"name":"Lesser Eternal Wand","ilvl":54,"reqLevel":49,"source":"Crafted: Enchanting","label":"client","tier":null,"score":3.5}
         ]
       }
     },
@@ -3473,6 +4111,135 @@
           {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":4.1,"needs":"Blacksmithing 270"},
           {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":3.9,"needs":"Engineering 285"}
         ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":252485,"name":"Warbear Helm","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":44.7},
+          {"id":279253,"name":"Outlaw's Collar","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.9},
+          {"id":226829,"name":"Darkmantle Cap","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.2},
+          {"id":226849,"name":"Darkmantle Helm","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":33.9},
+          {"id":16707,"name":"Shadowcraft Cap","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":32.7}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":14.1,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":14.1,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":11.3},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":20059,"name":"Highlander's Leather Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":30.7,"faction":"alliance"},
+          {"id":20194,"name":"Defiler's Leather Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":30.7,"faction":"horde"},
+          {"id":19058,"name":"Golden Mantle of the Dawn","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":29.5},
+          {"id":20060,"name":"Highlander's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":28.3,"faction":"alliance"},
+          {"id":20175,"name":"Defiler's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":28.3,"faction":"horde"},
+          {"id":271955,"name":"Theramore Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.1,"faction":"alliance"},
+          {"id":272105,"name":"Darkspear Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.1,"faction":"horde"},
+          {"id":226847,"name":"Darkmantle Shoulders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":23.6},
+          {"id":16708,"name":"Shadowcraft Spaulders","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.5}
+        ],
+        "back": [
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":24.2},
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":20068,"name":"Deathguard's Cloak","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":15.3,"faction":"horde"},
+          {"id":20073,"name":"Cloak of the Honor Guard","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":15.3,"faction":"alliance"},
+          {"id":18509,"name":"Chromatic Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":12.2},
+          {"id":18510,"name":"Hide of the Wild","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":10.2}
+        ],
+        "chest": [
+          {"id":15064,"name":"Warbear Harness","ilvl":55,"reqLevel":50,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":39.6},
+          {"id":226825,"name":"Darkmantle Tunic","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.3},
+          {"id":226852,"name":"Darkmantle Chest","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.3},
+          {"id":279266,"name":"Robes of Fiery Devastation","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":30.3},
+          {"id":16721,"name":"Shadowcraft Tunic","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":28.2}
+        ],
+        "wrist": [
+          {"id":226830,"name":"Darkmantle Bracers","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":18.9},
+          {"id":226845,"name":"Darkmantle Wrists","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":16.6},
+          {"id":16710,"name":"Shadowcraft Bracers","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":15.6},
+          {"id":19687,"name":"Primal Batskin Bracers","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":15.5},
+          {"id":252541,"name":"Warden's Leather Bracers","ilvl":50,"reqLevel":45,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":15.4}
+        ],
+        "hands": [
+          {"id":271948,"name":"Theramore Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":30.7,"faction":"alliance"},
+          {"id":272099,"name":"Raider Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":30.7,"faction":"horde"},
+          {"id":275613,"name":"Hivethrasher's Claws","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.0},
+          {"id":271949,"name":"Theramore Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":25.5,"faction":"alliance"},
+          {"id":272100,"name":"Raider Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":25.5,"faction":"horde"},
+          {"id":273929,"name":"Grimstitch Gloves","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":24.7},
+          {"id":252549,"name":"Warden's Leather Gauntlets","ilvl":55,"reqLevel":50,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":22.8},
+          {"id":226850,"name":"Darkmantle Gloves","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":22.3},
+          {"id":16712,"name":"Shadowcraft Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":19.8}
+        ],
+        "waist": [
+          {"id":275614,"name":"Hivethrasher's Girdle","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.8},
+          {"id":279252,"name":"Elderwild Waistcord","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":24.5},
+          {"id":226832,"name":"Darkmantle Belt","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.1},
+          {"id":226846,"name":"Darkmantle Waist","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.1},
+          {"id":279267,"name":"Mana-infused Cord","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.4},
+          {"id":16713,"name":"Shadowcraft Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":19.5}
+        ],
+        "legs": [
+          {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.8},
+          {"id":226848,"name":"Darkmantle Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.0},
+          {"id":226827,"name":"Darkmantle Pants","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.9},
+          {"id":16709,"name":"Shadowcraft Pants","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":28.2},
+          {"id":15065,"name":"Warbear Woolies","ilvl":57,"reqLevel":52,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.0}
+        ],
+        "feet": [
+          {"id":226831,"name":"Darkmantle Footpads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.3},
+          {"id":19052,"name":"Dawn Treaders","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.9},
+          {"id":20052,"name":"Highlander's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":25.7,"faction":"alliance"},
+          {"id":20186,"name":"Defiler's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":25.7,"faction":"horde"},
+          {"id":20053,"name":"Highlander's Lizardhide Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":24.1,"faction":"alliance"},
+          {"id":20167,"name":"Defiler's Lizardhide Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":24.1,"faction":"horde"},
+          {"id":279268,"name":"Rime-encrusted Boots","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.7},
+          {"id":16711,"name":"Shadowcraft Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":20.9}
+        ],
+        "finger": [
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":275975,"name":"Tracker's Signet of Vigilance","ilvl":68,"reqLevel":60,"source":"Reputation: Honored with The Watchers","label":"client","tier":null,"score":19.6},
+          {"id":276396,"name":"Ezra's Seal of Authenticity","ilvl":59,"reqLevel":54,"source":"Ezra Grimm, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":19.5},
+          {"id":271908,"name":"Theramore Signet","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":17.3,"faction":"alliance"},
+          {"id":272064,"name":"Insurgent's Band","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":17.3,"faction":"horde"}
+        ],
+        "trinket": [
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":16022,"name":"Arcanite Dragonling","ilvl":60,"reqLevel":50,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":1.2,"needs":"Engineering 300"}
+        ],
+        "mainhand": [
+          {"id":279261,"name":"Greenhammer","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":16.5},
+          {"id":22383,"name":"Sageblade","ilvl":64,"reqLevel":59,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":15.3},
+          {"id":271936,"name":"Guerrilla's Jagged Mace","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":14.3,"faction":"alliance"},
+          {"id":272091,"name":"Darkspear Skirmisher's Bludgeon","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":14.3,"faction":"horde"},
+          {"id":279259,"name":"Ironwood Blade","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":14.1},
+          {"id":271937,"name":"Guerrilla's Jagged Mace","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.1,"faction":"alliance"},
+          {"id":272092,"name":"Darkspear Skirmisher's Bludgeon","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.1,"faction":"horde"}
+        ],
+        "offhand": [
+          {"id":271932,"name":"Insurgent's Manifesto","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":18.3,"faction":"alliance"},
+          {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":18.3,"faction":"horde"},
+          {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":15.1,"faction":"alliance"},
+          {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":15.1,"faction":"horde"},
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.0},
+          {"id":249456,"name":"Twisting Essence Jar","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.0}
+        ],
+        "ranged": [
+          {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":10.2},
+          {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":9.3},
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":9.1,"needs":"Engineering 285"},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":1.7,"needs":"Blacksmithing 270"}
+        ]
       }
     },
     "shaman": {
@@ -3858,6 +4625,134 @@
           {"id":228176,"name":"Totem of Thunder","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
           {"id":279249,"name":"Totem of Urgency","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3}
         ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":252485,"name":"Warbear Helm","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.7},
+          {"id":227037,"name":"Helm of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":40.0},
+          {"id":279253,"name":"Outlaw's Collar","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":39.7},
+          {"id":227013,"name":"Crown of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":38.5},
+          {"id":227021,"name":"Face of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":38.2},
+          {"id":16667,"name":"Coif of Elements","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":32.1}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":19.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":19.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.8,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.8,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":11.3},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":279255,"name":"Eternity Pauldrons","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":37.5},
+          {"id":20056,"name":"Highlander's Mail Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":37.2,"faction":"alliance"},
+          {"id":20203,"name":"Defiler's Mail Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":37.2,"faction":"horde"},
+          {"id":20055,"name":"Highlander's Chain Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.6,"faction":"alliance"},
+          {"id":20158,"name":"Defiler's Chain Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.6,"faction":"horde"},
+          {"id":20061,"name":"Highlander's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.1,"faction":"alliance"},
+          {"id":20176,"name":"Defiler's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.1,"faction":"horde"},
+          {"id":273938,"name":"Spiritcaller Epaulets","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.4},
+          {"id":227011,"name":"Mantle of The Five Thunders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.5},
+          {"id":16669,"name":"Pauldrons of Elements","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":26.0}
+        ],
+        "back": [
+          {"id":18510,"name":"Hide of the Wild","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":25.8},
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":20.8},
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":279270,"name":"Cloak of Earth and Sky","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":271907,"name":"Expeditionary's Cape","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":15.0,"faction":"alliance"},
+          {"id":272063,"name":"Darkspear Raider's Cloak","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":15.0,"faction":"horde"}
+        ],
+        "chest": [
+          {"id":227016,"name":"Tunic of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":40.8},
+          {"id":227024,"name":"Chain of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":39.6},
+          {"id":227040,"name":"Chest of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.6},
+          {"id":279266,"name":"Robes of Fiery Devastation","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":37.5},
+          {"id":15064,"name":"Warbear Harness","ilvl":55,"reqLevel":50,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":37.1},
+          {"id":16666,"name":"Vest of Elements","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":34.6}
+        ],
+        "wrist": [
+          {"id":279256,"name":"Tranquil Wristguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":25.1},
+          {"id":227017,"name":"Bands of The Five Thunders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":21.8},
+          {"id":227009,"name":"Bracers of The Five Thunders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":20.7},
+          {"id":227033,"name":"Wrists of The Five Thunders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":19.7},
+          {"id":227001,"name":"Bindings of The Five Thunders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":18.3},
+          {"id":16671,"name":"Bindings of Elements","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":15.0}
+        ],
+        "hands": [
+          {"id":271950,"name":"Theramore Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.6,"faction":"alliance"},
+          {"id":272101,"name":"Raider Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.6,"faction":"horde"},
+          {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":32.9,"faction":"alliance"},
+          {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":32.9,"faction":"horde"},
+          {"id":279257,"name":"Mourning Handguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":32.9},
+          {"id":227038,"name":"Gloves of The Five Thunders","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.6},
+          {"id":271951,"name":"Theramore Handguards","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":28.2,"faction":"alliance"},
+          {"id":272102,"name":"Raider Handguards","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":28.2,"faction":"horde"},
+          {"id":16672,"name":"Gauntlets of Elements","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":14.3}
+        ],
+        "waist": [
+          {"id":279252,"name":"Elderwild Waistcord","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.5},
+          {"id":275620,"name":"Broodwatcher's Belt","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":30.8},
+          {"id":227034,"name":"Waist of The Five Thunders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":27.9},
+          {"id":275608,"name":"Swarmtender's Cord","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":27.9},
+          {"id":252591,"name":"Mender's Mail Belt","ilvl":55,"reqLevel":50,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.4},
+          {"id":16673,"name":"Cord of Elements","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":17.9}
+        ],
+        "legs": [
+          {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.8},
+          {"id":276538,"name":"Spiritcaller Kilt","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":41.8},
+          {"id":273932,"name":"Spiritcaller Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":40.5},
+          {"id":227020,"name":"Legplates of The Five Thunders","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.5},
+          {"id":227012,"name":"Leggings of The Five Thunders","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.2},
+          {"id":16668,"name":"Kilt of Elements","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.2}
+        ],
+        "feet": [
+          {"id":227023,"name":"Treads of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.8},
+          {"id":273935,"name":"Spiritcaller Treads","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.8},
+          {"id":227039,"name":"Boots of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.5},
+          {"id":276541,"name":"Spiritcaller Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.3},
+          {"id":227007,"name":"Slippers of The Five Thunders","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.6},
+          {"id":16670,"name":"Boots of Elements","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":12.0}
+        ],
+        "finger": [
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275983,"name":"Warden's Signet of Resolve","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":22.4},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":275979,"name":"Watcher's Signet of Resolve","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":21.1},
+          {"id":276396,"name":"Ezra's Seal of Authenticity","ilvl":59,"reqLevel":54,"source":"Ezra Grimm, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":20.4}
+        ],
+        "trinket": [
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":20.1,"faction":"alliance"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":20.1,"faction":"horde"},
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":16022,"name":"Arcanite Dragonling","ilvl":60,"reqLevel":50,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":1.2,"needs":"Engineering 300"}
+        ],
+        "mainhand": [
+          {"id":279261,"name":"Greenhammer","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":14.9},
+          {"id":271936,"name":"Guerrilla's Jagged Mace","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":14.3,"faction":"alliance"},
+          {"id":272091,"name":"Darkspear Skirmisher's Bludgeon","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":14.3,"faction":"horde"},
+          {"id":271928,"name":"Clever Expeditionary's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.6,"faction":"alliance"},
+          {"id":272083,"name":"Darkspear Insurgent's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.6,"faction":"horde"},
+          {"id":271937,"name":"Guerrilla's Jagged Mace","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.1,"faction":"alliance"},
+          {"id":272092,"name":"Darkspear Skirmisher's Bludgeon","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.1,"faction":"horde"},
+          {"id":276398,"name":"Scarlet Malice","ilvl":60,"reqLevel":55,"source":"Malor the Zealous, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":11.2}
+        ],
+        "offhand": [
+          {"id":279262,"name":"Evergreen Shield","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":73.6},
+          {"id":276879,"name":"Backroom Bulwark","ilvl":56,"reqLevel":51,"source":"Phalanx, Blackrock Depths","label":"corroborated","tier":null,"score":57.1},
+          {"id":276456,"name":"Plague Defiled Buckler","ilvl":60,"reqLevel":55,"source":"Black Guard Swordsmith, Stratholme (Service Gate)","label":"corroborated","tier":null,"score":54.2},
+          {"id":280014,"name":"Raptorscale Bulwark","ilvl":63,"reqLevel":58,"source":"Tor'Rel, The Shaper's Terrace","label":"corroborated","tier":null,"score":46.7},
+          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":63.3,"needs":"Engineering 300"}
+        ],
+        "ranged": [
+          {"id":228176,"name":"Totem of Thunder","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3},
+          {"id":279249,"name":"Totem of Urgency","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.3}
+        ]
       }
     },
     "warlock": {
@@ -4231,6 +5126,131 @@
           {"id":249237,"name":"Greater Eternal Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":10.2},
           {"id":279246,"name":"Torch of Light","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.5},
           {"id":249232,"name":"Lesser Eternal Wand","ilvl":54,"reqLevel":49,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.1}
+        ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":226909,"name":"Deathmist Mask","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.7},
+          {"id":226925,"name":"Deathmist Helm","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.5},
+          {"id":16698,"name":"Dreadmist Mask","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":26.0},
+          {"id":14140,"name":"Mooncloth Circlet","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":17.4},
+          {"id":16008,"name":"Master Engineer's Goggles","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering; needs Engineering 280 to wear","label":"client","tier":null,"score":18.4,"needs":"Engineering 280"}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":19.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":19.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.8,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.8,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":11.3},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":20061,"name":"Highlander's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":30.5,"faction":"alliance"},
+          {"id":20176,"name":"Defiler's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":30.5,"faction":"horde"},
+          {"id":271953,"name":"Theramore Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.1,"faction":"alliance"},
+          {"id":272103,"name":"Darkspear Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.1,"faction":"horde"},
+          {"id":226923,"name":"Deathmist Shoulders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.7},
+          {"id":16701,"name":"Dreadmist Mantle","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.1},
+          {"id":226912,"name":"Deathmist Mantle","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":21.7}
+        ],
+        "back": [
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":17.4},
+          {"id":271907,"name":"Expeditionary's Cape","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":15.0,"faction":"alliance"},
+          {"id":272063,"name":"Darkspear Raider's Cloak","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":15.0,"faction":"horde"},
+          {"id":18510,"name":"Hide of the Wild","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":14.6},
+          {"id":20068,"name":"Deathguard's Cloak","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":20073,"name":"Cloak of the Honor Guard","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"}
+        ],
+        "chest": [
+          {"id":226928,"name":"Deathmist Chest","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.9},
+          {"id":279266,"name":"Robes of Fiery Devastation","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":37.5},
+          {"id":226906,"name":"Deathmist Robe","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":33.8},
+          {"id":16700,"name":"Dreadmist Robe","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":29.3},
+          {"id":18486,"name":"Mooncloth Robe","ilvl":61,"reqLevel":56,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.4}
+        ],
+        "wrist": [
+          {"id":226921,"name":"Deathmist Wrists","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":18.5},
+          {"id":226907,"name":"Deathmist Bracers","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":18.4},
+          {"id":16703,"name":"Dreadmist Bracers","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":15.6},
+          {"id":254061,"name":"Nethergeld Cuffs","ilvl":50,"reqLevel":45,"source":"Crafted: Tailoring","label":"client","tier":null,"score":11.4},
+          {"id":254063,"name":"Netherfroth Cuffs","ilvl":50,"reqLevel":45,"source":"Crafted: Tailoring","label":"client","tier":null,"score":10.7}
+        ],
+        "hands": [
+          {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":26.5,"faction":"alliance"},
+          {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":26.5,"faction":"horde"},
+          {"id":275604,"name":"Venomspew Gloves","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.5},
+          {"id":226911,"name":"Deathmist Wraps","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":23.4},
+          {"id":226926,"name":"Deathmist Gloves","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":23.4},
+          {"id":273941,"name":"Demonheart Gloves","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":22.6},
+          {"id":16705,"name":"Dreadmist Wraps","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":17.9}
+        ],
+        "waist": [
+          {"id":226922,"name":"Deathmist Waist","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":24.3},
+          {"id":275608,"name":"Swarmtender's Cord","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.6},
+          {"id":279267,"name":"Mana-infused Cord","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.4},
+          {"id":275605,"name":"Venomspew Cord","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.3},
+          {"id":226905,"name":"Deathmist Belt","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":20.4},
+          {"id":16702,"name":"Dreadmist Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":17.2}
+        ],
+        "legs": [
+          {"id":226924,"name":"Deathmist Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.8},
+          {"id":226910,"name":"Deathmist Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.8},
+          {"id":16699,"name":"Dreadmist Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.1},
+          {"id":20538,"name":"Runed Stygian Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.8},
+          {"id":14137,"name":"Mooncloth Leggings","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.7}
+        ],
+        "feet": [
+          {"id":226927,"name":"Deathmist Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.9},
+          {"id":226908,"name":"Deathmist Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.9},
+          {"id":19056,"name":"Argent Boots","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.1},
+          {"id":20054,"name":"Highlander's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":24.1,"faction":"alliance"},
+          {"id":20159,"name":"Defiler's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":24.1,"faction":"horde"},
+          {"id":279268,"name":"Rime-encrusted Boots","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.7},
+          {"id":16704,"name":"Dreadmist Sandals","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.3}
+        ],
+        "finger": [
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":275975,"name":"Tracker's Signet of Vigilance","ilvl":68,"reqLevel":60,"source":"Reputation: Honored with The Watchers","label":"client","tier":null,"score":19.6},
+          {"id":276396,"name":"Ezra's Seal of Authenticity","ilvl":59,"reqLevel":54,"source":"Ezra Grimm, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":18.6},
+          {"id":271913,"name":"Militant's Band","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":18.5,"faction":"alliance"},
+          {"id":272068,"name":"Darkspear Signet","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":18.5,"faction":"horde"}
+        ],
+        "trinket": [
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":15.6,"faction":"alliance"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":15.6,"faction":"horde"},
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":16022,"name":"Arcanite Dragonling","ilvl":60,"reqLevel":50,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":1.2,"needs":"Engineering 300"}
+        ],
+        "mainhand": [
+          {"id":22383,"name":"Sageblade","ilvl":64,"reqLevel":59,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":17.1},
+          {"id":279259,"name":"Ironwood Blade","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":13.3},
+          {"id":271928,"name":"Clever Expeditionary's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.6,"faction":"alliance"},
+          {"id":272083,"name":"Darkspear Insurgent's Spellblade","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.6,"faction":"horde"},
+          {"id":271929,"name":"Clever Expeditionary's Spellblade","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272084,"name":"Darkspear Insurgent's Spellblade","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":20070,"name":"Sageclaw","ilvl":60,"reqLevel":55,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":9.8,"faction":"alliance"},
+          {"id":20214,"name":"Mindfang","ilvl":60,"reqLevel":55,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":9.8,"faction":"horde"}
+        ],
+        "offhand": [
+          {"id":271932,"name":"Insurgent's Manifesto","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":21.2,"faction":"alliance"},
+          {"id":272087,"name":"Tome of the Darkspear Prophecy","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":21.2,"faction":"horde"},
+          {"id":271933,"name":"Insurgent's Manifesto","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":17.4,"faction":"alliance"},
+          {"id":272088,"name":"Tome of the Darkspear Prophecy","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":17.4,"faction":"horde"},
+          {"id":249455,"name":"Truesilver Conduit","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":12.4},
+          {"id":249456,"name":"Twisting Essence Jar","ilvl":50,"reqLevel":45,"source":"Crafted: Enchanting","label":"client","tier":null,"score":9.6}
+        ],
+        "ranged": [
+          {"id":249385,"name":"Brilliant Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":4.2},
+          {"id":249237,"name":"Greater Eternal Wand","ilvl":60,"reqLevel":55,"source":"Crafted: Enchanting","label":"client","tier":null,"score":2.1},
+          {"id":249232,"name":"Lesser Eternal Wand","ilvl":54,"reqLevel":49,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.9},
+          {"id":279246,"name":"Torch of Light","ilvl":65,"reqLevel":60,"source":"Crafted: Enchanting","label":"client","tier":null,"score":1.9}
         ]
       }
     },
@@ -4636,6 +5656,130 @@
           {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
           {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":9.1,"needs":"Engineering 285"},
           {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":4.7,"needs":"Blacksmithing 270"}
+        ]
+      },
+      "flag_carrier": {
+        "head": [
+          {"id":226869,"name":"Faceguard of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":54.3},
+          {"id":16731,"name":"Helm of Valor","ilvl":62,"reqLevel":57,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":49.3},
+          {"id":226877,"name":"Helm of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":47.9},
+          {"id":226860,"name":"Crown of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":46.1},
+          {"id":252485,"name":"Warbear Helm","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":45.1}
+        ],
+        "neck": [
+          {"id":271917,"name":"Seal of the Expedition","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":16.3,"faction":"alliance"},
+          {"id":272072,"name":"Darkspear Warding Pendant","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":16.3,"faction":"horde"},
+          {"id":271918,"name":"Seal of the Expedition","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":14.1,"faction":"alliance"},
+          {"id":272073,"name":"Darkspear Warding Pendant","ilvl":53,"reqLevel":48,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":14.1,"faction":"horde"},
+          {"id":280009,"name":"Titanosaur Scale Pendant","ilvl":63,"reqLevel":58,"source":"Titanosaur, The Shaper's Terrace","label":"corroborated","tier":null,"score":11.3},
+          {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
+        ],
+        "shoulder": [
+          {"id":271959,"name":"Theramore Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":41.8,"faction":"alliance"},
+          {"id":272108,"name":"Darkspear Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":41.8,"faction":"horde"},
+          {"id":20057,"name":"Highlander's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":41.1,"faction":"alliance"},
+          {"id":20212,"name":"Defiler's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":41.1,"faction":"horde"},
+          {"id":273950,"name":"Pauldrons of Glory","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":39.3},
+          {"id":226867,"name":"Pauldrons of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.8},
+          {"id":226858,"name":"Spaulders of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.4},
+          {"id":16733,"name":"Spaulders of Valor","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":34.9}
+        ],
+        "back": [
+          {"id":18511,"name":"Shifting Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":22.5},
+          {"id":279269,"name":"Fel Cape","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":18.3},
+          {"id":20068,"name":"Deathguard's Cloak","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":14.8,"faction":"horde"},
+          {"id":20073,"name":"Cloak of the Honor Guard","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":14.8,"faction":"alliance"},
+          {"id":18509,"name":"Chromatic Cloak","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":12.2},
+          {"id":18510,"name":"Hide of the Wild","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":10.2}
+        ],
+        "chest": [
+          {"id":226872,"name":"Chestguard of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":56.5},
+          {"id":226862,"name":"Breastplate of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":49.0},
+          {"id":226880,"name":"Chest of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":49.0},
+          {"id":12618,"name":"Enchanted Thorium Breastplate","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":48.2},
+          {"id":19693,"name":"Darksoul Breastplate","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":48.0},
+          {"id":16730,"name":"Breastplate of Valor","ilvl":63,"reqLevel":58,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":44.4}
+        ],
+        "wrist": [
+          {"id":226863,"name":"Bracers of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.5},
+          {"id":226865,"name":"Wristguards of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":27.5},
+          {"id":226873,"name":"Wrists of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.3},
+          {"id":16735,"name":"Bracers of Valor","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.9},
+          {"id":250582,"name":"Sentinel's Wristguards","ilvl":50,"reqLevel":45,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":22.6}
+        ],
+        "hands": [
+          {"id":226870,"name":"Handguards of Heroism","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":41.4},
+          {"id":279264,"name":"Heavy Thorium Gauntlets","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":35.9},
+          {"id":271940,"name":"Theramore Gauntlets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.2,"faction":"alliance"},
+          {"id":272095,"name":"Raider Gauntlets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.2,"faction":"horde"},
+          {"id":12639,"name":"Stronghold Gauntlets","ilvl":62,"reqLevel":57,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":34.1},
+          {"id":250552,"name":"Sentinel's Gloves","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":32.7},
+          {"id":16737,"name":"Gauntlets of Valor","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":25.6}
+        ],
+        "waist": [
+          {"id":226864,"name":"Belt of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.3},
+          {"id":226866,"name":"Waistguard of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.2},
+          {"id":226874,"name":"Waist of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.8},
+          {"id":275626,"name":"Clutchlord's Support","ilvl":58,"reqLevel":53,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":30.4},
+          {"id":250572,"name":"Sentinel's Waistguard","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":30.2},
+          {"id":16736,"name":"Belt of Valor","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":28.5}
+        ],
+        "legs": [
+          {"id":279265,"name":"Azerothium Legplates","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":51.4},
+          {"id":273944,"name":"Legplates of Glory","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":45.1},
+          {"id":226868,"name":"Legguards of Heroism","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":44.7},
+          {"id":250596,"name":"Enriched Thorium Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":44.2},
+          {"id":12619,"name":"Enchanted Thorium Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":42.6},
+          {"id":16732,"name":"Legplates of Valor","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":35.3}
+        ],
+        "feet": [
+          {"id":226871,"name":"Sabatons of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":40.8},
+          {"id":279263,"name":"Depleted Thorium Sabatons","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":35.2},
+          {"id":226857,"name":"Battleboots of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":34.6},
+          {"id":226879,"name":"Boots of Heroism","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":34.6},
+          {"id":16734,"name":"Boots of Valor","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":34.2}
+        ],
+        "finger": [
+          {"id":275984,"name":"Warden's Signet of Vigilance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":24.1},
+          {"id":275980,"name":"Watcher's Signet of Vigilance","ilvl":60,"reqLevel":60,"source":"Reputation: Revered with The Watchers","label":"client","tier":null,"score":22.0},
+          {"id":276396,"name":"Ezra's Seal of Authenticity","ilvl":59,"reqLevel":54,"source":"Ezra Grimm, Stratholme (Main Gate)","label":"corroborated","tier":null,"score":20.4},
+          {"id":275975,"name":"Tracker's Signet of Vigilance","ilvl":68,"reqLevel":60,"source":"Reputation: Honored with The Watchers","label":"client","tier":null,"score":19.6},
+          {"id":271908,"name":"Theramore Signet","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Theramore Expeditionary Force","label":"client","tier":null,"score":17.3,"faction":"alliance"},
+          {"id":272064,"name":"Insurgent's Band","ilvl":63,"reqLevel":58,"source":"Reputation: Honored with Darkspear Raiders","label":"client","tier":null,"score":17.3,"faction":"horde"}
+        ],
+        "trinket": [
+          {"id":20071,"name":"Talisman of Arathor","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":13.3,"faction":"alliance"},
+          {"id":20072,"name":"Defiler's Talisman","ilvl":63,"reqLevel":58,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":13.3,"faction":"horde"},
+          {"id":21115,"name":"Defiler's Talisman","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The Defilers","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":21117,"name":"Talisman of Arathor","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with The League of Arathor","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271903,"name":"Enriched Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":271906,"name":"Volunteer's Lucky Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Theramore Expeditionary Force","label":"client","tier":null,"score":11.1,"faction":"alliance"},
+          {"id":272060,"name":"Relentless Raider's Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":272061,"name":"Darkspear Voodoo Seal","ilvl":53,"reqLevel":48,"source":"Reputation: Friendly with Darkspear Raiders","label":"client","tier":null,"score":11.1,"faction":"horde"},
+          {"id":16022,"name":"Arcanite Dragonling","ilvl":60,"reqLevel":50,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":1.2,"needs":"Engineering 300"}
+        ],
+        "mainhand": [
+          {"id":279261,"name":"Greenhammer","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":15.7},
+          {"id":22383,"name":"Sageblade","ilvl":64,"reqLevel":59,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":15.3},
+          {"id":279259,"name":"Ironwood Blade","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":14.9},
+          {"id":271936,"name":"Guerrilla's Jagged Mace","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":14.3,"faction":"alliance"},
+          {"id":272091,"name":"Darkspear Skirmisher's Bludgeon","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":14.3,"faction":"horde"},
+          {"id":271937,"name":"Guerrilla's Jagged Mace","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Theramore Expeditionary Force","label":"client","tier":null,"score":12.1,"faction":"alliance"},
+          {"id":272092,"name":"Darkspear Skirmisher's Bludgeon","ilvl":53,"reqLevel":48,"source":"Reputation: Revered with Darkspear Raiders","label":"client","tier":null,"score":12.1,"faction":"horde"}
+        ],
+        "offhand": [
+          {"id":279262,"name":"Evergreen Shield","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":66.7},
+          {"id":276879,"name":"Backroom Bulwark","ilvl":56,"reqLevel":51,"source":"Phalanx, Blackrock Depths","label":"corroborated","tier":null,"score":51.7},
+          {"id":276456,"name":"Plague Defiled Buckler","ilvl":60,"reqLevel":55,"source":"Black Guard Swordsmith, Stratholme (Service Gate)","label":"corroborated","tier":null,"score":50.3},
+          {"id":280014,"name":"Raptorscale Bulwark","ilvl":63,"reqLevel":58,"source":"Tor'Rel, The Shaper's Terrace","label":"corroborated","tier":null,"score":50.3},
+          {"id":18168,"name":"Force Reactive Disk","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering; needs Engineering 300 to wear","label":"client","tier":null,"score":63.3,"needs":"Engineering 300"}
+        ],
+        "ranged": [
+          {"id":16007,"name":"Flawless Arcanite Rifle","ilvl":61,"reqLevel":56,"source":"Crafted: Engineering","label":"client","tier":null,"score":10.2},
+          {"id":279273,"name":"Hyper Deluxe Sniper Rifle Mk XVII","ilvl":65,"reqLevel":60,"source":"Crafted: Engineering","label":"client","tier":null,"score":9.3},
+          {"id":16004,"name":"Dark Iron Rifle","ilvl":55,"reqLevel":50,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.1},
+          {"id":285278,"name":"Satchel of Dark Iron Bombs","ilvl":57,"reqLevel":52,"source":"Crafted: Engineering; needs Engineering 285 to wear","label":"client","tier":null,"score":9.1,"needs":"Engineering 285"},
+          {"id":285281,"name":"Arcanite Blacksmith Hammer","ilvl":54,"reqLevel":49,"source":"Crafted: Blacksmithing; needs Blacksmithing 270 to wear","label":"client","tier":null,"score":2.3,"needs":"Blacksmithing 270"}
         ]
       }
     }
