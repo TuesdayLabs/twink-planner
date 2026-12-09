@@ -1,5 +1,5 @@
 // Fake supabase-js, served by the tests in place of
-// https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm (page.route).
+// docs/vendor/supabase-js-<version>.js (page.route; helpers.mjs wraps it as a classic script setting window.supabase).
 // It runs in the browser. Each test seeds window.__FAKE_SB__ with addInitScript:
 //   { session: {user:{id, user_metadata}} | null,
 //     tables: { members: [...], join_requests: [...], characters: [...], slots: [...], owned: [...], build_editors: [...] },

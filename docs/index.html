@@ -325,6 +325,7 @@
 
           <span id="sync-status" class="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-400">Offline</span>
           <span id="sync-time" class="hidden xl:inline text-[11px] text-slate-400 whitespace-nowrap"></span>
+          <span id="data-stamp" class="hidden 2xl:inline text-[11px] text-slate-500 whitespace-nowrap" title="The game data the item lists are built from: its client build and the day the files were generated"></span>
 
           <!-- Character switcher -->
           <div class="relative">
@@ -357,6 +358,7 @@
               <div class="px-2.5 py-2 border-b border-slate-800 mb-1">
                 <div id="user-email" class="text-sm font-semibold text-slate-100 truncate">Not signed in</div>
                 <div id="sync-time-menu" class="text-[11px] text-slate-400"></div>
+                <div id="data-stamp-menu" class="text-[11px] text-slate-500"></div>
               </div>
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); openGroup()">Group and access</button>
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); exportSave()">Export save (JSON)</button>
@@ -625,6 +627,8 @@
             <option value="duo">All our picks (everyone)</option>
           </select>
         </div>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400">
+          <input id="checklist-hide-owned" type="checkbox" onchange="setHideOwned(this.checked)" class="accent-emerald-500" /> Hide acquired</label>
       </div>
 
       <div class="bg-slatepanel border border-wowborder rounded-xl overflow-hidden shadow-xl">
@@ -1516,7 +1520,8 @@
           { name: 'WC Quests (Pre-19 Only!)', items: ['talbar_mantle'] },
           { name: 'Lady Anacondra', items: ['serpents_shoulders'] },
           { name: 'Lord Cobrahn & Kresh', items: ['cobrahns_grasp', 'worn_turtle_shell_shield'] },
-          { name: 'Lord Serpentis & Verdan', items: ['savage_trodders', 'sporid_cape', 'living_root'] },
+          { name: 'Lord Serpentis', items: ['savage_trodders'] },
+          { name: 'Verdan the Everliving', items: ['sporid_cape', 'living_root'] },
           { name: 'Mutanus the Devourer', items: ['deep_fathom_ring'] }
         ]
       },
@@ -1699,6 +1704,15 @@
       return res.json();
     }
 
+    // P-6 (6): which game data the lists come from, beside the live-sync time (header on wide screens, account menu
+    // everywhere). Text from our own JSON, set with textContent.
+    function setDataStamp() {
+      const text = INV_META && INV_META.client_build
+        ? `Item data: build ${INV_META.client_build}, generated ${INV_META.generated || '?'}`
+        : 'Item data did not load';
+      for (const id of ['data-stamp', 'data-stamp-menu']) { const el = document.getElementById(id); if (el) el.textContent = text; }
+    }
+
     // Each file loads on its own: one that fails leaves its part of the page on the draft, labelled so.
     async function loadInventory() {
       const [items, ench, dung, cons, specs, recs] = await Promise.allSettled(
@@ -1718,6 +1732,7 @@
         INV = new Map();
         INV_META = { client_build: null, generated: null, stat_keys: {}, classes: {}, failed: true };
       }
+      setDataStamp();
       if (ench.status === 'fulfilled') applyEnchantData(ench.value);
       else { console.warn('Enchant data did not load; showing the draft list.', ench.reason); ENCH_META = { failed: true }; }
       if (dung.status === 'fulfilled') applyDungeonData(dung.value);
@@ -2319,6 +2334,7 @@
         if (!SLOTS[state.selectedSlot]) state.selectedSlot = 'head';
         if (!DUNGEONS[state.dungeon]) state.dungeon = 'dm';
         if (p.buffs) state.buffs = { ...state.buffs, ...p.buffs };
+        hideOwned = p.hideOwned === true;
         // P-65: two primary professions per character id; anything else in the save is dropped. P-75: a device that
         // has moved them into the database keeps none.
         if (p.profsMigrated === true) profsMigrated = true;
@@ -2337,7 +2353,7 @@
       const { char, view, selectedSlot, dungeon, buffs } = state;
       // P-75: once the build's professions come from the database, this device stops keeping its own copy.
       const profs = profsMigrated ? { profsMigrated } : { profs: profsByChar };
-      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, buffs, ...profs })); } catch (e) {}
+      try { localStorage.setItem(LOCAL_KEY, JSON.stringify({ char, view, selectedSlot, dungeon, buffs, hideOwned, ...profs })); } catch (e) {}
     }
 
     /* ---------------- Supabase: config, auth, load, live updates, writes ---------------- */
@@ -2345,7 +2361,20 @@
     // Security in the database (supabase/schema.sql): only listed members can read or write.
     const SUPABASE_URL = 'https://curatyqdntmzoqsgumuk.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_CAzM6T_BrlGFhB9eGOKRzQ_Fi3WA_Iq';   // publishable, not a secret: RLS is the boundary. gitleaks:allow
-    const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+    // P-7 (1): supabase-js runs with every member's session, so it is pinned and served from this site, not a
+    // floating CDN tag. vendor/ holds the package's own browser bundle (dist/umd/supabase.js from the npm tarball,
+    // integrity checked by npm against the registry); updating it is a reviewed commit (README "Updating supabase-js").
+    const SUPABASE_JS = 'vendor/supabase-js-2.120.0.js';
+    function loadSupabase() {
+      return new Promise((resolve, reject) => {
+        if (window.supabase && window.supabase.createClient) return resolve(window.supabase);
+        const s = document.createElement('script');
+        s.src = SUPABASE_JS;
+        s.onload = () => window.supabase && window.supabase.createClient ? resolve(window.supabase) : reject(new Error('supabase-js loaded without createClient'));
+        s.onerror = () => reject(new Error('supabase-js did not load'));
+        document.head.appendChild(s);
+      });
+    }
 
     let sb = null;
     let signedInAs = null;
@@ -2412,7 +2441,7 @@
     async function initBackend() {
       if (!SUPABASE_URL.startsWith('https://')) { showLogin('Not connected to a database yet (config missing).', false); return; }
       try {
-        const { createClient } = await import(SUPABASE_JS);
+        const { createClient } = await loadSupabase();
         sb = createClient(SUPABASE_URL, SUPABASE_KEY);
       } catch (e) {
         showLogin('Could not load the sync library. Check your connection and reload.', false);
@@ -3208,14 +3237,24 @@
       return '';
     }
     // P-75: how to make a crafted item, from recipes.json (client data): reagents, tools and the recipe item that
-    // teaches it. Where a Plans or Pattern item drops or is sold is server-side, so it says unknown until a fact lands.
+    // teaches it. Where a Plans or Pattern item drops is server-side: the generator copies corroborated drop facts
+    // onto the taught_by entry (P-78), grouped here by dungeon; otherwise it says unknown.
+    function recipeSourceText(srcs) {
+      const byDungeon = new Map();
+      for (const s of srcs) {
+        const d = s.dungeon || SOURCE_KIND[s.kind] || 'Source';
+        (byDungeon.get(d) || byDungeon.set(d, []).get(d)).push(s.npc ? s.npc + (s.rare_spawn ? ' (rare spawn)' : '') : '');
+      }
+      const where = [...byDungeon].map(([d, npcs]) => npcs.filter(Boolean).length ? `${d}: ${npcs.filter(Boolean).join(', ')}` : d).join('; ');
+      const label = srcs.every(s => s.label && s.label.status === 'corroborated') ? ', two fan sources agree' : '';
+      return `drops in ${where}${label}`;
+    }
     function recipeLines(r) {
       if (!r) return '';
       const reag = (r.reagents || []).map(x => `${x.count} ${esc(x.name || 'item ' + x.item)}`).join(', ');
       const taught = (r.taught_by || []).map(t => {
-        const src = getItem(t.item);
-        const where = src && src.sources && src.sources.length ? esc(src.sourceDetail) : 'where it drops or is sold isn\'t in our data yet';
-        return `${esc(t.name || 'item ' + t.item)} (${where})`;
+        const where = (t.sources || []).length ? recipeSourceText(t.sources) : 'where it drops or is sold isn\'t in our data yet';
+        return `${esc(t.name || 'item ' + t.item)} <span data-taught-source>(${esc(where)})</span>`;
       }).join('; ');
       return `<div class="text-[11px] text-slate-300 space-y-0.5" data-recipe>
           ${reag ? `<div data-reagents><span class="text-slate-400">Reagents:</span> ${reag}</div>` : ''}
@@ -3615,6 +3654,11 @@
     const SIDE_PCT = 3;
     let compareWorn = false;     // "Compare with": false = the plan pick, true = worn in game (P-3's import)
     let upgradesOnly = false;    // slot lists: only items that beat the base
+    // P-3: hide what this character has already acquired, on the dungeon page and the checklist (saved on this device).
+    let hideOwned = false;
+    function setHideOwned(on) { hideOwned = !!on; saveLocal(); renderDungeonRunner(); renderChecklist(); }
+    const hideOwnedBox = id => `<label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-400">
+        <input id="${id}" type="checkbox" ${hideOwned ? 'checked' : ''} onchange="setHideOwned(this.checked)" class="accent-emerald-500" /> Hide acquired</label>`;
     const sameItem = (a, b) => !!a && !!b && (a.id === b.id || (a.genId != null && a.genId === b.genId));
     // { item, from: 'plan' | 'worn', note }: item null means the slot is empty there.
     function compareBase(cid, slotKey) {
@@ -4255,7 +4299,7 @@
       const gotN = picks.filter(p => state.obtained[p.item.id]).length;
       const hover = id => `onmouseenter="showTooltip(event, '${id}')" onmousemove="moveTooltip(event)" onmouseleave="hideTooltip()"`;
 
-      const pickRows = picks.map(({ slots, item, where }) => {
+      const pickRows = picks.filter(p => !(hideOwned && state.obtained[p.item.id])).map(({ slots, item, where }) => {
         const got = !!state.obtained[item.id];
         const toggle = editable
           ? `<button type="button" onclick="toggleObtained('${item.id}')" aria-pressed="${got}" aria-label="${got ? 'Acquired' : 'Mark acquired'}: ${esc(item.name)}"
@@ -4280,7 +4324,7 @@
       const eq = state.equipped[cid] || {};
       const picked = new Set(Object.values(eq).filter(Boolean));
       const sideCards = dropCards(d).map(boss => {
-        const items = boss.items.map(id => getItem(id)).filter(item => item && canWear(item, cid));
+        const items = boss.items.map(id => getItem(id)).filter(item => item && canWear(item, cid) && !(hideOwned && state.obtained[item.id]));
         if (!items.length) return '';
         return `
           <div class="space-y-1" ${cardTestId(boss)}>
@@ -4317,9 +4361,11 @@
           <section class="lg:col-span-2 bg-slatepanel border border-wowborder rounded-xl p-4 space-y-2" data-testid="dungeon-picks">
             <div class="flex items-baseline justify-between gap-2 flex-wrap">
               <h3 class="font-serif text-sm font-bold text-wowgold">${name}'s picks from ${esc(d.name)}</h3>
-              ${picks.length ? `<span class="text-[11px] text-slate-400">${gotN} of ${picks.length} acquired</span>` : ''}
+              <span class="flex items-center gap-3">${picks.length ? `<span class="text-[11px] text-slate-400" data-testid="picks-acquired">${gotN} of ${picks.length} acquired${hideOwned && gotN ? ' (hidden)' : ''}</span>` : ''}${hideOwnedBox('dungeon-hide-owned')}</span>
             </div>
-            ${pickRows || `<p class="text-xs text-slate-400 py-4 text-center">None of ${name}'s picks drop here.${sideCards ? ' Pick from the boss drops to add one.' : ''}</p>`}
+            ${pickRows || (picks.length
+              ? `<p class="text-xs text-emerald-300 py-4 text-center">All ${picks.length} of ${name}'s picks from here are acquired.</p>`
+              : `<p class="text-xs text-slate-400 py-4 text-center">None of ${name}'s picks drop here.${sideCards ? ' Pick from the boss drops to add one.' : ''}</p>`)}
           </section>
           <aside class="bg-slatepanel/70 border border-wowborder rounded-xl p-3 space-y-3" data-testid="boss-drops">
             <div>
@@ -4390,7 +4436,10 @@
       document.getElementById('checklist-progress-text').textContent = `${gotCount} / ${total} Acquired (${pct}%)`;
       document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
 
+      const ownedBox = document.getElementById('checklist-hide-owned');
+      if (ownedBox) ownedBox.checked = hideOwned;
       const filtered = pool.filter(item => {
+        if (hideOwned && state.obtained[item.id]) return false;
         if (sourceFilter !== 'all' && item.sourceType !== sourceFilter) return false;
         if (xpFilter !== 'all' && item.xpRisk !== xpFilter) return false;
         if (search) {

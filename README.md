@@ -82,11 +82,13 @@ zones; not read by the page yet), `specs.json` (copied from the hand-written `da
 from local client data, never by hand; field meanings, labels, how to rebuild and what has been checked are in
 `data/README.md`. Drops, quests, vendors and weapon damage are not client data and arrive later through the fact
 overlay (`data/facts.jsonl`). The page loads each file on its own: one that fails leaves its part of the page on
-the hand-typed draft, labelled "draft". `recipes.json` and `hotfixes.json` aren't read yet.
+the hand-typed draft, labelled "draft". `hotfixes.json` isn't read yet (P-39).
 
 ## How it fits together
 
-- **Page:** `docs/index.html`, plain JavaScript with no build step. It loads `supabase-js` v2 from jsDelivr.
+- **Page:** `docs/index.html`, plain JavaScript with no build step. It loads `supabase-js` from this site:
+  `docs/vendor/supabase-js-<version>.js`, the package's own browser bundle (MIT, licence beside it), pinned. See
+  "Updating supabase-js".
 - **Shared state** (Supabase Postgres): `characters` (one row per build, with its owner, level, and spec and off-spec ids from `specs.json`), `slots` (equipped and
   target item and enchant per slot), `owned` (looted items per build) and `build_editors` (co-editors the owner
   added). Live updates use Supabase Realtime `postgres_changes`.
@@ -133,7 +135,17 @@ depends on it, and move it up only with evidence.
 | The built-in mailer reaches only the org's team, 2 per hour | Discord sign-in, not email | **Docs only** (moot: email sign-in is off) |
 | The free project pauses after about a week idle; a dashboard click restores it | Friends may hit a sleeping site | **Docs only.** What the page shows while paused is **unverified** |
 | Supabase gives us no restorable backup on the free plan | `pg_dump` is our backup (P-7) | **Unverified** |
-| jsDelivr's floating `supabase-js@2` stays safe | Every session runs it | **Unverified, a risk:** pin it with SRI (P-7) |
+| The `supabase-js` every session runs is the release we chose | Every member's session token passes through it | **By effect** 2026-12-08 (P-7 (1)): no longer a floating jsDelivr `@2`. `docs/vendor/supabase-js-2.120.0.js` is `dist/umd/supabase.js` from `npm pack @supabase/supabase-js@2.120.0` (npm checked the tarball against the registry's sha512 `OYTEJXaN…xgRlA==`); `tests/vendor.spec.mjs` pins its sha384, checks the page loads it and nothing from jsDelivr, and starts the real client in a browser. Whether that release itself is sound is upstream's trust, as before |
+
+## Updating supabase-js
+
+The bundle changes only by a reviewed commit, never by itself. Wait at least 7 days after a release (the same
+cooldown as Dependabot), read its changelog, then in Git Bash (normal user) from `apps/twink-planner`:
+`npm view @supabase/supabase-js version dist.integrity`, then `npm pack @supabase/supabase-js@<version>` into a
+scratch folder (npm checks the tarball against that integrity), and copy `package/dist/umd/supabase.js` to
+`docs/vendor/supabase-js-<version>.js` and `package/LICENSE` to `docs/vendor/LICENSE-supabase-js.txt`. Delete the old
+bundle, change `SUPABASE_JS` in `docs/index.html` and `PINNED` in `tests/vendor.spec.mjs` (the new sha384), run the
+suite, then push.
 
 ## Phones and tablets
 

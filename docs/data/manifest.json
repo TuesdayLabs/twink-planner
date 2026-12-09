@@ -4,8 +4,8 @@
   "hotfix_build": "1.60.1.71309",
   "source": "client",
   "generator": "scripts/build-inventory.py",
-  "generated": "2026-12-07",
-  "facts_checked": "2026-12-07",
+  "generated": "2026-12-08",
+  "facts_checked": "2026-12-08",
   "what": "Build and date stamp of the generated planner data, with counts. 'conflicts' counts fact-store values that disagree with client data (client data is shown; each file lists its own).",
   "files": {
     "items.json": 3472,

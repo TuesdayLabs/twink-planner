@@ -4,8 +4,8 @@
   "hotfix_build": "1.60.1.71309",
   "source": "client",
   "generator": "scripts/build-inventory.py",
-  "generated": "2026-12-07",
-  "facts_checked": "2026-12-07",
+  "generated": "2026-12-08",
+  "facts_checked": "2026-12-08",
   "what": "Every Group Finder level band in client data (GroupFinderActivity MinLevel and MaxLevelSuggestion): dungeons, raids, battlegrounds (one row per bracket) and Quests & Zones, at every level, by minimum level. dungeons.json is the twink page's cut of the same rows, with bosses.",
   "note": "The band is who the Group Finder suggests the activity to, not a hard entry limit. Fan 'recommended' ranges can differ.",
   "dungeons": [

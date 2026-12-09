@@ -2,8 +2,13 @@
 // The page is never changed for tests; only the supabase-js import is swapped.
 import { readFileSync } from 'node:fs';
 
-export const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const FAKE = readFileSync(new URL('./fake-supabase.mjs', import.meta.url), 'utf8');
+// The page loads the pinned bundle from docs/vendor/ as a classic script that sets window.supabase (P-7 (1)), so
+// the fake is served at that path with its one export turned into the same global.
+export const SUPABASE_JS = /\/vendor\/supabase-js-[\d.]+\.js$/;
+const FAKE_MODULE = readFileSync(new URL('./fake-supabase.mjs', import.meta.url), 'utf8');
+if (!/^export function createClient\(/m.test(FAKE_MODULE)) throw new Error('fake-supabase.mjs must export createClient');
+const FAKE = '(function () {\n' + FAKE_MODULE.replace(/^export function createClient\(/m, 'function createClient(') +
+  '\nwindow.supabase = { createClient };\n})();\n';
 
 export const OWNER = 'u-owner-0000';
 export const FRIEND = 'u-friend-0000';

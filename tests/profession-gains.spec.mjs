@@ -65,7 +65,7 @@ test('the panel keeps to the level\'s skill cap (150 at 19)', async ({ page }) =
   expect(r.maxShown).toBeLessThanOrEqual(150);
 });
 
-test('item stats show the recipe: reagents, tools and the Plans item, with its source unknown', async ({ page }) => {
+test('item stats show the recipe: reagents, tools and the Plans item with where it drops (P-78)', async ({ page }) => {
   await openWarrior(page, withColumn(['Blacksmithing']));
   await page.getByRole('button', { name: /^Chest[: (]/ }).click();
   await page.locator('#slot-q').fill("Guard's Chain Shirt");
@@ -74,7 +74,12 @@ test('item stats show the recipe: reagents, tools and the Plans item, with its s
   await expect(page.locator('[data-made-by]').first()).toContainText('Made by Blacksmithing (yellow at 85)');
   await expect(rec.locator('[data-reagents]')).toHaveText('Reagents: 4 Bronze Bar, 2 Rough Grinding Stone, 2 Shadowgem');
   await expect(rec.locator('[data-tools]')).toHaveText('Tools: Blacksmith Hammer');
-  await expect(rec.locator('[data-taught-by]')).toContainText("Plans: Guard's Chain Shirt (where it drops or is sold isn't in our data yet)");
+  // Two corroborated drop facts (ForeverDungeonJournal x QuestieDB, same npc), grouped by dungeon.
+  await expect(rec.locator('[data-taught-by]')).toContainText(
+    "Plans: Guard's Chain Shirt (drops in The Deadmines: Gilnid; Shadowfang Keep: Fel Steed / Shadow Charger, two fan sources agree)");
+  // A Plans item with no fact still says so (Guard's Gloves: the two fan addons disagree, so no fact).
+  const none = await page.evaluate(() => recipeLines(RECIPE_BY_ITEM.get(Number([...INV.values()].find(it => it.name === "Guard's Gloves").id))[0]));
+  expect(none).toContain('Plans: Guard&#39;s Gloves <span data-taught-source>(where it drops or is sold isn&#39;t in our data yet)');
 });
 
 test('professions come from the build: shown to a read-only viewer, disabled for them', async ({ page }) => {

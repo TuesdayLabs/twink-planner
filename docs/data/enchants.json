@@ -4,8 +4,8 @@
   "hotfix_build": "1.60.1.71309",
   "source": "client",
   "generator": "scripts/build-inventory.py",
-  "generated": "2026-12-07",
-  "facts_checked": "2026-12-07",
+  "generated": "2026-12-08",
+  "facts_checked": "2026-12-08",
   "what": "Permanent and temporary enchants with no level requirement above 19, from profession spells and from items a level-19 character can use (armor kits, oils, stones, arcanums). 'slots' is the union of every source's target slots; each source lists its own.",
   "rules": {"above_bracket_dropped": 0},
   "enchants": [
