@@ -4,7 +4,7 @@
   "hotfix_build": "1.60.1.71309",
   "source": "client",
   "generator": "scripts/build-inventory.py",
-  "generated": "2026-12-08",
+  "generated": "2026-12-10",
   "facts_checked": "2026-12-08",
   "what": "Build and date stamp of the generated planner data, with counts. 'conflicts' counts fact-store values that disagree with client data (client data is shown; each file lists its own).",
   "files": {
@@ -12,15 +12,18 @@
     "items-60.json": 8956,
     "enchants.json": 203,
     "consumables.json": 583,
+    "consumables-60.json": 374,
     "recipes.json": 674,
     "dungeons.json": 8,
     "bands.json": 113,
+    "raid-consumables.json": 49,
     "specs.json": 37,
     "hotfixes.json": 15
   },
   "conflicts": {
     "items.json": 1,
     "items-60.json": 0,
-    "consumables.json": 0
+    "consumables.json": 0,
+    "consumables-60.json": 0
   }
 }

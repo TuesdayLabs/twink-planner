@@ -255,6 +255,9 @@
                  text-align: left; font-size: 13px; color: #e2e8f0; }
     .menu-item:hover, .menu-item.active { background: #191d29; }
     .panel { background: #13161f; border: 1px solid #2d3344; border-radius: 12px; }
+    .cons-mode { color: #94a3b8; background: transparent; }
+    .cons-mode[aria-pressed="true"] { color: #0b0d12; background: #ffd100; }
+    .touch .cons-wh { min-width: 44px; min-height: 44px; }
     .chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; border-radius: 9999px; font-size: 11px;
             font-weight: 600; border: 1px solid #2d3344; color: #cbd5e1; background: #0b0c10; white-space: nowrap; }
     /* Tier set label (P-49) */
@@ -376,6 +379,7 @@
         <button id="tab-dungeon" type="button" onclick="switchView('dungeon')" class="nav-tab">Dungeons</button>
         <button id="tab-checklist" type="button" onclick="switchView('checklist')" class="nav-tab">Checklist</button>
         <button id="tab-crafting" type="button" onclick="switchView('crafting')" class="nav-tab">Crafting</button>
+        <button id="tab-consumables" type="button" onclick="switchView('consumables')" class="nav-tab">Consumables</button>
         <button id="tab-items" type="button" onclick="switchView('items')" class="nav-tab">Items</button>
       </nav>
     </div>
@@ -656,6 +660,57 @@
       <div id="craft-head" class="panel p-4"></div>
       <div id="craft-plan" class="panel p-4"></div>
       <div id="craft-make" class="panel p-4"></div>
+    </section>
+
+    <!-- =====================================================================
+         CONSUMABLES (WoW P-87): common raid picks by role, Explore all, the AH price under each
+         ===================================================================== -->
+    <section id="view-consumables" class="hidden space-y-4">
+      <div class="panel p-4 space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <div class="min-w-0">
+            <h2 id="cons-title" class="font-serif text-lg font-bold text-wowgold">Consumables</h2>
+            <p id="cons-stamp" class="text-xs text-slate-400">Loading consumable data…</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-wowborder overflow-hidden text-xs font-semibold" role="group" aria-label="View">
+            <button id="cons-mode-raid" type="button" onclick="setConsMode('raid')" aria-pressed="true" class="cons-mode px-3 py-1.5">Raid picks</button>
+            <button id="cons-mode-explore" type="button" onclick="setConsMode('explore')" aria-pressed="false" class="cons-mode px-3 py-1.5">Explore all</button>
+          </div>
+        </div>
+        <div id="cons-raid-controls" class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+            <label for="cons-role">Role</label>
+            <select id="cons-role" onchange="setConsRole(this.value)" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-wowgold"></select>
+            <span class="text-[11px] text-slate-500"><span class="chip text-emerald-300 border-emerald-400/50">Core</span> every raid ·
+              <span class="chip text-sky-300 border-sky-400/50">Situational</span> when a fight calls for it ·
+              <span class="chip text-fuchsia-300 border-fuchsia-400/50">Progression</span> pricey, for hard bosses</span>
+          </div>
+          <p id="cons-summary" class="text-xs text-slate-300"></p>
+        </div>
+        <div id="cons-explore-controls" class="hidden space-y-2">
+          <div class="grid grid-cols-2 lg:grid-cols-6 gap-2">
+            <input id="cons-q" type="search" autocomplete="off" aria-label="Search consumables by name or effect" placeholder="Search name or effect…" oninput="consShown = 40; renderConsumables()"
+              class="col-span-2 bg-obsidian border border-wowborder rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-wowgold" />
+            <select id="cons-sub" aria-label="Type" onchange="consShown = 40; renderConsumables()" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold"></select>
+            <select id="cons-level" aria-label="Level" onchange="consShown = 40; renderConsumables()" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+              <option value="mine">Up to my level</option>
+              <option value="all">Any level</option>
+            </select>
+            <select id="cons-sort" aria-label="Sort" onchange="consShown = 40; renderConsumables()" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+              <option value="req">Required level, high first</option>
+              <option value="cheap">AH price, low first</option>
+              <option value="dear">AH price, high first</option>
+              <option value="name">Name</option>
+            </select>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input id="cons-priced" type="checkbox" onchange="consShown = 40; renderConsumables()" class="accent-amber-500" />
+            Only items with an AH price
+          </label>
+          <p id="cons-count" class="text-xs text-slate-400"></p>
+        </div>
+      </div>
+      <div id="cons-list" class="space-y-4"></div>
     </section>
 
     <!-- =====================================================================
@@ -2321,7 +2376,7 @@
       // Owned items are tracked per character; the UI shows the active character's.
       get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
     };
-    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'crafting', 'items'];
+    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'crafting', 'consumables', 'items'];
     let wantedChar = null;
 
     function loadLocal() {
@@ -4769,6 +4824,180 @@
         : '') || '<div class="p-6 text-center text-xs text-slate-400">No items match. Try fewer filters.</div>';
     }
 
+    /* =========================================================================
+       7b2. CONSUMABLES (WoW P-87): common raid picks by role, Explore all, the AH price under each
+       consumables.json + consumables-60.json (client data), raid-consumables.json (our hand list, checked by the
+       generator), prices.json (the owner's Auctionator scans, scripts/build-prices.py). All four load the first time
+       the tab opens; without prices the tab still works and says so.
+       ========================================================================= */
+    let CONS = 'idle';           // idle | loading | done | failed
+    let CONS_BY_ID = new Map();  // id -> client consumable record
+    let CONS_META = null;        // { client_build, generated, only19 }
+    let RAID_PICKS = null;       // raid-consumables.json, or null when it didn't load
+    let PRICES = null;           // prices.json, or null when it didn't load
+    let consMode = 'raid';       // raid | explore
+    let consRole = '';           // '' = follow the character's spec
+    let consShown = 40;
+    const CONS_TIER = { core: ['Core', 'text-emerald-300 border-emerald-400/50'], situational: ['Situational', 'text-sky-300 border-sky-400/50'],
+      progression: ['Progression', 'text-fuchsia-300 border-fuchsia-400/50'] };
+    const CONS_TIER_ORDER = { core: 0, situational: 1, progression: 2 };
+
+    function loadConsumables() {
+      if (CONS !== 'idle') return;
+      CONS = 'loading';
+      Promise.allSettled(['consumables.json', 'consumables-60.json', 'raid-consumables.json', 'prices.json'].map(fetchData))
+        .then(([low, high, raid, prices]) => {
+          for (const f of [low, high]) if (f.status === 'fulfilled') for (const c of f.value.consumables || []) CONS_BY_ID.set(c.id, c);
+          const stampFrom = low.status === 'fulfilled' ? low.value : high.status === 'fulfilled' ? high.value : null;
+          CONS_META = stampFrom ? { client_build: stampFrom.client_build, generated: stampFrom.generated, only19: high.status !== 'fulfilled' } : null;
+          RAID_PICKS = raid.status === 'fulfilled' ? raid.value : null;
+          PRICES = prices.status === 'fulfilled' ? prices.value : null;
+          CONS = CONS_BY_ID.size ? 'done' : 'failed';
+          for (const [name, f] of [['level 20-60 consumables', high], ['raid picks', raid], ['AH prices', prices]])
+            if (f.status !== 'fulfilled') console.warn(`Consumables tab: ${name} did not load.`, f.reason);
+          fillConsFilters();
+          renderConsumables();
+        });
+    }
+
+    // The character's raid role: its spec's role, with damage split into caster, melee and Hunter.
+    function consRoleFor(cid) {
+      const ch = CHARACTERS[cid];
+      if (!ch) return 'melee';
+      const sp = specOf(ch.class, ch.spec);
+      if (sp && sp.id !== 'flag_carrier') {
+        if (sp.role === 'tank' || sp.role === 'healer') return sp.role;
+        if (ch.class === 'hunter') return 'ranged';
+        if (['mage', 'warlock'].includes(ch.class) || ['shadow', 'elemental', 'balance'].includes(sp.id)) return 'caster';
+        return 'melee';
+      }
+      return { priest: 'healer', mage: 'caster', warlock: 'caster', hunter: 'ranged' }[ch.class] || 'melee';
+    }
+    const consRoleNow = () => consRole || consRoleFor(state.char);
+
+    // Client text with the bits the game fills in at run time taken out: class-only clauses, feast icons, and
+    // amounts client data doesn't carry ("Restores $o1 health" becomes "Restores health").
+    function consText(c) {
+      return (c.use || []).map(u => String(u.text || u.name || '')
+        .replace(/\$\?[a-z]+\d+\[[^\]]*\]\[[^\]]*\]/gi, '')
+        .replace(/\$@spell(icon|name)\d+/g, '')
+        .replace(/ \$o\d+ (health|mana)/g, ' $1')
+        .replace(/\$\{[^}]*\}|\$[\/\w;]+/g, '(amount not in client data)')
+        .replace(/\s+/g, ' ').trim()).filter(Boolean).join(' ');
+    }
+
+    function goldText(cp) {
+      const g = Math.floor(cp / 10000), s = Math.floor(cp / 100) % 100, c = cp % 100;
+      return g ? `${g.toLocaleString()}g ${s}s` : s ? `${s}s ${c}c` : `${c}c`;
+    }
+    function daysAgo(isoDate) {
+      const d = Math.round((Date.now() - new Date(isoDate + 'T12:00:00').getTime()) / 86400000);
+      return d <= 0 ? 'today' : d === 1 ? 'yesterday' : `${d} days ago`;
+    }
+    const consPrice = id => (PRICES && PRICES.prices && PRICES.prices[String(id)]) || null;
+    function priceLine(id) {
+      if (!PRICES) return '<div class="text-[11px] text-slate-500" data-price="unloaded">AH price: prices did not load</div>';
+      const p = consPrice(id);
+      if (!p) return '<div class="text-[11px] text-slate-500" data-price="none">AH price: not seen in the last Auctionator scan</div>';
+      return `<div class="text-[11px] text-slate-400" data-price="${p.m}">AH <span class="text-wowgold font-semibold">${goldText(p.m)}</span>${p.seen ? ` · seen ${daysAgo(p.seen)}` : ''}${p.n != null ? ` · ${p.n.toLocaleString()} up` : ''}</div>`;
+    }
+
+    function fillConsFilters() {
+      const role = document.getElementById('cons-role'), sub = document.getElementById('cons-sub');
+      const roles = (RAID_PICKS && RAID_PICKS.roles) || [];
+      role.innerHTML = roles.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join('');
+      const subs = [...new Set([...CONS_BY_ID.values()].map(c => c.sub))].sort();
+      sub.innerHTML = '<option value="">Any type</option>' + subs.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    }
+
+    function setConsMode(m) { consMode = m === 'explore' ? 'explore' : 'raid'; consShown = 40; renderConsumables(); }
+    function setConsRole(r) { consRole = r; renderConsumables(); }
+
+    function consRow(c, pick, lvl) {
+      const tier = pick && CONS_TIER[pick.tier];
+      const tooHigh = lvl != null && c.req > lvl;
+      return `<li class="py-2.5 flex gap-3 items-start" data-cons="${c.id}">
+          ${itemIcon(c, 36)}
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="font-bold q-${esc(c.quality)}">${esc(c.name)}</span>
+              ${tier ? `<span class="chip ${tier[1]}" data-tier="${esc(pick.tier)}">${tier[0]}</span>` : ''}
+              ${tooHigh ? `<span class="chip text-amber-300 border-amber-400/50" data-too-high>Needs level ${c.req}</span>` : ''}
+              <span class="text-[10px] text-slate-400">Req ${c.req || 1} · ${esc(c.sub)}${c.bind && c.bind !== 'no bind' ? ' · ' + esc(c.bind) : ''}</span>
+            </div>
+            <div class="text-[11px] text-slate-300">${esc(consText(c))}</div>
+            ${pick ? `<div class="text-[11px] text-amber-100/80 italic" data-why>${esc(pick.why)}</div>` : ''}
+            ${priceLine(c.id)}
+          </div>
+          <a href="https://www.wowhead.com/forever/item=${c.id}" target="_blank" rel="noopener noreferrer" aria-label="${esc(c.name)} on Wowhead"
+            class="cons-wh hidden sm:inline-flex items-center justify-center shrink-0 text-[11px] text-slate-500 hover:text-wowgold px-1 py-1">Wowhead ↗</a>
+        </li>`;
+    }
+
+    function renderConsumables() {
+      if (state.view !== 'consumables') return;
+      const listEl = document.getElementById('cons-list');
+      if (!listEl) return;
+      loadConsumables();
+      for (const m of ['raid', 'explore']) document.getElementById('cons-mode-' + m).setAttribute('aria-pressed', String(consMode === m));
+      document.getElementById('cons-raid-controls').classList.toggle('hidden', consMode !== 'raid');
+      document.getElementById('cons-explore-controls').classList.toggle('hidden', consMode !== 'explore');
+      const cid = state.char, ch = CHARACTERS[cid], lvl = ch ? planLevel(cid) : null;
+      document.getElementById('cons-title').textContent = ch ? `Consumables · ${charName(cid)}` : 'Consumables';
+      const stamp = document.getElementById('cons-stamp');
+      if (CONS === 'idle' || CONS === 'loading') { stamp.textContent = 'Loading consumable data…'; listEl.innerHTML = ''; return; }
+      if (CONS === 'failed') { stamp.textContent = 'Consumable data did not load. Reload the page to try again.'; listEl.innerHTML = ''; return; }
+      stamp.textContent = `Effects from the game's own data (client ${CONS_META.client_build}${CONS_META.only19 ? ', up to level 19 only: the level 20-60 file did not load' : ''}). `
+        + (PRICES ? `AH prices from Auctionator scans, newest ${PRICES.scanned ? daysAgo(PRICES.scanned) + ' (' + PRICES.scanned + ')' : 'unknown'}: only as fresh as the last scan.`
+          : 'AH prices did not load.');
+
+      if (consMode === 'raid') {
+        const sum = document.getElementById('cons-summary');
+        if (!RAID_PICKS) { sum.textContent = ''; listEl.innerHTML = '<div class="panel p-4 text-xs text-slate-400" data-raid-failed>The raid picks did not load. Explore all still works.</div>'; return; }
+        const role = consRoleNow(), roleSel = document.getElementById('cons-role');
+        if (roleSel.value !== role) roleSel.value = role;
+        const picks = RAID_PICKS.picks.filter(p => p.roles.includes(role) && CONS_BY_ID.has(p.id));
+        const core = picks.filter(p => p.tier === 'core'), priced = core.filter(p => consPrice(p.id));
+        const total = priced.reduce((s, p) => s + consPrice(p.id).m, 0);
+        const roleName = (RAID_PICKS.roles.find(r => r.id === role) || {}).name || role;
+        sum.innerHTML = `${core.length} core picks for ${esc(roleName)}${PRICES && priced.length ? `: one of each is about <span class="text-wowgold font-semibold" data-core-total>${goldText(total)}</span> at the last scan${priced.length < core.length ? ` (${core.length - priced.length} not seen on the AH)` : ''}` : ''}.
+          <span class="text-slate-500">Which ones raiders bring is ${esc(RAID_PICKS.label || 'rough')}: Classic habit, not checked on Forever, and its raids are new.</span>`;
+        listEl.innerHTML = RAID_PICKS.categories.map(cat => {
+          const rows = picks.filter(p => p.category === cat.id).sort((a, b) => CONS_TIER_ORDER[a.tier] - CONS_TIER_ORDER[b.tier]);
+          if (!rows.length) return '';
+          return `<div class="panel p-4" data-cons-cat="${esc(cat.id)}">
+              <h3 class="font-serif font-bold text-amber-100">${esc(cat.name)}</h3>
+              <ul class="divide-y divide-slate-800/70">${rows.map(p => consRow(CONS_BY_ID.get(p.id), p, lvl)).join('')}</ul>
+            </div>`;
+        }).join('') || '<div class="panel p-4 text-xs text-slate-400">No picks for this role.</div>';
+        return;
+      }
+
+      // Explore all: every consumable in client data, filtered and sorted; raid picks keep their tier chip.
+      const q = (document.getElementById('cons-q').value || '').trim().toLowerCase();
+      const sub = document.getElementById('cons-sub').value;
+      const upTo = document.getElementById('cons-level').value === 'mine' && lvl != null ? lvl : null;
+      const pricedOnly = document.getElementById('cons-priced').checked;
+      const sort = document.getElementById('cons-sort').value;
+      const pickBy = new Map(((RAID_PICKS && RAID_PICKS.picks) || []).map(p => [p.id, p]));
+      const pr = c => (consPrice(c.id) || {}).m;
+      const list = [...CONS_BY_ID.values()].filter(c =>
+        (!q || c.name.toLowerCase().includes(q) || consText(c).toLowerCase().includes(q)) &&
+        (!sub || c.sub === sub) && (upTo == null || (c.req || 0) <= upTo) && (!pricedOnly || pr(c) != null));
+      const noPrice = (a, b) => (pr(a) == null) - (pr(b) == null);
+      list.sort({
+        req: (a, b) => (b.req || 0) - (a.req || 0) || a.name.localeCompare(b.name),
+        cheap: (a, b) => noPrice(a, b) || (pr(a) || 0) - (pr(b) || 0) || a.name.localeCompare(b.name),
+        dear: (a, b) => noPrice(a, b) || (pr(b) || 0) - (pr(a) || 0) || a.name.localeCompare(b.name),
+        name: (a, b) => a.name.localeCompare(b.name),
+      }[sort] || ((a, b) => 0));
+      document.getElementById('cons-count').textContent = `${list.length.toLocaleString()} consumables${upTo != null ? ` up to level ${upTo}` : ''}`;
+      listEl.innerHTML = list.length
+        ? `<div class="panel px-4 py-1"><ul class="divide-y divide-slate-800/70" id="cons-explore-list">${list.slice(0, consShown).map(c => consRow(c, pickBy.get(c.id), lvl)).join('')}</ul>
+            ${list.length > consShown ? `<div class="py-3"><button type="button" onclick="consShown += 60; renderConsumables()" class="w-full py-2 rounded-lg text-xs font-semibold border border-wowborder text-slate-300 hover:border-wowgold">Show more (${(list.length - consShown).toLocaleString()} left)</button></div>` : ''}</div>`
+        : '<div class="panel p-6 text-center text-xs text-slate-400">No consumables match. Try fewer filters.</div>';
+    }
+
     /* ---- Item panel: full stats plus "Equip on", "Acquired" and a Wowhead link ---- */
     function openItemPanel(id) {
       const item = getItem(id);
@@ -5221,6 +5450,7 @@
       renderDungeonRunner();
       renderChecklist();
       renderCrafting();
+      renderConsumables();
       renderItems();
     }
 

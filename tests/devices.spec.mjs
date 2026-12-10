@@ -4,8 +4,9 @@
 import { test, expect } from '@playwright/test';
 import { openPlanner, SCENARIOS } from './helpers.mjs';
 
-const TABS = ['home', 'paperdoll', 'dungeon', 'checklist', 'crafting', 'items'];
-const WITH_ITEM_STATS = TABS.filter(t => t !== 'home');
+const TABS = ['home', 'paperdoll', 'dungeon', 'checklist', 'crafting', 'consumables', 'items'];
+// Consumables (P-87) print each effect in the row itself, so there is no stats button to tap.
+const WITH_ITEM_STATS = TABS.filter(t => t !== 'home' && t !== 'consumables');
 
 // Signed-in member who owns the priest and has looted one item (so the obtained badge shows).
 const scenario = () => {
@@ -21,6 +22,7 @@ async function openTab(page, tab) {
   await expect(page.locator(`#view-${tab}`)).toBeVisible();
   // Crafting draws its lists only once items and recipes load (P-79); check the drawn tab, not the loading line.
   if (tab === 'crafting') await page.locator('#craft-make-list li').first().waitFor();
+  if (tab === 'consumables') await page.locator('[data-cons]').first().waitFor();
 }
 
 for (const tab of TABS) {

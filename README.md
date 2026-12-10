@@ -19,7 +19,7 @@ notes, and the two spell buffs (camp chair, Fortitude).
 
 - **Header:** search (press `/`) over characters, items and dungeons; the character switcher (every build in the
   group, plus New character); Group; the account menu (sync time, export, sign out). Tabs: Home, Gear, Dungeons,
-  Checklist, Items.
+  Checklist, Crafting, Consumables, Items.
 - **Home:** your characters and the group's as cards (class icon, level, race and class, role, slots filled,
   looted count), a New character card, and how the site works.
 - **New character:** name, faction, race, class, level, role, and a spec and off-spec (optional). Any member can
@@ -61,6 +61,15 @@ notes, and the two spell buffs (camp chair, Fortitude).
   before this list (draft ids such as `stam9`) map to their client enchant; the two the game's data doesn't have
   (neck +4 Stamina, chest +100 Health) show as an old pick that counts nothing. Whether a twink can get an
   enchant's source (Zandalar signets, Argent Dawn mantles) is not checked.
+- **Consumables** (WoW P-87; `consumables.json`, `consumables-60.json`, `raid-consumables.json`, `prices.json`, all
+  loaded the first time the tab opens). **Raid picks:** common raid consumables for a role (tank, healer, caster,
+  melee, Hunter; the default follows the character's spec), grouped as flasks, elixirs, potions, protection potions,
+  food, oils and stones, each tagged Core, Situational or Progression with a one-line why, and a line adding up one
+  of each Core pick at the last scanned price. Which ones raiders bring is ours and rough (`data/raid-consumables.json`:
+  Classic habit, not checked on Forever); the effects are the client's text. **Explore all:** every consumable in
+  client data, searchable by name or effect, by type, up to the character's level or any level, sorted by level or
+  AH price. **Under every item:** the AH price from the owner's Auctionator scans with how old it is and how many were
+  up, or "not seen in the last Auctionator scan". A pick above the character's level says "Needs level N".
 - **Dungeons** (`dungeons.json`): Group Finder level bands, boss names and faction limits from the client. A
   client dungeon with no draft entry (Hall of Thanes, Ruins of Lordaeron) gets its own page; items whose
   fact-overlay source names a dungeon appear there under "Drops with a checked source".
@@ -75,7 +84,9 @@ notes, and the two spell buffs (camp chair, Fortitude).
 ## Item data
 
 Generated JSON in **`docs/data/`** (served by Pages at `https://tuesdaylabs.github.io/twink-planner/data/<file>`):
-`items.json`, `items-60.json` (required level 20-60), `enchants.json`, `consumables.json`, `recipes.json`,
+`items.json`, `items-60.json` (required level 20-60), `enchants.json`, `consumables.json`, `consumables-60.json`
+(required level 20-60, plus tradeable stones, oils, healthstones and feasts), `raid-consumables.json` (the hand list
+in `data/`, copied after every id and name is checked against client data), `recipes.json`,
 `dungeons.json`, `bands.json` (every Group Finder band at every level: dungeons, raids, battleground brackets,
 zones; not read by the page yet), `specs.json` (copied from the hand-written `data/specs.json` after its stat keys are checked) and
 `manifest.json`. Every file carries `client_build` and `generated`. They are written by `scripts/build-inventory.py` in the WoW research repo
@@ -83,6 +94,12 @@ from local client data, never by hand; field meanings, labels, how to rebuild an
 `data/README.md`. Drops, quests, vendors and weapon damage are not client data and arrive later through the fact
 overlay (`data/facts.jsonl`). The page loads each file on its own: one that fails leaves its part of the page on
 the hand-typed draft, labelled "draft". `hotfixes.json` isn't read yet (P-39).
+
+**`prices.json`** (P-87) is the one data file not from client data: `scripts/build-prices.py` in the WoW repo reads
+Auctionator's SavedVariables on the owner's PC (read only) and writes the last minimum buyout, the day seen and the
+count up for consumables only, with no realm, account or character name. It is as fresh as the last scan: to
+refresh, do a full scan with Auctionator at the AH, `/reload` or log out (Auctionator writes its file then), run
+`py -I scripts/build-prices.py` from the WoW repo, and push.
 
 ## How it fits together
 
