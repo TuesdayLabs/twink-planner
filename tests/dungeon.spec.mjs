@@ -16,7 +16,7 @@ test('one character: picks from this dungeon only, with their boss and an acquir
   await expect(picks).toContainText('Cruel Barb');
   await expect(rows.filter({ hasText: 'Blackened Defias Armor' })).toContainText('From: Edwin VanCleef & Trash');
   await expect(picks).not.toContainText('Direhammer Leggings');   // picked, but it drops in Hall of Thanes (P-69)
-  await expect(picks).not.toContainText("Silverlaine's Family Seal");   // picked, but from Shadowfang Keep
+  await expect(picks).not.toContainText('Seal of Sylvanas');   // picked, but from Shadowfang Keep
 
   const dmPill = page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ });
   await expect(dmPill.getByTestId('pill-need')).toHaveText('3');
