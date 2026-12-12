@@ -161,6 +161,38 @@ test('a plan saved with two rewards from one quest is flagged on the dungeon pag
   await expect(clash.first()).toContainText('Only one of these: Blackfathom Villainy');
 });
 
+test('Blackfathom Villainy: all four rewards on the card, Arctic Buckler sourced and pickable, no leather legs for the priest (WoW P-94)', async ({ page }) => {
+  const { errors } = await openPlanner(page, SCENARIOS.member);
+  const facts = await page.evaluate(() => {
+    const key = itemKey(getItem('7002')), b = getItem(key), g = getItem('gravestone_scepter');
+    return {
+      key, obtainable: reachableFor(b, 'warrior', 19), source: b.sourceDetail, xp: b.xpRisk,
+      card: DUNGEONS.bfd.bosses[0].items, priestLegs: DEFAULT_EQUIPPED.priest.legs,
+      priestWearsLeggings: canWear(getItem('dark_ritual_leggings'), 'priest', 'legs', 19),
+      scepterHeal: g.stats.heal || 0, scepterSp: g.stats.sp || 0,
+      gaze: !!ITEMS.gaze_dreamer_pants, alias: bossNameMatch('Geilhast', 'Gelihast'),
+    };
+  });
+  expect(facts.key).toBe('arctic_buckler');   // client item 7002 resolves to the pick, not a bare client item
+  expect(facts.obtainable).toBe(true);             // A10 no longer hides it from a level-19 warrior
+  expect(facts.source).toContain('Blackfathom Villainy');
+  expect(facts.xp).toBe('high');
+  expect(facts.card).toEqual(['gravestone_scepter', 'arctic_buckler', 'dark_ritual_leggings', 'cultists_armguards']);
+  expect(facts.priestLegs).not.toBe('dark_ritual_leggings');
+  expect(facts.priestWearsLeggings).toBe(false);   // Leather in client data
+  expect(facts.scepterHeal).toBe(0);               // tooltip: +3 Spirit, +6 Shadow damage only
+  expect(facts.scepterSp).toBe(0);
+  expect(facts.gaze).toBe(false);                  // requires level 23: retired
+  expect(facts.alias).toBe(true);
+
+  // On the page: the warrior sees the buckler on the Blackfathom card with its XP warning.
+  await pickCharacter(page, 'warrior');
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Blackfathom/ }).click();
+  await expect(page.getByTestId('boss-drops')).toContainText('Arctic Buckler');
+  expect(errors).toEqual([]);
+});
+
 test('side column: picking a drop puts it in the plan (replacing the slot), picking again removes it', async ({ page }) => {
   await openPlanner(page, SCENARIOS.member);
   await pickCharacter(page, 'warrior');

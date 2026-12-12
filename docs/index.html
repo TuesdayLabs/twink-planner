@@ -1277,13 +1277,13 @@
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       cultists_armguards: {
-        id: 'cultists_armguards', name: 'Cultist\'s Armguards', quality: 'rare', ilvl: 24, slot: 'wrist', armorType: 'Mail',
-        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
-        stats: { armor: 92, stam: 6, str: 3 },
+        id: 'cultists_armguards', name: 'Cultist\'s Armguards', quality: 'rare', ilvl: 29, slot: 'wrist', armorType: 'Leather',
+        binding: 'Bind on Pickup', reqLevel: 0, classes: ['warrior'],
+        stats: { armor: 44, stam: 7, ap: 10 },
         // Was "Shadowfang Keep drop" until 2026-12-06: a Blackfathom Villainy reward choice per ForeverDungeonJournal
-        // (WoW P-73).
+        // (WoW P-73). Stats were Mail +Str until 2026-12-12; client data 71346 has Leather +7 Sta +10 AP (WoW P-94).
         sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy (reward choice)',
-        xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest (about 3,300 XP). One reward per character: this, Gravestone Scepter, Dark Ritual Leggings or Arctic Buckler.'
+        xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest, from level 18 (about 7,850 XP). One reward per character: this, Gravestone Scepter, Dark Ritual Leggings or Arctic Buckler.'
       },
 
       // HANDS
@@ -1334,20 +1334,22 @@
 
       // LEGS
       dark_ritual_leggings: {
-        id: 'dark_ritual_leggings', name: 'Dark Ritual Leggings', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
-        stats: { armor: 41, stam: 8, int: 6, heal: 13, sp: 5 },
+        id: 'dark_ritual_leggings', name: 'Dark Ritual Leggings', quality: 'rare', ilvl: 29, slot: 'legs', armorType: 'Leather',
+        binding: 'Bind on Pickup', reqLevel: 0, classes: ['warrior'],
+        stats: { armor: 88, stam: 9, heal: 14, sp: 14 },
         // Was "The Deadmines — Rhahk'Zor" until 2026-12-06: ForeverDungeonJournal and GearQuestForever (fan addons,
         // read locally) both list it as a Blackfathom Villainy reward choice; no Deadmines table has it (WoW P-73).
         sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy (reward choice)',
-        xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest (about 3,300 XP). One reward per character: this, Gravestone Scepter, Cultist\'s Armguards or Arctic Buckler.'
+        xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest, from level 18 (about 7,850 XP). One reward per character: this, Gravestone Scepter, Cultist\'s Armguards or Arctic Buckler.'
       },
       gaze_dreamer_pants: {
-        id: 'gaze_dreamer_pants', name: 'Gaze Dreamer Pants', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Cloth',
-        binding: 'Bind on Equip', reqLevel: 19, classes: ['priest'],
-        stats: { armor: 39, stam: 5, int: 6, spi: 6 },
-        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'World Drop / Auction House',
-        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
+        id: 'gaze_dreamer_pants', name: 'Gaze Dreamer Pants', quality: 'rare', ilvl: 28, slot: 'legs', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 23, classes: ['priest'],
+        stats: { spi: 9, heal: 12, sp: 12 },
+        // Was a BoE world drop, level 19, until 2026-12-12: client data 71346 has BoP, level 23; ForeverDungeonJournal
+        // has it from Twilight Lord Kelris (WoW P-94). Retired below: a 19 can't wear it.
+        sourceType: 'Dungeon', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps — Twilight Lord Kelris',
+        xpRisk: 'high', xpNote: 'Requires level 23.'
       },
       direhammer_leggings: {
         id: 'direhammer_leggings', name: 'Direhammer Leggings', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Mail',
@@ -1355,6 +1357,8 @@
         stats: { armor: 175, stam: 10, str: 6 },
         sourceType: 'Dungeon', dungeonId: 'hot', sourceDetail: 'Hall of Thanes — Durgen Dirgehammer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
+        // Was a Cloth priest pick (and the priest's default legs) until 2026-12-12: client data 71346 has Leather,
+        // +14 spell power, +9 Sta, so a priest can't wear it (WoW P-94).
       },
 
       // FEET
@@ -1512,11 +1516,22 @@
         xpRisk: 'safe', xpNote: 'Zero XP risk.'
       },
       gravestone_scepter: {
-        id: 'gravestone_scepter', name: 'Gravestone Scepter', quality: 'rare', ilvl: 23, slot: 'ranged', armorType: 'Wand',
-        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
-        stats: { sp: 5, heal: 5 }, equipText: '29.0 DPS Shadow Wand',
-        sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy',
-        xpRisk: 'high', xpNote: 'HIGH XP RISK! Only do at Level 18 if budgeted. One reward per character: this, Dark Ritual Leggings, Cultist\'s Armguards or Arctic Buckler.'
+        id: 'gravestone_scepter', name: 'Gravestone Scepter', quality: 'rare', ilvl: 29, slot: 'ranged', armorType: 'Wand',
+        binding: 'Bind on Pickup', reqLevel: 0, classes: ['priest'],
+        // Had +5 healing and +5 spell power until 2026-12-12, which A3 added on top of client data: the Wowhead tooltip
+        // has +3 Spirit and Equip +6 Shadow damage only, no healing (WoW P-94).
+        stats: { spi: 3 }, equipText: '29.0 DPS Shadow Wand; Equip: +6 Shadow damage',
+        sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy (reward choice)',
+        xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest, from level 18 (about 7,850 XP). One reward per character: this, Dark Ritual Leggings, Cultist\'s Armguards or Arctic Buckler.'
+      },
+      // WoW P-94 (2026-12-12): the fourth Blackfathom Villainy reward had no pick, so the page called it "Not in our
+      // data yet" and A10 hid it from a twink's slot picker. Stats: client data 71346 and the Wowhead tooltip (13 block).
+      arctic_buckler: {
+        id: 'arctic_buckler', name: 'Arctic Buckler', quality: 'rare', ilvl: 29, slot: 'offhand', armorType: 'Shield',
+        binding: 'Bind on Pickup', reqLevel: 0, classes: ['warrior'],
+        stats: { armor: 642, stam: 8, spi: 3, frost_res: 5 },
+        sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy (reward choice)',
+        xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest, from level 18 (about 7,850 XP). One reward per character: this, Gravestone Scepter, Dark Ritual Leggings or Cultist\'s Armguards.'
       },
       outriders_bow: {
         id: 'outriders_bow', name: 'Outrider\'s Bow', quality: 'rare', ilvl: 23, slot: 'ranged', armorType: 'Bow',
@@ -1589,9 +1604,9 @@
       },
       bfd: {
         id: 'bfd', name: 'Blackfathom Deeps', bracket: '24–32', minCarry: 'Level 45+', carryUnconfirmed: true, priority: 'HIGH XP RISK',
-        protocol: 'Most boss drops require Level 20–24. Blackfathom Villainy (level 27 quest, from 18) gives ONE reward per character: Gravestone Scepter, Dark Ritual Leggings, Cultist\'s Armguards or Arctic Buckler. Budget its XP.',
+        protocol: 'Every boss and trash drop requires Level 20–26. Blackfathom Villainy (level 27 quest, from 18, about 7,850 XP) gives ONE reward per character: Gravestone Scepter, Dark Ritual Leggings, Cultist\'s Armguards or Arctic Buckler. Budget its XP.',
         bosses: [
-          { name: 'Quest: Blackfathom Villainy (High XP! Pick one)', items: ['gravestone_scepter', 'dark_ritual_leggings', 'cultists_armguards'] }
+          { name: 'Quest: Blackfathom Villainy (High XP! Pick one)', items: ['gravestone_scepter', 'arctic_buckler', 'dark_ritual_leggings', 'cultists_armguards'] }
         ]
       },
       pvp_prof: {
@@ -1610,7 +1625,7 @@
         head: 'lucky_fishing_hat', neck: 'scouts_medallion', shoulder: 'double_stitched_woolen',
         back: 'battle_healers_cloak', chest: 'pristine_vestments', shirt: 'white_swashbucklers_shirt',
         tabard: 'warsong_battle_tabard', wrist: 'mindthrust_bracers',
-        hands: 'pristine_gloves', waist: 'pristine_sash', legs: 'dark_ritual_leggings',
+        hands: 'pristine_gloves', waist: 'pristine_sash', legs: '273289',   // Ogre Loincloth (client id); WoW P-94
         feet: 'nat_pagles_boots', finger1: 'advisors_ring', finger2: 'lavishly_jeweled_ring',
         trinket1: '', trinket2: 'minor_recombobulator',
         mainhand: 'living_root', offhand: '', ranged: 'greater_magic_wand'
@@ -1670,6 +1685,7 @@
     /* ---------------- The game's own item data (docs/data/items.json, generated from the client) ----------------
        Loaded once at start. Each hand-typed pick above is matched to its client item by name: client data
        wins for stats, quality, item level and required level (data/README.md "Labels"); a healing or spell
+      'gaze_dreamer_pants',      // requires level 23 (client data 71346; WoW P-94)
        power line client data lacks keeps the draft's number (A3: those "Equip:" lines are often missing).
        A pick with no client match keeps its draft values and is marked unverified. */
     let INV = null;          // Map: item id (string) -> normalized client item
@@ -1925,7 +1941,8 @@
     // Boss names: one matches another when either starts the other at a word break ("Verdan" = "Verdan the
     // Everliving"; "Sneed" is not "Sneed's Shredder"). Aliases: the game's data name -> the name fan sources use
     // (WoW P-73: Hall of Thanes' second boss is Infurnus in client data, Magmatus in FDJ and on method.gg).
-    const BOSS_ALIASES = { infurnus: 'magmatus' };
+    // Blackfathom Deeps' third boss is "Geilhast" in client data (DungeonEncounter 2914), "Gelihast" in FDJ (WoW P-94).
+    const BOSS_ALIASES = { infurnus: 'magmatus', geilhast: 'gelihast' };
 
     // Quest reward choices: a character gets ONE item from each, so the controls offer only one (owner
     // 2026-12-07, WoW P-73 (7)). Client item ids, from ForeverDungeonJournal 3.0.1 (a fan addon read locally),
