@@ -18,6 +18,8 @@ declare
   c constant uuid := '00000000-0000-4000-8000-0000000000c3';
   d constant uuid := '00000000-0000-4000-8000-0000000000d4';
   nfail int; ntotal int; detail text;
+  tok text; tok2 text;
+  pcp constant text := 'PCP1:0000abcd:eyJ4IjoxfQ==';
 begin
   -- Test harness (rolled back with everything else) ----------------------------
   create schema rls_test;
@@ -174,6 +176,47 @@ begin
   -- Server-side stamp beat the faked updated_by ---------------------------------
   perform rls_test.act_as(null); reset role;
   perform rls_test.chk('stamp records the real editor', format($$select count(*) from public.slots where char_id = 'rls-a' and slot = 'head' and updated_by = %L$$, a), 'count=1');
+
+  -- Addon sync (section 9): a token reads one member's string, nothing else ---------
+  perform rls_test.act_as(null);
+  perform rls_test.chk('anon reads addon_sync',      'select count(*) from public.addon_sync', 'err=42501');
+  perform rls_test.chk('anon links a sync',          'select count(*) from (select public.addon_sync_link()) s', 'err=42501');
+  perform rls_test.act_as(d);
+  perform rls_test.chk('outsider links a sync',      'select count(*) from (select public.addon_sync_link()) s', 'err=42501');
+  perform rls_test.act_as(c);
+  perform rls_test.chk('member reads addon_sync',    'select count(*) from public.addon_sync', 'err=42501');
+  perform rls_test.chk('unlinked member uploads',    format('select count(*) from (select 1 where public.addon_sync_put(%L, now())) s', pcp), 'count=0');
+  tok := public.addon_sync_link();
+  perform rls_test.chk('member is linked',           'select count(*) from public.addon_sync_status()', 'count=1');
+  perform rls_test.chk('member uploads',             format('select count(*) from (select 1 where public.addon_sync_put(%L, now())) s', pcp), 'count=1');
+  perform rls_test.chk('older copy loses',           format($$select count(*) from (select 1 where public.addon_sync_put(%L, now() - interval '1 hour')) s$$, pcp), 'count=0');
+  perform rls_test.chk('upload that is not PCP1',    $$select count(*) from (select public.addon_sync_put('return os.exit()', now() + interval '1 hour')) s$$, 'err=23514');
+  perform rls_test.chk('upload with a quote in it',  $$select count(*) from (select public.addon_sync_put('PCP1:0000abcd:"]] os.exit() --', now() + interval '1 hour')) s$$, 'err=23514');
+  perform rls_test.act_as(b);
+  perform rls_test.chk('other member status',        'select count(*) from public.addon_sync_status()', 'count=0');
+  perform rls_test.chk('other member uploads',       format('select count(*) from (select 1 where public.addon_sync_put(%L, now())) s', pcp), 'count=0');
+  perform rls_test.act_as(null);
+  perform rls_test.chk('anon fetches with the token', format('select count(*) from public.addon_sync_get(%L) where payload = %L', tok, pcp), 'count=1');
+  perform rls_test.chk('anon fetches, wrong token',  format('select count(*) from public.addon_sync_get(%L)', 'pcs_' || repeat('0', 64)), 'count=0');
+  perform rls_test.chk('anon fetches, malformed',    $$select count(*) from public.addon_sync_get('pcs_x'' or true --')$$, 'count=0');
+  perform rls_test.chk('anon fetches, null',         'select count(*) from public.addon_sync_get(null)', 'count=0');
+  perform rls_test.act_as(c);
+  tok2 := public.addon_sync_link();
+  perform rls_test.act_as(null);
+  perform rls_test.chk('replaced token stops',       format('select count(*) from public.addon_sync_get(%L)', tok), 'count=0');
+  perform rls_test.chk('new token reads',            format('select count(*) from public.addon_sync_get(%L)', tok2), 'count=1');
+  perform rls_test.act_as(c);
+  perform public.addon_sync_unlink();
+  perform rls_test.act_as(null);
+  perform rls_test.chk('unlinked token stops',       format('select count(*) from public.addon_sync_get(%L)', tok2), 'count=0');
+  perform rls_test.act_as(c);
+  tok := public.addon_sync_link();
+  perform rls_test.act_as(a);
+  perform rls_test.chk('admin removes C',            format('select count(*) from (select public.remove_member(%L)) s', c), 'count=1');
+  perform rls_test.act_as(null);
+  perform rls_test.chk('removed member token stops', format('select count(*) from public.addon_sync_get(%L)', tok), 'count=0');
+  reset role;
+  perform rls_test.chk('removed member row is gone', format('select count(*) from public.addon_sync where user_id = %L', c), 'count=0');
 
   -- Removing A from members ends A's access, even to A's own build --------------
   delete from public.members where user_id = a;

@@ -8,7 +8,9 @@
 -- Only users listed in public.members can read planner data. Every member reads
 -- every build; a build is edited only by its owner and the co-editors the owner
 -- adds (public.build_editors). The publishable key in the web page is not a
--- secret; without a member login it reaches nothing. anon gets no grants at all.
+-- secret; without a member login it reaches nothing. anon gets no grants, except
+-- one function: addon_sync_get(token) in section 9, which returns only the addon
+-- string of the member whose sync token it is, and nothing without a valid token.
 
 -- 1. Allowlist ------------------------------------------------------------
 create table if not exists public.members (
@@ -389,3 +391,112 @@ insert into public.characters (id, name, class, race, profile, level, owner_id) 
   ('priest',  'Pastor Bedtime', 'priest',  'undead', 'stamina-heavy healer', 18, null),
   ('warrior', 'Tauren Warrior', 'warrior', 'tauren', 'stamina flag carrier', 19, null)
 on conflict (id) do nothing;
+
+-- 9. Addon sync (WoW repo P-100, 2026-12-12) ---------------------------------
+-- The page uploads the same string "Copy for the addon" makes (PCP1:...); a script on the member's own PC
+-- fetches it with a sync token and writes it where the PlannerCompanion addon reads it at /reload. The token is
+-- not a login: it reads that one string and nothing else, and dies with the membership (on delete cascade).
+-- Only its SHA-256 is stored; the page shows the token once. No policies and no table grants: only these
+-- functions touch the table.
+create table if not exists public.addon_sync (
+  user_id     uuid primary key references public.members (user_id) on delete cascade,
+  token_hash  bytea not null unique,
+  token_made  timestamptz not null default now(),
+  token_used  timestamptz,
+  payload     text check (char_length(payload) <= 2000000
+                          and payload ~ '^PCP1:[0-9a-f]{8}:[A-Za-z0-9+/]+={0,2}$'),
+  exported_at timestamptz,
+  updated_at  timestamptz
+);
+alter table public.addon_sync enable row level security;
+revoke all on public.addon_sync from anon, authenticated;
+
+-- A new token for the caller, replacing any old one (the old one stops working). 'pcs_' + 64 hex characters from
+-- two gen_random_uuid() calls (pg_strong_random), so 244 random bits.
+create or replace function public.addon_sync_link()
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare tok text;
+begin
+  if not public.is_member() then
+    raise exception 'members only' using errcode = '42501';
+  end if;
+  tok := 'pcs_' || replace(pg_catalog.gen_random_uuid()::text, '-', '') || replace(pg_catalog.gen_random_uuid()::text, '-', '');
+  insert into public.addon_sync (user_id, token_hash, token_made)
+    values (auth.uid(), pg_catalog.sha256(convert_to(tok, 'UTF8')), now())
+    on conflict (user_id) do update set token_hash = excluded.token_hash, token_made = excluded.token_made, token_used = null;
+  return tok;
+end $$;
+
+-- Unlink: the token and the uploaded string both go.
+create or replace function public.addon_sync_unlink()
+returns void
+language sql
+volatile
+security definer
+set search_path = ''
+as $$
+  delete from public.addon_sync s where s.user_id = auth.uid();
+$$;
+
+-- For the page: is this member linked, when was the token made and last used, when was the string last uploaded.
+create or replace function public.addon_sync_status()
+returns table (token_made timestamptz, token_used timestamptz, exported_at timestamptz, updated_at timestamptz)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select s.token_made, s.token_used, s.exported_at, s.updated_at
+    from public.addon_sync s where s.user_id = auth.uid() and public.is_member();
+$$;
+
+-- The page's upload. True when stored; false when the caller has not linked a sync (nothing is kept for members
+-- who don't use it) or when a newer copy is already stored (two open tabs). The check constraint rejects
+-- anything that isn't a PCP1 string.
+create or replace function public.addon_sync_put(p_payload text, p_exported timestamptz)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_member() then
+    raise exception 'members only' using errcode = '42501';
+  end if;
+  update public.addon_sync s
+     set payload = p_payload, exported_at = p_exported, updated_at = now()
+   where s.user_id = auth.uid() and (s.exported_at is null or p_exported >= s.exported_at);
+  return found;
+end $$;
+
+-- The sync script's read, callable without a login. Nothing comes back for a wrong, malformed or revoked token,
+-- or once the token's owner is no longer a member. Records when the token was last used.
+create or replace function public.addon_sync_get(p_token text)
+returns table (payload text, exported_at timestamptz, updated_at timestamptz)
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  if p_token is null or p_token !~ '^pcs_[0-9a-f]{64}$' then
+    return;
+  end if;
+  return query
+    update public.addon_sync s set token_used = now()
+     where s.token_hash = pg_catalog.sha256(convert_to(p_token, 'UTF8'))
+       and exists (select 1 from public.members m where m.user_id = s.user_id)
+    returning s.payload, s.exported_at, s.updated_at;
+end $$;
+
+revoke execute on function public.addon_sync_link(), public.addon_sync_unlink(), public.addon_sync_status(),
+  public.addon_sync_put(text, timestamptz), public.addon_sync_get(text) from public, anon, authenticated;
+grant execute on function public.addon_sync_link(), public.addon_sync_unlink(), public.addon_sync_status(),
+  public.addon_sync_put(text, timestamptz) to authenticated;
+grant execute on function public.addon_sync_get(text) to anon, authenticated;
