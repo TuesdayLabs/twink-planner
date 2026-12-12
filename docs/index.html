@@ -11,6 +11,7 @@
     }
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="fishing.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -380,6 +381,7 @@
         <button id="tab-checklist" type="button" onclick="switchView('checklist')" class="nav-tab">Checklist</button>
         <button id="tab-crafting" type="button" onclick="switchView('crafting')" class="nav-tab">Crafting</button>
         <button id="tab-consumables" type="button" onclick="switchView('consumables')" class="nav-tab">Consumables</button>
+        <button id="tab-fishing" type="button" onclick="switchView('fishing')" class="nav-tab">Fishing</button>
         <button id="tab-items" type="button" onclick="switchView('items')" class="nav-tab">Items</button>
       </nav>
     </div>
@@ -712,6 +714,9 @@
       </div>
       <div id="cons-list" class="space-y-4"></div>
     </section>
+
+    <!-- FISHING (WoW P-95): the Stranglethorn Fishing Extravaganza for a twink; rendered by fishing.js -->
+    <section id="view-fishing" class="hidden space-y-4"><div id="fish-root" class="space-y-4"></div></section>
 
     <!-- =====================================================================
          ITEMS: every wearable item from the game's own data
@@ -2392,7 +2397,7 @@
       // Owned items are tracked per character; the UI shows the active character's.
       get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
     };
-    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'crafting', 'consumables', 'items'];
+    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'crafting', 'consumables', 'fishing', 'items'];
     let wantedChar = null;
 
     function loadLocal() {
@@ -5467,6 +5472,7 @@
       renderChecklist();
       renderCrafting();
       renderConsumables();
+      renderFishing();
       renderItems();
     }
 
