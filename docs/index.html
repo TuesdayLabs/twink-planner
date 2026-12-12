@@ -1339,6 +1339,8 @@
         stats: { armor: 88, stam: 9, heal: 14, sp: 14 },
         // Was "The Deadmines — Rhahk'Zor" until 2026-12-06: ForeverDungeonJournal and GearQuestForever (fan addons,
         // read locally) both list it as a Blackfathom Villainy reward choice; no Deadmines table has it (WoW P-73).
+        // Was a Cloth priest pick (and the priest's default legs) until 2026-12-12: client data 71346 has Leather,
+        // +14 spell power, +9 Sta, so a priest can't wear it (WoW P-94).
         sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy (reward choice)',
         xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest, from level 18 (about 7,850 XP). One reward per character: this, Gravestone Scepter, Cultist\'s Armguards or Arctic Buckler.'
       },
@@ -1357,8 +1359,6 @@
         stats: { armor: 175, stam: 10, str: 6 },
         sourceType: 'Dungeon', dungeonId: 'hot', sourceDetail: 'Hall of Thanes — Durgen Dirgehammer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
-        // Was a Cloth priest pick (and the priest's default legs) until 2026-12-12: client data 71346 has Leather,
-        // +14 spell power, +9 Sta, so a priest can't wear it (WoW P-94).
       },
 
       // FEET
@@ -1387,8 +1387,8 @@
       // FINGERS
       seal_of_sylvanas: {
         id: 'seal_of_sylvanas', name: 'Seal of Sylvanas', quality: 'rare', ilvl: 28, slot: 'finger1', armorType: 'Finger',
-        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest', 'warrior'],
-        stats: { stam: 8, str: 3 },
+        binding: 'Bind on Pickup', reqLevel: 0, classes: ['priest', 'warrior'],
+        stats: { stam: 8, ap: 6 },   // client 1.60.1.71346 (was +3 Str; WoW P-96)
         sourceType: 'Quest', dungeonId: 'sfk', sourceDetail: 'SFK Quest: Arugal Must Die (Min Lvl 18)',
         xpRisk: 'caution', xpNote: 'MANDATORY: Pick up & turn in at Level 18 so XP doesn\'t push you to 20!'
       },
@@ -1575,7 +1575,7 @@
       },
       sfk: {
         id: 'sfk', name: 'Shadowfang Keep', bracket: '20–30', minCarry: 'Level 43+', carryUnconfirmed: true, priority: 'MANDATORY (LVL 18 QUEST)',
-        protocol: 'CRITICAL: Both characters want "Arugal Must Die" for Seal of Sylvanas (+8 Stam/+3 Str). Pick up & turn in at Level 18 so quest XP does not push you over 19!',
+        protocol: 'CRITICAL: Both characters want "Arugal Must Die" for Seal of Sylvanas (+8 Stam/+6 AP). Pick up & turn in at Level 18 so quest XP does not push you over 19!',
         bosses: [
           { name: 'Quest: Arugal Must Die (Min Lvl 18)', items: ['seal_of_sylvanas'] },
           { name: 'Archmage Arugal', items: ['robes_of_arugal', 'belt_of_arugal'] },
@@ -1668,7 +1668,7 @@
       'arena_grand_master',      // now requires level 50
       'evocators_blade',         // now requires level 20+
       'tree_bark_jacket',        // now requires level 20+
-      'seal_of_sylvanas',        // quest reward from a ~level 27 quest
+      'gaze_dreamer_pants',      // requires level 23 (client data 71346; WoW P-94)
       'furbolg_medicine_pouch'   // ilvl 52, needs Timbermaw Honored (Felwood, 48+)
     ];
     RETIRED_ITEMS.forEach(id => delete ITEMS[id]);
@@ -1685,7 +1685,6 @@
     /* ---------------- The game's own item data (docs/data/items.json, generated from the client) ----------------
        Loaded once at start. Each hand-typed pick above is matched to its client item by name: client data
        wins for stats, quality, item level and required level (data/README.md "Labels"); a healing or spell
-      'gaze_dreamer_pants',      // requires level 23 (client data 71346; WoW P-94)
        power line client data lacks keeps the draft's number (A3: those "Equip:" lines are often missing).
        A pick with no client match keeps its draft values and is marked unverified. */
     let INV = null;          // Map: item id (string) -> normalized client item

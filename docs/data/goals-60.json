@@ -1,10 +1,10 @@
 {
   "schema": "goals/1",
-  "client_build": "1.60.1.71309",
-  "hotfix_build": "1.60.1.71309",
+  "client_build": "1.60.1.71346",
+  "hotfix_build": "1.60.1.71346",
   "generator": "scripts/build-goals.py",
-  "generated": "2026-12-07",
-  "facts_checked": "2026-12-07",
+  "generated": "2026-12-12",
+  "facts_checked": "2026-12-12",
   "what": "Best level-60 pre-raid items per slot for each class and spec (FUTURE_WORK P-52), best first. Only items client data or a confirmed/corroborated fact proves obtainable without a raid: Tier 0 and 0.5 set pieces (where they come from is not in client data yet, P-54), crafted gear, reputation rewards, and dungeon drops with a confirmed or corroborated source (P-55; a drop whose only boss source is a Classic carry-over stays a lead, left out). Ranked by specs.json's rough weights, not simulations. Each slot keeps the top 5 per faction (an entry with `faction` is that side's only) plus the spec's best Tier 0 and Tier 0.5 piece. An entry with `needs` takes that profession rank to wear, says so in its source, and is never a slot's first entry. `excluded` counts items left out on purpose; `excluded_items` lists them.",
   "rules": {"min_ilvl": 50, "per_slot": 5, "raid_factions": ["Brood of Nozdormu", "Hydraxian Waterlords", "Zandalar Tribe"], "raid_materials": {"Bloodvine": "Zul'Gurub", "Core Leather": "Molten Core", "Elementium Ore": "Blackwing Lair", "Fiery Core": "Molten Core", "Frozen Rune": "Naxxramas", "Large Obsidian Shard": "Ahn'Qiraj", "Lava Core": "Molten Core", "Primal Tiger Leather": "Zul'Gurub", "Scale of Onyxia": "Onyxia's Lair", "Small Obsidian Shard": "Ahn'Qiraj", "Sulfuron Ingot": "Molten Core", "Wartorn Plate Scrap": "Naxxramas"}, "tier_sets": {"druid": {"T0": [185], "T0.5": [1667], "T0.5_classic_fallback": [513]}, "hunter": {"T0": [186, 1668], "T0.5": [1669], "T0.5_classic_fallback": [515]}, "mage": {"T0": [181, 1670], "T0.5": [1671], "T0.5_classic_fallback": [517]}, "paladin": {"T0": [188, 1672], "T0.5": [1673], "T0.5_classic_fallback": [516]}, "priest": {"T0": [182, 1674], "T0.5": [1675], "T0.5_classic_fallback": [514]}, "rogue": {"T0": [184, 1677], "T0.5": [1676], "T0.5_classic_fallback": [512]}, "shaman": {"T0": [187, 1678], "T0.5": [1679], "T0.5_classic_fallback": [519]}, "warlock": {"T0": [183, 1680], "T0.5": [1681], "T0.5_classic_fallback": [518]}, "warrior": {"T0": [189], "T0.5": [1778], "T0.5_classic_fallback": [511]}}},
   "excluded": {"pvp rank": 919, "raid faction": 50, "raid material": 62},
@@ -1117,7 +1117,7 @@
           {"id":273884,"name":"Grovekeeper Trousers","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":41.6},
           {"id":226779,"name":"Feralheart Kilt","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":41.5},
           {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":33.2},
-          {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":29.6},
+          {"id":273892,"name":"Grovekeeper Legguards","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":32.5},
           {"id":16719,"name":"Wildheart Kilt","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":24.6}
         ],
         "feet": [
@@ -1186,6 +1186,7 @@
           {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
         ],
         "shoulder": [
+          {"id":273898,"name":"Grovekeeper Spaulders","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":50.1},
           {"id":20059,"name":"Highlander's Leather Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":50.0,"faction":"alliance"},
           {"id":20194,"name":"Defiler's Leather Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":50.0,"faction":"horde"},
           {"id":271955,"name":"Theramore Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":48.9,"faction":"alliance"},
@@ -1193,7 +1194,6 @@
           {"id":226798,"name":"Feralheart Pauldrons","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":45.1},
           {"id":20060,"name":"Highlander's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":44.0,"faction":"alliance"},
           {"id":20175,"name":"Defiler's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":44.0,"faction":"horde"},
-          {"id":19058,"name":"Golden Mantle of the Dawn","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.9},
           {"id":16718,"name":"Wildheart Spaulders","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":14.0}
         ],
         "back": [
@@ -1226,8 +1226,8 @@
           {"id":226802,"name":"Feralheart Grips","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":51.9},
           {"id":271949,"name":"Theramore Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":45.3,"faction":"alliance"},
           {"id":272100,"name":"Raider Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":45.3,"faction":"horde"},
+          {"id":273889,"name":"Grovekeeper Mitts","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":40.9},
           {"id":19049,"name":"Timbermaw Brawlers","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":40.0},
-          {"id":19686,"name":"Primal Batskin Gloves","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":37.7},
           {"id":16717,"name":"Wildheart Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":4.3}
         ],
         "waist": [
@@ -1248,7 +1248,7 @@
         ],
         "feet": [
           {"id":226803,"name":"Feralheart Treads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":48.2},
-          {"id":273899,"name":"Grovekeeper Treads","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":47.8},
+          {"id":273899,"name":"Grovekeeper Treads","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.9},
           {"id":19052,"name":"Dawn Treaders","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":42.0},
           {"id":20052,"name":"Highlander's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":37.9,"faction":"alliance"},
           {"id":20186,"name":"Defiler's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":37.9,"faction":"horde"},
@@ -1493,6 +1493,7 @@
           {"id":16716,"name":"Wildheart Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":39.3}
         ],
         "legs": [
+          {"id":273892,"name":"Grovekeeper Legguards","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":72.7},
           {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":72.0},
           {"id":226787,"name":"Feralheart Pants","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":67.6},
           {"id":252486,"name":"Ironfeather Leggings","ilvl":61,"reqLevel":56,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":62.4},
@@ -1501,10 +1502,10 @@
         ],
         "feet": [
           {"id":226781,"name":"Feralheart Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":57.7},
+          {"id":273895,"name":"Grovekeeper Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":50.1},
           {"id":226774,"name":"Feralheart Galoshes","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":50.0},
           {"id":275609,"name":"Swarmtender's Footpads","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":48.9},
           {"id":15802,"name":"Mooncloth Boots","ilvl":56,"reqLevel":51,"source":"Crafted: Tailoring","label":"client","tier":null,"score":48.5},
-          {"id":254107,"name":"Gilded Sandals","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":46.0},
           {"id":16715,"name":"Wildheart Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":38.1}
         ],
         "finger": [
@@ -1566,6 +1567,7 @@
           {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
         ],
         "shoulder": [
+          {"id":273898,"name":"Grovekeeper Spaulders","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":36.8},
           {"id":20061,"name":"Highlander's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.1,"faction":"alliance"},
           {"id":20176,"name":"Defiler's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.1,"faction":"horde"},
           {"id":20060,"name":"Highlander's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":33.1,"faction":"alliance"},
@@ -1606,10 +1608,9 @@
           {"id":272099,"name":"Raider Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.5,"faction":"horde"},
           {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":32.9,"faction":"alliance"},
           {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":32.9,"faction":"horde"},
+          {"id":273889,"name":"Grovekeeper Mitts","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.2},
           {"id":271949,"name":"Theramore Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":28.8,"faction":"alliance"},
           {"id":272100,"name":"Raider Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":28.8,"faction":"horde"},
-          {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.7,"faction":"alliance"},
-          {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.7,"faction":"horde"},
           {"id":16717,"name":"Wildheart Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":9.3}
         ],
         "waist": [
@@ -1624,16 +1625,16 @@
           {"id":226799,"name":"Feralheart Legguards","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":48.6},
           {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.8},
           {"id":273896,"name":"Grovekeeper Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":41.9},
+          {"id":273892,"name":"Grovekeeper Legguards","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":40.0},
           {"id":273884,"name":"Grovekeeper Trousers","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":36.4},
-          {"id":226818,"name":"Feralheart Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":34.2},
           {"id":16719,"name":"Wildheart Kilt","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":32.0}
         ],
         "feet": [
           {"id":226803,"name":"Feralheart Treads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.4},
-          {"id":273899,"name":"Grovekeeper Treads","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.7},
+          {"id":273895,"name":"Grovekeeper Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.2},
           {"id":226821,"name":"Feralheart Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.7},
           {"id":19052,"name":"Dawn Treaders","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":30.2},
-          {"id":226794,"name":"Feralheart Walkers","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.2},
+          {"id":273899,"name":"Grovekeeper Treads","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":28.9},
           {"id":16715,"name":"Wildheart Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":19.5}
         ],
         "finger": [
@@ -1737,10 +1738,10 @@
           {"id":19686,"name":"Primal Batskin Gloves","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":34.0},
           {"id":271948,"name":"Theramore Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":32.8,"faction":"alliance"},
           {"id":272099,"name":"Raider Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":32.8,"faction":"horde"},
+          {"id":273901,"name":"Wildstalker's Gauntlets","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":32.3},
           {"id":279257,"name":"Mourning Handguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.9},
           {"id":271949,"name":"Theramore Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.7,"faction":"alliance"},
           {"id":272100,"name":"Raider Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.7,"faction":"horde"},
-          {"id":21278,"name":"Stormshroud Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":22.4},
           {"id":226883,"name":"Beastmaster's Gauntlets","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":21.7},
           {"id":16676,"name":"Beaststalker's Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.2}
         ],
@@ -1867,12 +1868,12 @@
         ],
         "hands": [
           {"id":19686,"name":"Primal Batskin Gloves","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":34.0},
+          {"id":273901,"name":"Wildstalker's Gauntlets","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.7},
           {"id":271948,"name":"Theramore Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":32.8,"faction":"alliance"},
           {"id":272099,"name":"Raider Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":32.8,"faction":"horde"},
           {"id":279257,"name":"Mourning Handguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.9},
           {"id":271949,"name":"Theramore Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.7,"faction":"alliance"},
           {"id":272100,"name":"Raider Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.7,"faction":"horde"},
-          {"id":21278,"name":"Stormshroud Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":23.8},
           {"id":226883,"name":"Beastmaster's Gauntlets","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":21.7},
           {"id":16676,"name":"Beaststalker's Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.2}
         ],
@@ -2000,11 +2001,11 @@
         "hands": [
           {"id":271948,"name":"Theramore Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":36.2,"faction":"alliance"},
           {"id":272099,"name":"Raider Gloves","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":36.2,"faction":"horde"},
+          {"id":273901,"name":"Wildstalker's Gauntlets","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":35.6},
           {"id":19686,"name":"Primal Batskin Gloves","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":35.4},
           {"id":279257,"name":"Mourning Handguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":34.9},
           {"id":271949,"name":"Theramore Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":30.6,"faction":"alliance"},
           {"id":272100,"name":"Raider Gloves","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":30.6,"faction":"horde"},
-          {"id":21278,"name":"Stormshroud Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":23.8},
           {"id":226883,"name":"Beastmaster's Gauntlets","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":23.7},
           {"id":16676,"name":"Beaststalker's Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.1}
         ],
@@ -2275,17 +2276,17 @@
         ],
         "legs": [
           {"id":226933,"name":"Sorcerer's Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":48.7},
+          {"id":273904,"name":"Manaflare Pants","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":42.0},
           {"id":226940,"name":"Sorcerer's Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":40.8},
           {"id":16687,"name":"Magister's Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":37.6},
-          {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":33.2},
-          {"id":14137,"name":"Mooncloth Leggings","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":22.1}
+          {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":33.2}
         ],
         "feet": [
           {"id":226943,"name":"Sorcerer's Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":40.6},
           {"id":226931,"name":"Sorcerer's Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":40.3},
+          {"id":273907,"name":"Manaflare Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":38.1},
           {"id":254115,"name":"Golden Sandals","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":29.3},
-          {"id":16682,"name":"Magister's Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":26.3},
-          {"id":275606,"name":"Venomspew Footpads","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":25.6}
+          {"id":16682,"name":"Magister's Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":26.3}
         ],
         "finger": [
           {"id":275982,"name":"Warden's Signet of Brilliance","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":31.7},
@@ -2397,14 +2398,15 @@
         ],
         "legs": [
           {"id":226933,"name":"Sorcerer's Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":44.4},
+          {"id":273904,"name":"Manaflare Pants","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":37.3},
           {"id":226940,"name":"Sorcerer's Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.4},
           {"id":16687,"name":"Magister's Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":32.5},
-          {"id":14045,"name":"Cindercloth Pants","ilvl":56,"reqLevel":51,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.8},
-          {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.2}
+          {"id":14045,"name":"Cindercloth Pants","ilvl":56,"reqLevel":51,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.8}
         ],
         "feet": [
           {"id":226943,"name":"Sorcerer's Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.4},
           {"id":226931,"name":"Sorcerer's Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.0},
+          {"id":273907,"name":"Manaflare Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":35.9},
           {"id":254111,"name":"Fiery Sandals","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":28.5},
           {"id":275606,"name":"Venomspew Footpads","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.8},
           {"id":16682,"name":"Magister's Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.1}
@@ -2520,17 +2522,17 @@
         ],
         "legs": [
           {"id":226933,"name":"Sorcerer's Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":45.1},
+          {"id":273904,"name":"Manaflare Pants","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":38.1},
           {"id":226940,"name":"Sorcerer's Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.3},
           {"id":16687,"name":"Magister's Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":33.1},
-          {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.2},
-          {"id":13871,"name":"Frostweave Pants","ilvl":56,"reqLevel":51,"source":"Crafted: Tailoring","label":"client","tier":null,"score":28.2}
+          {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.2}
         ],
         "feet": [
           {"id":226943,"name":"Sorcerer's Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.1},
           {"id":226931,"name":"Sorcerer's Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.6},
+          {"id":273907,"name":"Manaflare Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":36.6},
           {"id":279268,"name":"Rime-encrusted Boots","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.2},
           {"id":254109,"name":"Frothing Sandals","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":29.2},
-          {"id":275606,"name":"Venomspew Footpads","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.8},
           {"id":16682,"name":"Magister's Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.4}
         ],
         "finger": [
@@ -2644,10 +2646,10 @@
         ],
         "legs": [
           {"id":226940,"name":"Sorcerer's Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.1},
+          {"id":273904,"name":"Manaflare Pants","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":26.5},
           {"id":226933,"name":"Sorcerer's Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":22.6},
           {"id":16687,"name":"Magister's Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":19.9},
-          {"id":20538,"name":"Runed Stygian Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.8},
-          {"id":14137,"name":"Mooncloth Leggings","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.7}
+          {"id":20538,"name":"Runed Stygian Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.8}
         ],
         "feet": [
           {"id":19056,"name":"Argent Boots","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.1},
@@ -2655,7 +2657,7 @@
           {"id":20159,"name":"Defiler's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":24.1,"faction":"horde"},
           {"id":279268,"name":"Rime-encrusted Boots","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.7},
           {"id":226943,"name":"Sorcerer's Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":23.4},
-          {"id":226931,"name":"Sorcerer's Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":21.4},
+          {"id":273907,"name":"Manaflare Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":22.3},
           {"id":16682,"name":"Magister's Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":14.4}
         ],
         "finger": [
@@ -2762,10 +2764,10 @@
           {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":58.7,"faction":"alliance"},
           {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":58.7,"faction":"horde"},
           {"id":18409,"name":"Mooncloth Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":54.4},
+          {"id":273913,"name":"Justice Gloves","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":52.2},
           {"id":250554,"name":"Prefect's Gloves","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":51.3},
           {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":51.2,"faction":"alliance"},
           {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":51.2,"faction":"horde"},
-          {"id":252551,"name":"Mender's Leather Gauntlets","ilvl":55,"reqLevel":50,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":46.7},
           {"id":226982,"name":"Soulforge Fists","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":45.9},
           {"id":16724,"name":"Lightforge Gauntlets","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":14.0}
         ],
@@ -2856,9 +2858,8 @@
           {"id":20184,"name":"Defiler's Lamellar Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":48.9,"faction":"horde"},
           {"id":271959,"name":"Theramore Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":48.2,"faction":"alliance"},
           {"id":272108,"name":"Darkspear Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":48.2,"faction":"horde"},
+          {"id":273910,"name":"Justice Spaulders","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":47.7},
           {"id":226987,"name":"Soulforge Pauldrons","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":47.6},
-          {"id":271957,"name":"Theramore Mantle","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":46.4,"faction":"alliance"},
-          {"id":272107,"name":"Darkspear Mantle","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":46.4,"faction":"horde"},
           {"id":16729,"name":"Lightforge Spaulders","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":42.9}
         ],
         "back": [
@@ -2904,19 +2905,19 @@
           {"id":16723,"name":"Lightforge Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":36.4}
         ],
         "legs": [
+          {"id":273916,"name":"Justice Legguards","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":69.1},
           {"id":226988,"name":"Soulforge Legguards","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":65.9},
           {"id":279265,"name":"Azerothium Legplates","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":62.2},
           {"id":250596,"name":"Enriched Thorium Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":59.4},
           {"id":273908,"name":"Justice Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":56.4},
-          {"id":226972,"name":"Soulforge Legplates","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":54.1},
           {"id":16728,"name":"Lightforge Legplates","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":47.5}
         ],
         "feet": [
+          {"id":273919,"name":"Justice Sabatons","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":54.1},
           {"id":279263,"name":"Depleted Thorium Sabatons","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":52.0},
           {"id":226991,"name":"Soulforge Sabatons","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":49.0},
           {"id":226974,"name":"Soulforge Warboots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":45.9},
           {"id":226999,"name":"Soulforge Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":45.2},
-          {"id":250563,"name":"Warder's Sabatons","ilvl":52,"reqLevel":47,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":42.2},
           {"id":16725,"name":"Lightforge Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":33.2}
         ],
         "finger": [
@@ -2978,14 +2979,13 @@
         "shoulder": [
           {"id":20058,"name":"Highlander's Lamellar Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":35.3,"faction":"alliance"},
           {"id":20184,"name":"Defiler's Lamellar Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":35.3,"faction":"horde"},
+          {"id":273910,"name":"Justice Spaulders","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":35.3},
           {"id":271959,"name":"Theramore Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.0,"faction":"alliance"},
           {"id":272108,"name":"Darkspear Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.0,"faction":"horde"},
           {"id":20057,"name":"Highlander's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":33.8,"faction":"alliance"},
           {"id":20212,"name":"Defiler's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":33.8,"faction":"horde"},
           {"id":20060,"name":"Highlander's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":31.0,"faction":"alliance"},
           {"id":20175,"name":"Defiler's Lizardhide Shoulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":31.0,"faction":"horde"},
-          {"id":271955,"name":"Theramore Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":31.0,"faction":"alliance"},
-          {"id":272105,"name":"Darkspear Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":31.0,"faction":"horde"},
           {"id":16729,"name":"Lightforge Spaulders","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":29.2},
           {"id":226969,"name":"Soulforge Spaulders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.7}
         ],
@@ -3149,11 +3149,11 @@
         ],
         "hands": [
           {"id":273917,"name":"Justice Handguards","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":40.0},
+          {"id":273913,"name":"Justice Gloves","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":37.2},
           {"id":226990,"name":"Soulforge Handguards","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.0},
           {"id":279264,"name":"Heavy Thorium Gauntlets","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":35.9},
           {"id":271950,"name":"Theramore Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.6,"faction":"alliance"},
           {"id":272101,"name":"Raider Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.6,"faction":"horde"},
-          {"id":250553,"name":"Warder's Gloves","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":34.2},
           {"id":16724,"name":"Lightforge Gauntlets","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.2}
         ],
         "waist": [
@@ -3166,18 +3166,18 @@
         ],
         "legs": [
           {"id":226988,"name":"Soulforge Legguards","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":50.1},
+          {"id":273916,"name":"Justice Legguards","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":50.0},
           {"id":279265,"name":"Azerothium Legplates","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":49.6},
           {"id":250596,"name":"Enriched Thorium Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":48.4},
           {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":43.8},
-          {"id":273908,"name":"Justice Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":43.3},
           {"id":16728,"name":"Lightforge Legplates","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":37.6}
         ],
         "feet": [
           {"id":226991,"name":"Soulforge Sabatons","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":42.9},
+          {"id":273919,"name":"Justice Sabatons","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":39.8},
           {"id":226974,"name":"Soulforge Warboots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.9},
           {"id":226999,"name":"Soulforge Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.6},
           {"id":279263,"name":"Depleted Thorium Sabatons","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":35.2},
-          {"id":226983,"name":"Soulforge Treads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.7},
           {"id":16725,"name":"Lightforge Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":29.9}
         ],
         "finger": [
@@ -3275,11 +3275,11 @@
         "hands": [
           {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":59.1,"faction":"alliance"},
           {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":59.1,"faction":"horde"},
+          {"id":273925,"name":"Handguards of Conviction","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":57.1},
           {"id":18409,"name":"Mooncloth Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":54.9},
           {"id":226950,"name":"Virtuous Mitts","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":53.5},
           {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":51.6,"faction":"alliance"},
           {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":51.6,"faction":"horde"},
-          {"id":254095,"name":"Gilded Gloves","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":50.3},
           {"id":16692,"name":"Devout Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":41.8}
         ],
         "waist": [
@@ -3399,13 +3399,12 @@
           {"id":16697,"name":"Devout Bracers","ilvl":57,"reqLevel":52,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":30.3}
         ],
         "hands": [
+          {"id":273925,"name":"Handguards of Conviction","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":56.7},
           {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":56.0,"faction":"alliance"},
           {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":56.0,"faction":"horde"},
           {"id":226950,"name":"Virtuous Mitts","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":53.8},
           {"id":18409,"name":"Mooncloth Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":52.8},
           {"id":254095,"name":"Gilded Gloves","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":49.6},
-          {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":49.0,"faction":"alliance"},
-          {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":49.0,"faction":"horde"},
           {"id":16692,"name":"Devout Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":42.2}
         ],
         "waist": [
@@ -3493,12 +3492,12 @@
         ],
         "shoulder": [
           {"id":226955,"name":"Virtuous Epaulets","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":39.6},
+          {"id":273922,"name":"Mantle of Conviction","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":35.9},
           {"id":19050,"name":"Mantle of the Timbermaw","ilvl":61,"reqLevel":56,"source":"Crafted: Tailoring","label":"client","tier":null,"score":33.1},
           {"id":271953,"name":"Theramore Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":31.3,"faction":"alliance"},
           {"id":272103,"name":"Darkspear Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":31.3,"faction":"horde"},
           {"id":20061,"name":"Highlander's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":29.6,"faction":"alliance"},
           {"id":20176,"name":"Defiler's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":29.6,"faction":"horde"},
-          {"id":19059,"name":"Argent Shoulders","ilvl":61,"reqLevel":56,"source":"Crafted: Tailoring","label":"client","tier":null,"score":28.3},
           {"id":16695,"name":"Devout Mantle","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":19.6}
         ],
         "back": [
@@ -3622,7 +3621,7 @@
           {"id":271953,"name":"Theramore Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":29.5,"faction":"alliance"},
           {"id":272103,"name":"Darkspear Shoulderpads","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":29.5,"faction":"horde"},
           {"id":226951,"name":"Virtuous Mantle","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":27.6},
-          {"id":14139,"name":"Mooncloth Shoulders","ilvl":61,"reqLevel":56,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.8},
+          {"id":273922,"name":"Mantle of Conviction","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":25.6},
           {"id":16695,"name":"Devout Mantle","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":17.9}
         ],
         "back": [
@@ -3652,11 +3651,11 @@
         "hands": [
           {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":32.9,"faction":"alliance"},
           {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":32.9,"faction":"horde"},
+          {"id":273925,"name":"Handguards of Conviction","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.2},
           {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":27.7,"faction":"alliance"},
           {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":27.7,"faction":"horde"},
           {"id":226966,"name":"Virtuous Gloves","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.4},
           {"id":226950,"name":"Virtuous Mitts","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.3},
-          {"id":18409,"name":"Mooncloth Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":26.0},
           {"id":16692,"name":"Devout Gloves","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.1}
         ],
         "waist": [
@@ -3801,6 +3800,7 @@
           {"id":16713,"name":"Shadowcraft Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.7}
         ],
         "legs": [
+          {"id":273928,"name":"Grimstitch Pants","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":48.9},
           {"id":15062,"name":"Devilsaur Leggings","ilvl":60,"reqLevel":55,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":41.8},
           {"id":226848,"name":"Darkmantle Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":38.3},
           {"id":15065,"name":"Warbear Woolies","ilvl":57,"reqLevel":52,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":36.7},
@@ -3808,12 +3808,11 @@
           {"id":16709,"name":"Shadowcraft Pants","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":30.4}
         ],
         "feet": [
+          {"id":273931,"name":"Grimstitch Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":37.4},
           {"id":226831,"name":"Darkmantle Footpads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.7},
           {"id":226851,"name":"Darkmantle Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.2},
           {"id":16711,"name":"Shadowcraft Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":27.9},
-          {"id":18506,"name":"Mongoose Boots","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.9},
-          {"id":20052,"name":"Highlander's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":26.1,"faction":"alliance"},
-          {"id":20186,"name":"Defiler's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":26.1,"faction":"horde"}
+          {"id":18506,"name":"Mongoose Boots","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.9}
         ],
         "finger": [
           {"id":275981,"name":"Warden's Signet of Ferocity","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":32.5},
@@ -3929,6 +3928,7 @@
           {"id":16713,"name":"Shadowcraft Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.7}
         ],
         "legs": [
+          {"id":273928,"name":"Grimstitch Pants","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":50.4},
           {"id":15062,"name":"Devilsaur Leggings","ilvl":60,"reqLevel":55,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":39.0},
           {"id":226848,"name":"Darkmantle Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":38.3},
           {"id":226827,"name":"Darkmantle Pants","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.0},
@@ -3936,12 +3936,11 @@
           {"id":16709,"name":"Shadowcraft Pants","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":30.4}
         ],
         "feet": [
+          {"id":273931,"name":"Grimstitch Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":38.5},
           {"id":226831,"name":"Darkmantle Footpads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.4},
           {"id":16711,"name":"Shadowcraft Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":28.2},
           {"id":226851,"name":"Darkmantle Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.2},
-          {"id":18506,"name":"Mongoose Boots","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.9},
-          {"id":20052,"name":"Highlander's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":26.1,"faction":"alliance"},
-          {"id":20186,"name":"Defiler's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":26.1,"faction":"horde"}
+          {"id":18506,"name":"Mongoose Boots","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.9}
         ],
         "finger": [
           {"id":275981,"name":"Warden's Signet of Ferocity","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":33.5},
@@ -4056,6 +4055,7 @@
           {"id":16713,"name":"Shadowcraft Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.2}
         ],
         "legs": [
+          {"id":273928,"name":"Grimstitch Pants","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":49.9},
           {"id":15062,"name":"Devilsaur Leggings","ilvl":60,"reqLevel":55,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":41.0},
           {"id":226848,"name":"Darkmantle Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":39.1},
           {"id":15065,"name":"Warbear Woolies","ilvl":57,"reqLevel":52,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":37.3},
@@ -4063,12 +4063,11 @@
           {"id":16709,"name":"Shadowcraft Pants","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":31.1}
         ],
         "feet": [
+          {"id":273931,"name":"Grimstitch Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":38.1},
           {"id":226831,"name":"Darkmantle Footpads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":37.5},
           {"id":226851,"name":"Darkmantle Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.7},
           {"id":16711,"name":"Shadowcraft Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":28.3},
-          {"id":18506,"name":"Mongoose Boots","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.4},
-          {"id":20052,"name":"Highlander's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":26.9,"faction":"alliance"},
-          {"id":20186,"name":"Defiler's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":26.9,"faction":"horde"}
+          {"id":18506,"name":"Mongoose Boots","ilvl":62,"reqLevel":57,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.4}
         ],
         "finger": [
           {"id":275981,"name":"Warden's Signet of Ferocity","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Watchers","label":"client","tier":null,"score":33.2},
@@ -4181,20 +4180,20 @@
           {"id":16713,"name":"Shadowcraft Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":19.5}
         ],
         "legs": [
+          {"id":273928,"name":"Grimstitch Pants","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":32.6},
           {"id":279254,"name":"Elderwild Pants","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":31.8},
           {"id":226848,"name":"Darkmantle Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.0},
           {"id":226827,"name":"Darkmantle Pants","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.9},
-          {"id":16709,"name":"Shadowcraft Pants","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":28.2},
-          {"id":15065,"name":"Warbear Woolies","ilvl":57,"reqLevel":52,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.0}
+          {"id":16709,"name":"Shadowcraft Pants","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":28.2}
         ],
         "feet": [
           {"id":226831,"name":"Darkmantle Footpads","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.3},
           {"id":19052,"name":"Dawn Treaders","ilvl":58,"reqLevel":53,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":27.9},
+          {"id":273931,"name":"Grimstitch Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":26.1},
           {"id":20052,"name":"Highlander's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":25.7,"faction":"alliance"},
           {"id":20186,"name":"Defiler's Leather Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":25.7,"faction":"horde"},
           {"id":20053,"name":"Highlander's Lizardhide Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":24.1,"faction":"alliance"},
           {"id":20167,"name":"Defiler's Lizardhide Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":24.1,"faction":"horde"},
-          {"id":279268,"name":"Rime-encrusted Boots","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.7},
           {"id":16711,"name":"Shadowcraft Boots","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":20.9}
         ],
         "finger": [
@@ -4556,10 +4555,10 @@
           {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":58.7,"faction":"alliance"},
           {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":58.7,"faction":"horde"},
           {"id":18409,"name":"Mooncloth Gloves","ilvl":62,"reqLevel":57,"source":"Crafted: Tailoring","label":"client","tier":null,"score":54.4},
+          {"id":273937,"name":"Spiritcaller Gauntlets","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":52.2},
           {"id":271946,"name":"Theramore Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":51.2,"faction":"alliance"},
           {"id":272098,"name":"Raider Handwraps","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":51.2,"faction":"horde"},
           {"id":227014,"name":"Grasp of The Five Thunders","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":47.7},
-          {"id":252551,"name":"Mender's Leather Gauntlets","ilvl":55,"reqLevel":50,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":47.6},
           {"id":16672,"name":"Gauntlets of Elements","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":25.2}
         ],
         "waist": [
@@ -4647,11 +4646,11 @@
           {"id":279255,"name":"Eternity Pauldrons","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":37.5},
           {"id":20056,"name":"Highlander's Mail Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":37.2,"faction":"alliance"},
           {"id":20203,"name":"Defiler's Mail Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":37.2,"faction":"horde"},
+          {"id":273934,"name":"Spiritcaller Spaulders","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":35.1},
           {"id":20055,"name":"Highlander's Chain Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.6,"faction":"alliance"},
           {"id":20158,"name":"Defiler's Chain Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.6,"faction":"horde"},
           {"id":20061,"name":"Highlander's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.1,"faction":"alliance"},
           {"id":20176,"name":"Defiler's Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.1,"faction":"horde"},
-          {"id":273938,"name":"Spiritcaller Epaulets","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.4},
           {"id":227011,"name":"Mantle of The Five Thunders","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.5},
           {"id":16669,"name":"Pauldrons of Elements","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":26.0}
         ],
@@ -4682,12 +4681,11 @@
         "hands": [
           {"id":271950,"name":"Theramore Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.6,"faction":"alliance"},
           {"id":272101,"name":"Raider Handguards","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.6,"faction":"horde"},
+          {"id":273937,"name":"Spiritcaller Gauntlets","ilvl":60,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":33.5},
           {"id":271945,"name":"Theramore Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":32.9,"faction":"alliance"},
           {"id":272097,"name":"Raider Handwraps","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":32.9,"faction":"horde"},
           {"id":279257,"name":"Mourning Handguards","ilvl":65,"reqLevel":60,"source":"Crafted: Leatherworking","label":"client","tier":null,"score":32.9},
           {"id":227038,"name":"Gloves of The Five Thunders","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.6},
-          {"id":271951,"name":"Theramore Handguards","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":28.2,"faction":"alliance"},
-          {"id":272102,"name":"Raider Handguards","ilvl":55,"reqLevel":50,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":28.2,"faction":"horde"},
           {"id":16672,"name":"Gauntlets of Elements","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":14.3}
         ],
         "waist": [
@@ -4824,19 +4822,18 @@
           {"id":16702,"name":"Dreadmist Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.0}
         ],
         "legs": [
+          {"id":273940,"name":"Demonheart Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":50.0},
           {"id":226910,"name":"Deathmist Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":43.0},
           {"id":226924,"name":"Deathmist Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":35.6},
           {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":33.2},
-          {"id":16699,"name":"Dreadmist Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":31.9},
-          {"id":14107,"name":"Felcloth Pants","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":30.6}
+          {"id":16699,"name":"Dreadmist Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":31.9}
         ],
         "feet": [
+          {"id":273943,"name":"Demonheart Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":32.8},
           {"id":226908,"name":"Deathmist Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.7},
           {"id":226927,"name":"Deathmist Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.6},
           {"id":254113,"name":"Black Sandals","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":29.6},
           {"id":275606,"name":"Venomspew Footpads","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":25.6},
-          {"id":20054,"name":"Highlander's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":23.7,"faction":"alliance"},
-          {"id":20159,"name":"Defiler's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":23.7,"faction":"horde"},
           {"id":16704,"name":"Dreadmist Sandals","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.6}
         ],
         "finger": [
@@ -4947,19 +4944,18 @@
           {"id":16702,"name":"Dreadmist Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.6}
         ],
         "legs": [
+          {"id":273940,"name":"Demonheart Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":49.8},
           {"id":226910,"name":"Deathmist Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":44.0},
           {"id":226924,"name":"Deathmist Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":36.7},
           {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.2},
-          {"id":16699,"name":"Dreadmist Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":30.5},
-          {"id":14107,"name":"Felcloth Pants","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":26.7}
+          {"id":16699,"name":"Dreadmist Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":30.5}
         ],
         "feet": [
+          {"id":273943,"name":"Demonheart Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":33.7},
           {"id":226908,"name":"Deathmist Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.8},
           {"id":226927,"name":"Deathmist Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.8},
           {"id":254113,"name":"Black Sandals","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":27.2},
           {"id":275606,"name":"Venomspew Footpads","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.8},
-          {"id":20054,"name":"Highlander's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":24.5,"faction":"alliance"},
-          {"id":20159,"name":"Defiler's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":24.5,"faction":"horde"},
           {"id":16704,"name":"Dreadmist Sandals","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.5}
         ],
         "finger": [
@@ -5071,19 +5067,18 @@
           {"id":16702,"name":"Dreadmist Belt","ilvl":58,"reqLevel":53,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.6}
         ],
         "legs": [
+          {"id":273940,"name":"Demonheart Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":48.2},
           {"id":226910,"name":"Deathmist Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":41.9},
           {"id":226924,"name":"Deathmist Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":34.5},
           {"id":14144,"name":"Ghostweave Pants","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.2},
-          {"id":16699,"name":"Dreadmist Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":29.0},
-          {"id":14107,"name":"Felcloth Pants","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":26.7}
+          {"id":16699,"name":"Dreadmist Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":29.0}
         ],
         "feet": [
+          {"id":273943,"name":"Demonheart Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":31.8},
           {"id":226908,"name":"Deathmist Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.6},
           {"id":226927,"name":"Deathmist Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":28.4},
           {"id":254113,"name":"Black Sandals","ilvl":55,"reqLevel":50,"source":"Crafted: Tailoring","label":"client","tier":null,"score":25.9},
           {"id":275606,"name":"Venomspew Footpads","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.8},
-          {"id":20054,"name":"Highlander's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":22.9,"faction":"alliance"},
-          {"id":20159,"name":"Defiler's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":22.9,"faction":"horde"},
           {"id":16704,"name":"Dreadmist Sandals","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":21.8}
         ],
         "finger": [
@@ -5196,17 +5191,17 @@
         "legs": [
           {"id":226924,"name":"Deathmist Legs","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":32.8},
           {"id":226910,"name":"Deathmist Leggings","ilvl":66,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":30.8},
+          {"id":273940,"name":"Demonheart Leggings","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":26.5},
           {"id":16699,"name":"Dreadmist Leggings","ilvl":61,"reqLevel":56,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":23.1},
-          {"id":20538,"name":"Runed Stygian Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.8},
-          {"id":14137,"name":"Mooncloth Leggings","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.7}
+          {"id":20538,"name":"Runed Stygian Leggings","ilvl":63,"reqLevel":58,"source":"Crafted: Tailoring","label":"client","tier":null,"score":15.8}
         ],
         "feet": [
           {"id":226927,"name":"Deathmist Boots","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":31.9},
           {"id":226908,"name":"Deathmist Sandals","ilvl":60,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":29.9},
+          {"id":273943,"name":"Demonheart Boots","ilvl":60,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":27.7},
           {"id":19056,"name":"Argent Boots","ilvl":58,"reqLevel":53,"source":"Crafted: Tailoring","label":"client","tier":null,"score":24.1},
           {"id":20054,"name":"Highlander's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The League of Arathor","label":"client","tier":null,"score":24.1,"faction":"alliance"},
           {"id":20159,"name":"Defiler's Cloth Boots","ilvl":63,"reqLevel":58,"source":"Reputation: Revered with The Defilers","label":"client","tier":null,"score":24.1,"faction":"horde"},
-          {"id":279268,"name":"Rime-encrusted Boots","ilvl":65,"reqLevel":60,"source":"Crafted: Tailoring","label":"client","tier":null,"score":23.7},
           {"id":16704,"name":"Dreadmist Sandals","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.3}
         ],
         "finger": [
@@ -5273,6 +5268,7 @@
           {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
         ],
         "shoulder": [
+          {"id":273946,"name":"Shoulders of Glory","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":37.1},
           {"id":20057,"name":"Highlander's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":35.5,"faction":"alliance"},
           {"id":20212,"name":"Defiler's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":35.5,"faction":"horde"},
           {"id":20058,"name":"Highlander's Lamellar Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.0,"faction":"alliance"},
@@ -5280,9 +5276,7 @@
           {"id":271959,"name":"Theramore Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.0,"faction":"alliance"},
           {"id":272108,"name":"Darkspear Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.0,"faction":"horde"},
           {"id":271955,"name":"Theramore Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":33.7,"faction":"alliance"},
-          {"id":271956,"name":"Theramore Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":33.7,"faction":"alliance"},
           {"id":272105,"name":"Darkspear Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":33.7,"faction":"horde"},
-          {"id":272106,"name":"Darkspear Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":33.7,"faction":"horde"},
           {"id":226858,"name":"Spaulders of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.2},
           {"id":16733,"name":"Spaulders of Valor","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.7}
         ],
@@ -5413,6 +5407,7 @@
           {"id":16009,"name":"Voice Amplification Modulator","ilvl":58,"reqLevel":0,"source":"Crafted: Engineering","label":"client","tier":null,"score":1.2}
         ],
         "shoulder": [
+          {"id":273946,"name":"Shoulders of Glory","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":37.1},
           {"id":20057,"name":"Highlander's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":35.5,"faction":"alliance"},
           {"id":20212,"name":"Defiler's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":35.5,"faction":"horde"},
           {"id":271959,"name":"Theramore Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":35.4,"faction":"alliance"},
@@ -5421,8 +5416,6 @@
           {"id":271956,"name":"Theramore Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":35.1,"faction":"alliance"},
           {"id":272105,"name":"Darkspear Pauldrons","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":35.1,"faction":"horde"},
           {"id":272106,"name":"Darkspear Epaulets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":35.1,"faction":"horde"},
-          {"id":20058,"name":"Highlander's Lamellar Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":34.0,"faction":"alliance"},
-          {"id":20184,"name":"Defiler's Lamellar Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":34.0,"faction":"horde"},
           {"id":226858,"name":"Spaulders of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":26.2},
           {"id":16733,"name":"Spaulders of Valor","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":22.7}
         ],
@@ -5556,11 +5549,10 @@
           {"id":273950,"name":"Pauldrons of Glory","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":56.8},
           {"id":20057,"name":"Highlander's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":53.4,"faction":"alliance"},
           {"id":20212,"name":"Defiler's Plate Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":53.4,"faction":"horde"},
+          {"id":273946,"name":"Shoulders of Glory","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":53.4},
           {"id":271959,"name":"Theramore Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":49.4,"faction":"alliance"},
           {"id":272108,"name":"Darkspear Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":49.4,"faction":"horde"},
           {"id":226867,"name":"Pauldrons of Heroism","ilvl":65,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":48.6},
-          {"id":20058,"name":"Highlander's Lamellar Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The League of Arathor","label":"client","tier":null,"score":48.4,"faction":"alliance"},
-          {"id":20184,"name":"Defiler's Lamellar Spaulders","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with The Defilers","label":"client","tier":null,"score":48.4,"faction":"horde"},
           {"id":16733,"name":"Spaulders of Valor","ilvl":60,"reqLevel":55,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":44.4}
         ],
         "back": [
@@ -5589,10 +5581,10 @@
         "hands": [
           {"id":226870,"name":"Handguards of Heroism","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":53.6},
           {"id":279264,"name":"Heavy Thorium Gauntlets","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":51.5},
+          {"id":273949,"name":"Handguards of Glory","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":51.3},
           {"id":271940,"name":"Theramore Gauntlets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":48.3,"faction":"alliance"},
           {"id":272095,"name":"Raider Gauntlets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":48.3,"faction":"horde"},
           {"id":12639,"name":"Stronghold Gauntlets","ilvl":62,"reqLevel":57,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":44.4},
-          {"id":250552,"name":"Sentinel's Gloves","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":42.9},
           {"id":16737,"name":"Gauntlets of Valor","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":35.7}
         ],
         "waist": [
@@ -5709,11 +5701,11 @@
         ],
         "hands": [
           {"id":226870,"name":"Handguards of Heroism","ilvl":55,"reqLevel":0,"source":"Tier 0.5 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0.5","score":41.4},
+          {"id":273949,"name":"Handguards of Glory","ilvl":60,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":39.1},
           {"id":279264,"name":"Heavy Thorium Gauntlets","ilvl":65,"reqLevel":60,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":35.9},
           {"id":271940,"name":"Theramore Gauntlets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Theramore Expeditionary Force","label":"client","tier":null,"score":34.2,"faction":"alliance"},
           {"id":272095,"name":"Raider Gauntlets","ilvl":65,"reqLevel":60,"source":"Reputation: Exalted with Darkspear Raiders","label":"client","tier":null,"score":34.2,"faction":"horde"},
           {"id":12639,"name":"Stronghold Gauntlets","ilvl":62,"reqLevel":57,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":34.1},
-          {"id":250552,"name":"Sentinel's Gloves","ilvl":55,"reqLevel":50,"source":"Crafted: Blacksmithing","label":"client","tier":null,"score":32.7},
           {"id":16737,"name":"Gauntlets of Valor","ilvl":59,"reqLevel":54,"source":"Tier 0 set piece (where it comes from is not in client data yet)","label":"client","tier":"T0","score":25.6}
         ],
         "waist": [

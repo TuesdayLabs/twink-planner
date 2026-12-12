@@ -261,3 +261,28 @@ test('the page follows the character selected at the top: no Everyone view, no o
   await expect(picks).not.toContainText('Lavishly Jeweled Ring');   // the priest's pick, not the warrior's
   await expect(content).not.toContainText('Pastor Bedtime');
 });
+
+test('Seal of Sylvanas: on the Shadowfang Keep card, sourced from Arugal Must Die, pickable at 19 (WoW P-96)', async ({ page }) => {
+  const { errors } = await openPlanner(page, SCENARIOS.member);
+  const facts = await page.evaluate(() => {
+    const s = getItem('seal_of_sylvanas');
+    return {
+      exists: !!s, obtainable: s && reachableFor(s, 'warrior', 19), source: s && s.sourceDetail,
+      draftSource: s && s.sourceDraft, ap: s && s.stats.ap, str: s && (s.stats.str || 0),
+      card: DUNGEONS.sfk.bosses[0].items,
+    };
+  });
+  expect(facts.exists).toBe(true);             // was in RETIRED_ITEMS: the quest is pickable at 18
+  expect(facts.obtainable).toBe(true);
+  expect(facts.source).toContain('Arugal Must Die');
+  expect(facts.draftSource).toBe(false);       // the source comes from facts.jsonl, not the draft
+  expect(facts.ap).toBe(6);                    // client data: +8 Sta +6 AP, no Strength
+  expect(facts.str).toBe(0);
+  expect(facts.card).toEqual(['seal_of_sylvanas']);
+
+  await pickCharacter(page, 'warrior');
+  await openView(page, 'dungeon');
+  await page.locator('#dungeon-pills').getByRole('button', { name: /Shadowfang/ }).click();
+  await expect(page.getByTestId('boss-drops')).toContainText('Seal of Sylvanas');
+  expect(errors).toEqual([]);
+});
