@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "what": "The owner's Undead paladin at 60, Retribution as the second spec, Main (FUTURE_WORK P-91, owner 2026-12-12: yes). The Prot plan stays build-undead-paladin-60.json; this file is its own build in the companion (a spec check keeps it from merging into the Prot page build). Picks are Conquestcapped's Ret pre-raid list (updated 2026-12-11), editor picks, not logs; research/paladin.md §\"Ret as second spec\" holds the reasoning. Ret and Shockadin share every slot except neck, trinket 2 and the two-hander: the Shockadin choices are notes on those slots. Item ids and stats checked in client data 1.60.1.71346. Where Tier 0.5 pieces come from is not in client data (P-54): Mokvar, Valley of Wisdom, sells the other spec versions after the chain [F]. Labels: client = wowq client data for client_build; [F] = fan site.",
+  "generated": "2026-12-12",
+  "client_build": "1.60.1.71346",
+  "character": {"race": "Undead", "faction": "Horde", "class": "paladin", "spec": "retribution", "mode": "main", "level": 60, "name": "Undead Paladin 60 Ret", "professions": "Mining + Blacksmithing (characters/paladin.md)"},
+  "slots": [
+    {"slot": "head", "item": "Soulforge Greathelm", "item_id": 226976, "have": false, "source": "Tier 0.5 set piece (Retribution version; Mokvar sells the other spec versions after the chain [F])"},
+    {"slot": "neck", "item": "Mark of Fordring", "item_id": 15411, "have": false, "source": "Quest: In Dreams [F]", "note": "Shockadin takes a spell-power neck here instead"},
+    {"slot": "shoulder", "item": "Soulforge Spaulders", "item_id": 226969, "have": false, "source": "Tier 0.5 set piece (Retribution version)"},
+    {"slot": "back", "item": "Arcanoweave Cloak", "item_id": 272411, "have": false, "source": "Vendor: Pix Xizzix, 75 Tarnished Undermine Real [F]", "note": "1% hit"},
+    {"slot": "chest", "item": "Soulforge Breastplate", "item_id": 226973, "have": false, "source": "Tier 0.5 set piece (Retribution version)"},
+    {"slot": "wrist", "item": "Soulforge Bracers", "item_id": 226970, "have": false, "source": "Tier 0.5 set piece (Retribution version)"},
+    {"slot": "hands", "item": "Soulforge Gauntlets", "item_id": 226975, "have": false, "source": "Tier 0.5 set piece (Retribution version)", "note": "Conquestcapped's main list has Storm Gauntlets (Leatherworking, 1% hit) here; the set piece keeps the set bonus"},
+    {"slot": "waist", "item": "Soulforge Belt", "item_id": 226971, "have": false, "source": "Tier 0.5 set piece (Retribution version)", "note": "1% hit"},
+    {"slot": "legs", "item": "Soulforge Legplates", "item_id": 226972, "have": false, "source": "Tier 0.5 set piece (Retribution version)", "note": "Raid lists move to Champion's Legplates (Blacksmithing; plans' Forever source unconfirmed)"},
+    {"slot": "feet", "item": "Soulforge Warboots", "item_id": 226974, "have": false, "source": "Tier 0.5 set piece (Retribution version)"},
+    {"slot": "ring", "item": "Channeler's Ring", "item_id": 272406, "have": false, "source": "Vendor: Pix Xizzix [F]", "note": "1% hit"},
+    {"slot": "ring", "item": "Don Mauricio's Band of Domination", "item_id": 22433, "have": false, "source": "Drop: Scholomance [F]"},
+    {"slot": "trinket1", "item": "Heart of Wyrmthalak", "item_id": 22321, "have": false, "source": "Drop: Lower Blackrock Spire [F]"},
+    {"slot": "trinket2", "item": "Adaptive Combat Assistant", "item_id": 272437, "have": false, "source": "Vendor: Pix Xizzix, 125 Tarnished Undermine Real [F]", "note": "Shockadin takes a spell-power trinket here instead"},
+    {"slot": "weapon", "item": "Hammer of Thundering Hooves", "item_id": 280018, "have": false, "source": "Drop: Thunderhoof, The Shaper's Terrace [F]", "note": "No-craft pick, get this first. Shockadin wants Hammer of Divine Might (22333, spell power) instead"},
+    {"slot": "weapon", "item": "Nightfall", "item_id": 19169, "have": false, "source": "Crafted: Blacksmithing, Master Axesmith; plans need Exalted with the Thorium Brotherhood [F]", "note": "Upgrade if you choose Axesmith (FUTURE_WORK R-39); BoE, so the Auction House too"},
+    {"slot": "ranged", "item": "Libram of Law", "item_id": 272435, "have": false, "source": "Vendor: Pix Xizzix, 50 Tarnished Undermine Real [F]"}
+  ]
+}
