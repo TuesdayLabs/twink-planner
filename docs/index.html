@@ -1136,9 +1136,9 @@
     const ITEMS = {
       // HEAD
       lucky_fishing_hat: {
-        id: 'lucky_fishing_hat', name: 'Lucky Fishing Hat', quality: 'rare', ilvl: 35, slot: 'head', armorType: 'Cloth',
+        id: 'lucky_fishing_hat', name: 'Lucky Fishing Hat', quality: 'uncommon', ilvl: 40, slot: 'head', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
-        stats: { armor: 33, stam: 15 }, equipText: 'Fishing +5',
+        stats: { armor: 43, stam: 15, fishing: 5 }, equipText: 'Fishing +5',
         sourceType: 'Fishing', dungeonId: 'pvp_prof', sourceDetail: 'STV Fishing Extravaganza (Keefer\'s Angelfish)',
         xpRisk: 'safe', xpNote: '0 XP if summoned/escorted to STV coast carefully.'
       },
@@ -1151,8 +1151,8 @@
       },
       green_tinted_goggles: {
         id: 'green_tinted_goggles', name: 'Green Tinted Goggles', quality: 'uncommon', ilvl: 30, slot: 'head', armorType: 'Cloth',
-        binding: 'Bind on Equip', reqLevel: 10, classes: ['warrior'],
-        stats: { armor: 28, stam: 8, spi: 7 },
+        binding: 'Bind on Equip', reqLevel: 1, classes: ['warrior'],
+        stats: { armor: 35, stam: 8, spi: 7 },
         sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Engineering 150 (Warrior option)',
         xpRisk: 'safe', xpNote: 'Requires Engineering 150.'
       },
@@ -1161,7 +1161,7 @@
       scouts_medallion: {
         id: 'scouts_medallion', name: 'Scout\'s Medallion', quality: 'rare', ilvl: 23, slot: 'neck', armorType: 'Neck',
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest', 'warrior'],
-        stats: { stam: 5, agi: 4 },
+        stats: { agi: 6, stam: 2 },
         sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Honored Reputation',
         xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Stamina neck.'
       },
@@ -1175,23 +1175,23 @@
 
       // SHOULDER
       double_stitched_woolen: {
-        id: 'double_stitched_woolen', name: 'Double-Stitched Woolen Shoulders', quality: 'uncommon', ilvl: 23, slot: 'shoulder', armorType: 'Cloth',
-        binding: 'Bind on Equip', reqLevel: 18, classes: ['priest', 'warrior'],
-        stats: { armor: 29, stam: 4, int: 2 },
+        id: 'double_stitched_woolen', name: 'Double-Stitched Woolen Shoulders', quality: 'uncommon', ilvl: 22, slot: 'shoulder', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 17, classes: ['priest', 'warrior'],
+        stats: { armor: 27, spell_power: 4, stam: 4 },
         sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring (Craftable / AH)',
         xpRisk: 'safe', xpNote: 'Zero XP risk.'
       },
       talbar_mantle: {
-        id: 'talbar_mantle', name: 'Talbar Mantle', quality: 'rare', ilvl: 22, slot: 'shoulder', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 15, classes: ['priest', 'warrior'],
-        stats: { armor: 34, stam: 5, int: 4, spi: 4 },
+        id: 'talbar_mantle', name: 'Talbar Mantle', quality: 'uncommon', ilvl: 26, slot: 'shoulder', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
+        stats: { armor: 30, int: 4, stam: 2, mp5: 1 },
         sourceType: 'Quest', dungeonId: 'wc', sourceDetail: 'Wailing Caverns Quest: In Nightmares',
         xpRisk: 'caution', xpNote: 'Quest XP! Complete at Level 15–18.'
       },
       serpents_shoulders: {
         id: 'serpents_shoulders', name: 'Serpent\'s Shoulders', quality: 'rare', ilvl: 23, slot: 'shoulder', armorType: 'Leather',
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
-        stats: { armor: 72, stam: 4, agi: 9 },
+        stats: { armor: 68, spi: 7, agi: 5 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Lady Anacondra',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
@@ -1200,28 +1200,28 @@
       battle_healers_cloak: {
         id: 'battle_healers_cloak', name: 'Battle Healer\'s Cloak', quality: 'rare', ilvl: 23, slot: 'back', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest', 'warrior'],
-        stats: { armor: 22, stam: 5, int: 4, heal: 9, sp: 3 },
+        stats: { armor: 20, stam: 4, spi: 2, heal: 9, sp: 3 },
         sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Honored Reputation',
         xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Priest cloak.'
       },
       sporid_cape: {
-        id: 'sporid_cape', name: 'Sporid Cape', quality: 'uncommon', ilvl: 21, slot: 'back', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 16, classes: ['priest', 'warrior'],
-        stats: { armor: 18, stam: 5 },
+        id: 'sporid_cape', name: 'Sporid Cape', quality: 'rare', ilvl: 22, slot: 'back', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest', 'warrior'],
+        stats: { armor: 20, stam: 6 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       sentry_cloak: {
         id: 'sentry_cloak', name: 'Sentry Cloak', quality: 'rare', ilvl: 24, slot: 'back', armorType: 'Cloth',
         binding: 'Bind on Equip', reqLevel: 19, classes: ['warrior'],
-        stats: { armor: 24, stam: 4, agi: 4 },
+        stats: { armor: 21, stam: 5, agi: 4 },
         sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'World Drop / Auction House',
         xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
       },
       subterranean_cape: {
-        id: 'subterranean_cape', name: 'Subterranean Cape', quality: 'uncommon', ilvl: 19, slot: 'back', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 14, classes: ['warrior'],
-        stats: { armor: 16, stam: 3, str: 2 },
+        id: 'subterranean_cape', name: 'Subterranean Cape', quality: 'rare', ilvl: 18, slot: 'back', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 13, classes: ['warrior'],
+        stats: { armor: 17, hp5: 5, str: 3 },
         sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Taragaman the Hungerer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
@@ -1232,7 +1232,7 @@
         // one 15 (client data 71346; WoW P-101). Key kept so saved plans still point at it.
         id: 'pristine_vestments', name: 'Filigreed Pristine Gown', quality: 'rare', ilvl: 20, slot: 'chest', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 15, classes: ['priest'],
-        stats: { stam: 4, int: 5, spi: 3, heal: 13, sp: 5 },
+        stats: { armor: 37, heal: 13, sp: 5, int: 5, stam: 4, spi: 3 },
         sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
         xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Stam-Hybrid Priest chest!'
       },
@@ -1251,16 +1251,16 @@
         xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
       },
       blackened_defias_armor: {
-        id: 'blackened_defias_armor', name: 'Blackened Defias Armor', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Leather',
-        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
-        stats: { armor: 104, stam: 11, str: 4, agi: 3 },
+        id: 'blackened_defias_armor', name: 'Blackened Defias Armor', quality: 'rare', ilvl: 22, slot: 'chest', armorType: 'Leather',
+        binding: 'Bind on Pickup', reqLevel: 17, classes: ['warrior'],
+        stats: { armor: 89, stam: 10, agi: 3, str: 4 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Edwin VanCleef',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. Watch Westfall discovery XP.'
       },
       golemguard_chest: {
-        id: 'golemguard_chest', name: 'Golemguard Chest', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Mail',
-        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
-        stats: { armor: 195, stam: 10, str: 5 },
+        id: 'golemguard_chest', name: 'Golemguard Chest', quality: 'rare', ilvl: 18, slot: 'chest', armorType: 'Mail',
+        binding: 'Bind on Pickup', reqLevel: 13, classes: ['warrior'],
+        stats: { armor: 238, stam: 6 },
         sourceType: 'Dungeon', dungeonId: 'hot', sourceDetail: 'Hall of Thanes — Plunder',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
@@ -1273,7 +1273,7 @@
         xpRisk: 'safe', xpNote: 'Cosmetic slot.'
       },
       warsong_battle_tabard: {
-        id: 'warsong_battle_tabard', name: 'Warsong Battle Tabard', quality: 'rare', ilvl: 20, slot: 'tabard', armorType: 'Tabard',
+        id: 'warsong_battle_tabard', name: 'Warsong Battle Tabard', quality: 'common', ilvl: 20, slot: 'tabard', armorType: 'Tabard',
         binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
         stats: {}, sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Exalted Reputation',
         xpRisk: 'safe', xpNote: 'Cosmetic flex slot.'
@@ -1281,16 +1281,16 @@
 
       // WRIST
       mindthrust_bracers: {
-        id: 'mindthrust_bracers', name: 'Mindthrust Bracers', quality: 'rare', ilvl: 24, slot: 'wrist', armorType: 'Cloth',
-        binding: 'Bind on Equip', reqLevel: 19, classes: ['priest'],
-        stats: { armor: 21, int: 9, stam: 2 },
+        id: 'mindthrust_bracers', name: 'Mindthrust Bracers', quality: 'rare', ilvl: 22, slot: 'wrist', armorType: 'Cloth',
+        binding: 'Bind on Equip', reqLevel: 17, classes: ['priest'],
+        stats: { armor: 17, int: 5, stam: 1, mp5: 3 },
         sourceType: 'Dungeon', dungeonId: 'sfk', sourceDetail: 'Shadowfang Keep — Trash BoE / Auction House',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry or buy on AH.'
       },
       crystalline_cuffs: {
-        id: 'crystalline_cuffs', name: 'Crystalline Cuffs', quality: 'uncommon', ilvl: 19, slot: 'wrist', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 14, classes: ['priest'],
-        stats: { armor: 16, int: 3, spi: 3 },
+        id: 'crystalline_cuffs', name: 'Crystalline Cuffs', quality: 'rare', ilvl: 18, slot: 'wrist', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 13, classes: ['priest'],
+        stats: { armor: 15, spi: 3, stam: 2 },
         sourceType: 'Dungeon', dungeonId: 'rfc', sourceDetail: 'Ragefire Chasm — Taragaman the Hungerer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
@@ -1306,16 +1306,16 @@
 
       // HANDS
       pristine_gloves: {
-        id: 'pristine_gloves', name: 'Pristine Gloves', quality: 'rare', ilvl: 24, slot: 'hands', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
-        stats: { armor: 29, stam: 6, int: 4, heal: 13, sp: 5 },
+        id: 'pristine_gloves', name: 'Pristine Gloves', quality: 'rare', ilvl: 20, slot: 'hands', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 15, classes: ['priest'],
+        stats: { armor: 23, heal: 11, sp: 4, int: 3, stam: 4 },
         sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
         xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Stam-Hybrid Priest gloves.'
       },
       gold_flecked_gloves: {
-        id: 'gold_flecked_gloves', name: 'Gold-flecked Gloves', quality: 'uncommon', ilvl: 21, slot: 'hands', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 16, classes: ['priest'],
-        stats: { armor: 24, int: 5, spi: 3 },
+        id: 'gold_flecked_gloves', name: 'Gold-flecked Gloves', quality: 'rare', ilvl: 22, slot: 'hands', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest'],
+        stats: { armor: 25, str: 7, fire_res: 5 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Sneed',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
@@ -1329,9 +1329,9 @@
 
       // WAIST
       pristine_sash: {
-        id: 'pristine_sash', name: 'Pristine Sash', quality: 'rare', ilvl: 24, slot: 'waist', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
-        stats: { armor: 26, stam: 6, int: 4, heal: 11, sp: 4 },
+        id: 'pristine_sash', name: 'Pristine Sash', quality: 'rare', ilvl: 22, slot: 'waist', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest'],
+        stats: { armor: 22, heal: 11, sp: 4, int: 4, stam: 5 },
         sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
         xpRisk: 'safe', xpNote: 'Zero XP risk. Beats Belt of Arugal in Stamina.'
       },
@@ -1343,9 +1343,9 @@
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       cobrahns_grasp: {
-        id: 'cobrahns_grasp', name: 'Cobrahn\'s Grasp', quality: 'rare', ilvl: 23, slot: 'waist', armorType: 'Mail',
-        binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
-        stats: { armor: 116, stam: 5, str: 8 },
+        id: 'cobrahns_grasp', name: 'Cobrahn\'s Grasp', quality: 'rare', ilvl: 22, slot: 'waist', armorType: 'Mail',
+        binding: 'Bind on Pickup', reqLevel: 17, classes: ['warrior'],
+        stats: { armor: 107, str: 7, agi: 3 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Lord Cobrahn',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS Mail Belt.'
       },
@@ -1372,32 +1372,32 @@
         xpRisk: 'high', xpNote: 'Requires level 23.'
       },
       direhammer_leggings: {
-        id: 'direhammer_leggings', name: 'Direhammer Leggings', quality: 'rare', ilvl: 24, slot: 'legs', armorType: 'Mail',
-        binding: 'Bind on Pickup', reqLevel: 19, classes: ['warrior'],
-        stats: { armor: 175, stam: 10, str: 6 },
+        id: 'direhammer_leggings', name: 'Direhammer Leggings', quality: 'rare', ilvl: 18, slot: 'legs', armorType: 'Mail',
+        binding: 'Bind on Pickup', reqLevel: 13, classes: ['warrior'],
+        stats: { armor: 72, stam: 7, agi: 4 },
         sourceType: 'Dungeon', dungeonId: 'hot', sourceDetail: 'Hall of Thanes — Durgen Dirgehammer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
 
       // FEET
       nat_pagles_boots: {
-        id: 'nat_pagles_boots', name: 'Nat Pagle\'s Extreme Anglin\' Boots', quality: 'rare', ilvl: 35, slot: 'feet', armorType: 'Cloth',
+        id: 'nat_pagles_boots', name: 'Nat Pagle\'s Extreme Anglin\' Boots', quality: 'uncommon', ilvl: 40, slot: 'feet', armorType: 'Cloth',
         binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest', 'warrior'],
-        stats: { armor: 27, stam: 12 }, equipText: 'Fishing +5',
+        stats: { armor: 36, stam: 12, fishing: 5 }, equipText: 'Fishing +5',
         sourceType: 'Fishing', dungeonId: 'pvp_prof', sourceDetail: 'STV Fishing Extravaganza (Brownell\'s Blue Striped Racer)',
         xpRisk: 'safe', xpNote: '0 XP if escorted to STV coast. BiS Stamina boots!'
       },
       pristine_boots: {
-        id: 'pristine_boots', name: 'Pristine Boots', quality: 'rare', ilvl: 23, slot: 'feet', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
-        stats: { armor: 30, stam: 6, int: 4, heal: 9, sp: 3 },
+        id: 'pristine_boots', name: 'Pristine Boots', quality: 'rare', ilvl: 17, slot: 'feet', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 12, classes: ['priest'],
+        stats: { armor: 23, heal: 9, sp: 3, int: 3, stam: 4 },
         sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
         xpRisk: 'safe', xpNote: 'Zero XP risk.'
       },
       savage_trodders: {
         id: 'savage_trodders', name: 'Savage Trodders', quality: 'rare', ilvl: 23, slot: 'feet', armorType: 'Mail',
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
-        stats: { armor: 138, stam: 6, str: 4 },
+        stats: { armor: 134, stam: 7, hp5: 6 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Lord Serpentis',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
@@ -1413,7 +1413,7 @@
       lavishly_jeweled_ring: {
         id: 'lavishly_jeweled_ring', name: 'Lavishly Jeweled Ring', quality: 'rare', ilvl: 22, slot: 'finger2', armorType: 'Finger',
         binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest'],
-        stats: { stam: 4, int: 6, heal: 9, sp: 3 },
+        stats: { agi: 2, int: 6, heal: 9, sp: 3 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Gilnid (Forever 1.60.1 Rework)',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS Priest ring.'
       },
@@ -1425,16 +1425,16 @@
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS Warrior ring.'
       },
       deep_fathom_ring: {
-        id: 'deep_fathom_ring', name: 'Deep Fathom Ring', quality: 'rare', ilvl: 21, slot: 'finger2', armorType: 'Finger',
-        binding: 'Bind on Pickup', reqLevel: 15, classes: ['priest'],
-        stats: { stam: 3, int: 3, spi: 6 },
+        id: 'deep_fathom_ring', name: 'Deep Fathom Ring', quality: 'rare', ilvl: 24, slot: 'finger2', armorType: 'Finger',
+        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
+        stats: { spi: 5, stam: 3, spell_pen: 1 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Mutanus the Devourer',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       advisors_ring: {
         id: 'advisors_ring', name: 'Advisor\'s Ring', quality: 'rare', ilvl: 23, slot: 'finger1', armorType: 'Finger',
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
-        stats: { stam: 3, int: 4, mp5: 2 },
+        stats: { stam: 2, mp5: 2, spell_power: 5 },
         sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Honored Reputation',
         xpRisk: 'safe', xpNote: 'Zero XP risk.'
       },
@@ -1478,16 +1478,16 @@
         xpRisk: 'safe', xpNote: 'Zero XP risk. Unlocks +10 Stam Off-Hand!'
       },
       emberstone_staff: {
-        id: 'emberstone_staff', name: 'Emberstone Staff', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'Two-Hand Staff',
-        isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
-        stats: { stam: 5, int: 8, spi: 5 },
+        id: 'emberstone_staff', name: 'Emberstone Staff', quality: 'rare', ilvl: 22, slot: 'mainhand', armorType: 'Two-Hand Staff',
+        isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 17, classes: ['priest'],
+        stats: { stam: 8, fire_res: 8 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Captain Greenskin',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
       living_root: {
         id: 'living_root', name: 'Living Root', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'Two-Hand Staff',
         isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest'],
-        stats: { stam: 6, spi: 12 },
+        stats: { spi: 5, stam: 2, nature_res: 9, heal: 45 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Verdan the Everliving',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
@@ -1501,7 +1501,7 @@
       smites_mighty_hammer: {
         id: 'smites_mighty_hammer', name: 'Smite\'s Mighty Hammer', quality: 'rare', ilvl: 23, slot: 'mainhand', armorType: 'Two-Hand Mace',
         isTwoHand: true, binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
-        stats: { stam: 4, str: 11 },
+        stats: { str: 11, agi: 4 },
         sourceType: 'Dungeon', dungeonId: 'dm', sourceDetail: 'The Deadmines — Mr. Smite',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry.'
       },
@@ -1520,9 +1520,9 @@
         xpRisk: 'safe', xpNote: '0 XP if carried for Timbermaw beads/rep.'
       },
       worn_turtle_shell_shield: {
-        id: 'worn_turtle_shell_shield', name: 'Worn Turtle Shell Shield', quality: 'rare', ilvl: 22, slot: 'offhand', armorType: 'Shield',
-        binding: 'Bind on Pickup', reqLevel: 17, classes: ['warrior'],
-        stats: { armor: 472, stam: 5, spi: 2 },
+        id: 'worn_turtle_shell_shield', name: 'Worn Turtle Shell Shield', quality: 'rare', ilvl: 21, slot: 'offhand', armorType: 'Shield',
+        binding: 'Bind on Pickup', reqLevel: 16, classes: ['warrior'],
+        stats: { armor: 530, mp5: 2 },
         sourceType: 'Dungeon', dungeonId: 'wc', sourceDetail: 'Wailing Caverns — Kresh',
         xpRisk: 'safe', xpNote: '0 XP with a {carry} carry. BiS FC Shield.'
       },
@@ -1535,10 +1535,10 @@
       },
       gravestone_scepter: {
         id: 'gravestone_scepter', name: 'Gravestone Scepter', quality: 'rare', ilvl: 29, slot: 'ranged', armorType: 'Wand',
-        binding: 'Bind on Pickup', reqLevel: 0, classes: ['priest'],
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest'],
         // Had +5 healing and +5 spell power until 2026-12-12, which A3 added on top of client data: the Wowhead tooltip
         // has +3 Spirit and Equip +6 Shadow damage only, no healing (WoW P-94).
-        stats: { spi: 3 }, equipText: '29.0 DPS Shadow Wand; Equip: +6 Shadow damage',
+        stats: { spi: 3, shadow_sp: 6 }, equipText: '29.0 DPS Shadow Wand; Equip: +6 Shadow damage',
         sourceType: 'Quest', dungeonId: 'bfd', sourceDetail: 'Blackfathom Deeps Quest: Blackfathom Villainy (reward choice)',
         xpRisk: 'high', xpNote: 'HIGH XP RISK: a level 27 quest, from level 18 (about 7,850 XP). One reward per character: this, Dark Ritual Leggings, Cultist\'s Armguards or Arctic Buckler.'
       },
@@ -1554,7 +1554,7 @@
       outriders_bow: {
         id: 'outriders_bow', name: 'Outrider\'s Bow', quality: 'rare', ilvl: 23, slot: 'ranged', armorType: 'Bow',
         binding: 'Bind on Pickup', reqLevel: 18, classes: ['warrior'],
-        stats: { stam: 3, agi: 3 },
+        stats: { stam: 3, agi: 2 },
         sourceType: 'WSG PvP', dungeonId: 'pvp_prof', sourceDetail: 'Warsong Gulch — Revered Reputation',
         xpRisk: 'safe', xpNote: 'Zero XP risk.'
       }
