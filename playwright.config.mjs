@@ -3,7 +3,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const CI = !!process.env.CI;
-const PORT = 4173;
+// PW_PORT lets parallel chats each run the suite on their own server (shared 4173 broke each other's runs).
+const PORT = Number(process.env.PW_PORT || 4173);
 
 const browserProjects = [
   { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } } },
