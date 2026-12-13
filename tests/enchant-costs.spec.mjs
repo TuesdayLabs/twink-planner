@@ -1,4 +1,4 @@
-// Enchant costs on the Crafting tab (WoW P-98, 2026-12-13): per slot the planned enchant, its mats at the last
+// Enchant costs (WoW P-98, 2026-12-13; on the Enchanting tab since P-114): per slot the planned enchant, its mats at the last
 // Auctionator scan, the cheaper of mats and a scroll, a plan total for what isn't applied yet, and each slot's
 // options sorted by cost or by the spec's weights with one click to plan one. Prices are a fixed fixture.
 import { test, expect } from '@playwright/test';
@@ -21,7 +21,7 @@ async function openEnch(page, prices = PRICES()) {
     : route.fulfill({ status: 404, body: 'not found' }));
   const run = await openPlanner(page, SCENARIOS.admin);
   await page.waitForFunction(() => INV && INV.size > 1000 && SPECS && RECIPE_BY_SPELL);
-  await openView(page, 'crafting');
+  await openView(page, 'enchanting');
   return run;
 }
 const slotRow = (page, s) => page.locator(`[data-ench-slot="${s}"]`);
@@ -116,8 +116,8 @@ test('import records the worn enchant; the planned item with the planned enchant
   await page.getByRole('button', { name: /^Main Hand[: (]/ }).click();
   await expect(page.locator('#slot-worn [data-worn-ench]')).toHaveAttribute('data-worn-ench', 'same');
 
-  // Crafting: the main hand is on the gear, so it leaves the to-apply count without a tick.
-  await openView(page, 'crafting');
+  // Enchanting: the main hand is on the gear, so it leaves the to-apply count without a tick.
+  await openView(page, 'enchanting');
   await expect(slotRow(page, 'mainhand').locator('[data-on-gear]')).toBeVisible();
   const todo = await page.evaluate(() => enchSlots('warrior').filter(s => activeEnchant('warrior', s)
     && !state.obtained[enchTick(s, activeEnchant('warrior', s))] && !(wornEnchState('warrior', s) || {}).match).length);
@@ -139,9 +139,59 @@ test('a worn enchant saved in the database shows against the plan after a reload
     { char_id: 'priest', slot: 'hands', equipped_item: null, enchant: null, worn_item: '', worn_enchant: '' }];
   await openPlanner(page, () => s);
   await page.waitForFunction(() => INV && INV.size > 1000 && RECIPE_BY_SPELL);
-  await openView(page, 'crafting');
+  await openView(page, 'enchanting');
   // Feet: Minor Speed is planned and was seen, but not on the planned boots, so it still counts as to do.
   await expect(slotRow(page, 'feet').locator('[data-ench-worn]')).toHaveAttribute('data-ench-worn', 'same');
   await expect(slotRow(page, 'feet').locator('[data-on-gear]')).toHaveCount(0);
   await expect(slotRow(page, 'hands').locator('[data-ench-worn="diff"]')).toContainText('On your gear: no enchant');
+});
+
+// P-114: the Gear tab's enchant box. Each option carries its cost at the last scan; the planned enchant has an
+// Applied tick (the same tick as the Enchanting tab), its mats and its cost.
+test('Gear: enchant options show their cost; Applied ticks the same enchant the Enchanting tab shows', async ({ page }) => {
+  await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PRICES()) }));
+  const { errors } = await openPlanner(page, SCENARIOS.admin);
+  await page.waitForFunction(() => INV && INV.size > 1000 && RECIPE_BY_SPELL && PRICES);
+  await openView(page, 'paperdoll');
+  await page.getByRole('button', { name: /^Feet[: (]/ }).click();
+  await expect(page.locator('#enchant-select option[value="911"]')).toContainText('Boots - Minor Speed · ~10g 0s');
+  const box = page.locator('[data-gear-ench="911"]');
+  await expect(box.locator('[data-cost]')).toHaveAttribute('data-cost', String(10 * G));
+  await expect(page.locator('[data-gear-ench-mats] [data-mat="11177"]')).toContainText('1 × Small Radiant Shard');
+  await box.locator('[data-ench-applied]').check();
+  await expect.poll(async () => (await writes(page)).filter(w => w.table === 'owned').map(w => w.payload?.item_id)).toContain('ench:feet:911');
+  await openView(page, 'enchanting');
+  await expect(slotRow(page, 'feet').locator('[data-applied]')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+// P-114: Data freshness at the top right: the AH scan date, the character's last import, the client data.
+test('Data freshness names the AH scan, the last game import and the client data', async ({ page }) => {
+  await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PRICES()) }));
+  const { errors } = await openPlanner(page, SCENARIOS.member);
+  await page.waitForFunction(() => INV && INV.size > 1000 && PRICES);
+  await page.locator('#btn-fresh').click();
+  await expect(page.locator('#fresh-menu')).toBeVisible();
+  await expect(page.locator('#fresh-ah')).toContainText('Scanned 2026-12-12');
+  await expect(page.locator('#data-stamp')).toContainText('Item data: build');
+  await page.locator('#btn-fresh').click();
+
+  await openView(page, 'paperdoll');
+  await pickCharacter(page, 'warrior');
+  await expect(page.locator('#fresh-import')).toContainText('None on this device yet');
+  const exp = warriorExport(await clientIds(page));
+  await page.locator('#btn-import-game').click();
+  await page.locator('#import-text').fill(pex(exp));
+  await page.locator('#import-apply').click();
+  await expect(page.locator('#fresh-import')).toContainText(`Exported in game ${exp.exportedAt}`);
+  expect(errors).toEqual([]);
+});
+
+test('the character switcher sits in the tab row, under Group and the account button', async ({ page }) => {
+  await openPlanner(page, SCENARIOS.admin);
+  const sw = await page.locator('#char-switcher').boundingBox(), user = await page.locator('#btn-user').boundingBox();
+  const nav = await page.locator('nav[aria-label="Sections"]').boundingBox();
+  expect(sw.y).toBeGreaterThanOrEqual(user.y + user.height);
+  expect(sw.y + sw.height).toBeLessThanOrEqual(nav.y + nav.height + 6);
+  expect(sw.x).toBeGreaterThan(nav.x + nav.width - 4);
 });

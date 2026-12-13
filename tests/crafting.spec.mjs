@@ -1,5 +1,5 @@
-// Crafting tab (WoW P-79, 2026-12-07): one place for professions. The plan's crafts (items a recipe makes and
-// enchants a recipe applies) with who can make each and an Acquired tick, the reagents for the crafts not ticked,
+// Crafting tab (WoW P-79, 2026-12-07): one place for professions. The plan's crafts (items a recipe makes; enchants
+// moved to the Enchanting tab in P-114) with who can make each and an Acquired tick, the reagents for the crafts not ticked,
 // and everything a profession makes that the character can wear, with the verdict against the plan.
 import { test, expect } from '@playwright/test';
 import { openPlanner, SCENARIOS, openView, pickCharacter, writes, OWNER } from './helpers.mjs';
@@ -37,10 +37,8 @@ test('the plan\'s crafts: who makes each, by the build\'s professions and the le
   await expect(row(page, 'item:trinket2')).toHaveAttribute('data-tone', 'warn');
   const lvl = await page.evaluate(() => planLevel('priest'));
   await expect(row(page, 'item:trinket2').locator('[data-who]')).toHaveText(`Yours, but yellow at 165: above the 150 skill cap at level ${lvl}`);
-  // Enchants are crafts too; without Enchanting, the scroll is the way.
-  await expect(row(page, 'enchant:feet')).toContainText('Boots - Minor Speed');
-  await expect(row(page, 'enchant:feet').locator('[data-who]')).toContainText('Buy the scroll, or ask an enchanter');
-  await expect(row(page, 'enchant:feet').locator('[data-reagents]')).toContainText('Reagents:');
+  // P-114: enchants live on the Enchanting tab, not here.
+  await expect(page.locator('[data-craft-row^="enchant:"]')).toHaveCount(0);
   // The recipe: reagents and where it is learned.
   await expect(row(page, 'item:hands').locator('[data-reagents]')).toContainText('Reagents:');
   await expect(row(page, 'item:hands').locator('[data-taught-by]')).toContainText('Learned from:');
@@ -61,7 +59,7 @@ test('with no professions set, a bind-on-pickup craft reads as someone else\'s, 
     .toMatchObject({ payload: { professions: ['Tailoring'] }, filters: [['id', 'priest']] });
 });
 
-test('ticking a craft takes its reagents off the gather list; enchant ticks are saved apart from items', async ({ page }) => {
+test('ticking a craft takes its reagents off the gather list', async ({ page }) => {
   await openCrafting(page, scenario(['Tailoring']));
   const gloves = await page.evaluate(() => planCrafts('priest').find(r => r.slot === 'hands' && r.kind === 'item').recipe.reagents);
   const first = gloves[0];
@@ -72,10 +70,6 @@ test('ticking a craft takes its reagents off the gather list; enchant ticks are 
   await expect(page.locator('[data-craft-count]')).toHaveText(/^1 of \d+ done$/);
   await expect.poll(async () => (await writes(page)).filter(w => w.table === 'owned').map(w => w.payload?.item_id))
     .toContain('pristine_gloves');
-  // An enchant's tick names the slot and the enchant, so a changed enchant starts unticked.
-  await row(page, 'enchant:feet').getByRole('checkbox').check();
-  await expect.poll(async () => (await writes(page)).filter(w => w.table === 'owned').map(w => w.payload?.item_id))
-    .toContain('ench:feet:911');
   // Home's "acquired" count is items only.
   await openView(page, 'home');
   await expect(page.locator('#home-characters')).toContainText('1 acquired');

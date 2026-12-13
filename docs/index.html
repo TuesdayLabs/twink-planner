@@ -330,21 +330,30 @@
           </button>
 
           <span id="sync-status" class="hidden lg:inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold border border-slate-700 text-slate-400">Offline</span>
-          <span id="sync-time" class="hidden xl:inline text-[11px] text-slate-400 whitespace-nowrap"></span>
-          <span id="data-stamp" class="hidden 2xl:inline text-[11px] text-slate-500 whitespace-nowrap" title="The game data the item lists are built from: its client build and the day the files were generated"></span>
 
-          <!-- Character switcher -->
+          <!-- Data freshness (WoW P-114): how old each data source is: AH prices, the last import from the game,
+               the client data the lists are built from, the live database -->
           <div class="relative">
-            <button id="char-switcher" type="button" onclick="toggleMenu('char-menu')" aria-haspopup="true" aria-expanded="false" aria-controls="char-menu"
-              class="flex items-center gap-2 h-9 pl-1 pr-1.5 sm:pr-2.5 rounded-lg bg-slatepanel border border-wowborder hover:border-wowgold transition min-w-0">
-              <span id="char-switcher-icon"></span>
-              <span class="hidden sm:block text-left leading-tight min-w-0 max-w-[10rem]">
-                <span id="char-switcher-name" class="block text-xs font-bold truncate"></span>
-                <span id="char-switcher-sub" class="block text-[10px] text-slate-400 truncate"></span>
-              </span>
-              <svg class="hidden sm:block w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            <button id="btn-fresh" type="button" onclick="toggleMenu('fresh-menu')" aria-haspopup="true" aria-expanded="false" aria-controls="fresh-menu" aria-label="Data freshness"
+              class="inline-flex h-9 px-2 rounded-lg text-[12px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition items-center gap-1.5">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span class="hidden lg:inline">Data</span>
+              <span id="fresh-dot" class="w-2 h-2 rounded-full bg-slate-500" data-tone="none"></span>
             </button>
-            <div id="char-menu" class="hidden menu-panel right-0 w-72 max-w-[calc(100vw-1.5rem)] p-1.5 max-h-[70vh] overflow-y-auto" role="menu" aria-label="Characters"></div>
+            <div id="fresh-menu" class="hidden menu-panel right-0 w-80 max-w-[calc(100vw-1.5rem)] p-3" role="dialog" aria-label="Data freshness">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Data freshness</div>
+              <dl class="space-y-2.5 text-xs">
+                <div data-fresh="ah"><dt class="text-slate-400">AH prices <span class="text-slate-500">· PvP realm, Horde</span></dt>
+                  <dd id="fresh-ah" class="text-slate-100">Loading…</dd></div>
+                <div data-fresh="import"><dt class="text-slate-400">Game import <span id="fresh-import-who" class="text-slate-500"></span></dt>
+                  <dd id="fresh-import" class="text-slate-100"></dd></div>
+                <div data-fresh="client"><dt class="text-slate-400">Game data <span class="text-slate-500">· items, enchants, recipes</span></dt>
+                  <dd id="data-stamp" class="text-slate-100" title="The game data the item lists are built from: its client build and the day the files were generated"></dd></div>
+                <div data-fresh="sync"><dt class="text-slate-400">Plans <span class="text-slate-500">· shared database</span></dt>
+                  <dd id="sync-time" class="text-slate-100"></dd></div>
+              </dl>
+              <p class="mt-2.5 pt-2 border-t border-slate-800 text-[11px] text-slate-500">AH prices are as fresh as the last Auctionator scan Claude turned into the page's prices. A game import is recorded on the device that did it.</p>
+            </div>
           </div>
 
           <button id="btn-group" type="button" onclick="openGroup()" class="hidden inline-flex relative h-9 px-2 rounded-lg text-[12px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition items-center gap-1.5" aria-label="Group">
@@ -377,18 +386,35 @@
         </div>
       </div>
 
-      <!-- Site tabs -->
-      <nav class="flex items-center gap-0.5 overflow-x-auto -mx-1" aria-label="Sections">
+      <!-- Site tabs, with the character switcher at the right end (P-114: one row under Group and the account) -->
+      <div class="flex items-center gap-2">
+      <nav class="flex-1 min-w-0 flex items-center gap-0.5 overflow-x-auto -mx-1" aria-label="Sections">
         <button id="tab-home" type="button" onclick="switchView('home')" class="nav-tab">Home</button>
         <button id="tab-paperdoll" type="button" onclick="switchView('paperdoll')" class="nav-tab">Gear</button>
         <button id="tab-dungeon" type="button" onclick="switchView('dungeon')" class="nav-tab">Dungeons</button>
         <button id="tab-checklist" type="button" onclick="switchView('checklist')" class="nav-tab">Checklist</button>
+        <button id="tab-enchanting" type="button" onclick="switchView('enchanting')" class="nav-tab">Enchanting</button>
         <button id="tab-crafting" type="button" onclick="switchView('crafting')" class="nav-tab">Crafting</button>
         <button id="tab-professions" type="button" onclick="switchView('professions')" class="nav-tab">Professions</button>
         <button id="tab-consumables" type="button" onclick="switchView('consumables')" class="nav-tab">Consumables</button>
         <button id="tab-fishing" type="button" onclick="switchView('fishing')" class="nav-tab">Fishing</button>
         <button id="tab-items" type="button" onclick="switchView('items')" class="nav-tab">Items</button>
       </nav>
+
+          <!-- Character switcher -->
+          <div class="relative shrink-0 py-1">
+            <button id="char-switcher" type="button" onclick="toggleMenu('char-menu')" aria-haspopup="true" aria-expanded="false" aria-controls="char-menu"
+              class="flex items-center gap-2 h-9 pl-1 pr-1.5 sm:pr-2.5 rounded-lg bg-slatepanel border border-wowborder hover:border-wowgold transition min-w-0">
+              <span id="char-switcher-icon"></span>
+              <span class="hidden sm:block text-left leading-tight min-w-0 max-w-[10rem]">
+                <span id="char-switcher-name" class="block text-xs font-bold truncate"></span>
+                <span id="char-switcher-sub" class="block text-[10px] text-slate-400 truncate"></span>
+              </span>
+              <svg class="hidden sm:block w-3.5 h-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div id="char-menu" class="hidden menu-panel right-0 w-72 max-w-[calc(100vw-1.5rem)] p-1.5 max-h-[70vh] overflow-y-auto" role="menu" aria-label="Characters"></div>
+          </div>
+      </div>
     </div>
   </header>
 
@@ -666,8 +692,14 @@
     <section id="view-crafting" class="hidden space-y-4">
       <div id="craft-head" class="panel p-4"></div>
       <div id="craft-plan" class="panel p-4"></div>
-      <div id="craft-ench" class="panel p-4"></div>
       <div id="craft-make" class="panel p-4"></div>
+    </section>
+
+    <!-- ENCHANTING (WoW P-114): the plan's enchants per slot with their AH cost, applied ticks and each slot's options
+         (P-98's Enchant costs, moved off Crafting) -->
+    <section id="view-enchanting" class="hidden space-y-4">
+      <div id="ench-head" class="panel p-4"></div>
+      <div id="craft-ench" class="panel p-4"></div>
     </section>
 
     <!-- =====================================================================
@@ -2422,7 +2454,7 @@
       // Owned items are tracked per character; the UI shows the active character's.
       get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
     };
-    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'crafting', 'professions', 'consumables', 'fishing', 'items'];
+    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'enchanting', 'crafting', 'professions', 'consumables', 'fishing', 'items'];
     let wantedChar = null;
 
     function loadLocal() {
@@ -2513,6 +2545,39 @@
       document.getElementById('sync-time').textContent = text;
       document.getElementById('sync-time-menu').textContent = text;
       if (typeof AddonSync !== 'undefined') AddonSync.changed();   // P-100: re-upload the addon's plan if it changed
+    }
+
+    /* ---- Data freshness (P-114) ----
+       The header's Data button: the AH scan date (prices.json), this character's last Import from game (kept per
+       device: no database column holds it yet), the client data build (setDataStamp) and the live sync time
+       (markSynced). The dot takes the AH scan's age: green up to 2 days, amber up to 7, red after. */
+    const IMPORT_AT_KEY = 'twink-planner-import-at';
+    function importAtOf(cid) { try { return (JSON.parse(localStorage.getItem(IMPORT_AT_KEY) || '{}') || {})[cid] || null; } catch (e) { return null; } }
+    function setImportAt(cid, at) {
+      try {
+        const all = JSON.parse(localStorage.getItem(IMPORT_AT_KEY) || '{}') || {};
+        if (at) all[cid] = at; else delete all[cid];
+        localStorage.setItem(IMPORT_AT_KEY, JSON.stringify(all));
+      } catch (e) {}
+    }
+    const ageDays = iso => Math.round((Date.now() - new Date(iso.slice(0, 10) + 'T12:00:00').getTime()) / 86400000);
+    function renderFreshness() {
+      const ah = document.getElementById('fresh-ah'), dot = document.getElementById('fresh-dot');
+      if (!ah) return;
+      let tone = 'none';
+      if (PRICES && PRICES.scanned) {
+        const d = ageDays(PRICES.scanned);
+        tone = d <= 2 ? 'ok' : d <= 7 ? 'warn' : 'old';
+        ah.innerHTML = `Scanned ${esc(PRICES.scanned)} <span class="text-slate-400">(${daysAgo(PRICES.scanned)})</span>`;
+      } else ah.textContent = PRICES_LOAD === 'failed' ? 'Did not load' : PRICES ? 'Scan date unknown' : 'Loading…';
+      dot.dataset.tone = tone;
+      dot.className = 'w-2 h-2 rounded-full ' + { ok: 'bg-emerald-400', warn: 'bg-amber-400', old: 'bg-rose-500', none: 'bg-slate-500' }[tone];
+      document.getElementById('btn-fresh').title = 'Data freshness: AH prices ' + (PRICES && PRICES.scanned ? 'scanned ' + daysAgo(PRICES.scanned) : 'unknown');
+      const cid = state.char, ch = CHARACTERS[cid], at = ch ? importAtOf(cid) : null;
+      document.getElementById('fresh-import-who').textContent = ch ? '· ' + charName(cid) : '';
+      document.getElementById('fresh-import').innerHTML = !ch ? '<span class="text-slate-500">No character</span>'
+        : at ? `Exported in game ${esc(at)} <span class="text-slate-400">(${daysAgo(at.slice(0, 10))})</span>`
+        : '<span class="text-slate-500">None on this device yet: /pexport in game, then Import from game</span>';
     }
 
     function setSync(label, tone) {
@@ -3393,6 +3458,9 @@
       wornChanged.forEach(s => { worn[s] = wornNext[s]; if (wEnchNext[s] != null) wEnch[s] = wEnchNext[s]; });
       writeWorn(cid, wornChanged);
       if (lvlNext !== lvlPrev) { state.levels[cid] = lvlNext; writeCharacter(cid); }
+      // P-114: when this import's export was made in game (or now, for an export without a time), for Data freshness.
+      const atPrev = importAtOf(cid), atNext = d.at || new Date().toLocaleString('sv-SE').slice(0, 16);
+      setImportAt(cid, atNext);
       closeImport(); renderAll();
       const undo = () => {
         if (!canEdit(cid)) return;
@@ -3405,6 +3473,7 @@
         });
         writeWorn(cid, back);
         if (lvlNext !== lvlPrev && state.levels[cid] === lvlNext) { state.levels[cid] = lvlPrev; writeCharacter(cid); }
+        if (importAtOf(cid) === atNext) setImportAt(cid, atPrev);
         renderAll(); showToast('Import undone.');
       };
       const lvlMsg = lvlNext !== lvlPrev ? `, level set to ${lvlNext}` : '';
@@ -4183,7 +4252,26 @@
       const optTitle = e => [e.how, e.effect].filter(Boolean).join(' · ');
       const enchantOptions = (savedEnch && savedEnch.missing
         ? `<option value="${esc(savedEnch.id)}" selected>Old pick: ${esc(savedEnch.name)} (not in the game's data, not counted)</option>` : '') +
-        fitting.map(e => `<option value="${esc(e.id)}" ${e.id === curId ? 'selected' : ''} title="${esc(optTitle(e))}">${esc(e.name)}</option>`).join('');
+        fitting.map(e => `<option value="${esc(e.id)}" ${e.id === curId ? 'selected' : ''} title="${esc(optTitle(e))}">${esc(e.name)}${optPrice(e)}</option>`).join('');
+      // P-114: the planned enchant's Applied tick (the same tick as the Enchanting tab), what it costs and its mats.
+      const actE = activeEnchant(cid, slotKey);
+      const enchBox = !actE ? '' : (() => {
+        const tick = enchTick(slotKey, actE), ticked = !!state.obtained[tick];
+        const wes = wornEnchState(cid, slotKey), onGear = !!(wes && wes.match);
+        const c = PRICES ? enchCost(actE) : null, mats = c ? matsLine(c) : '';
+        return `<div class="flex flex-wrap items-center justify-between gap-2 pt-1" data-gear-ench="${esc(actE.id)}">
+            <div class="flex items-center gap-2">
+              <label class="flex items-center gap-1.5 text-xs text-slate-300 bg-slatecard px-2.5 py-1 rounded-lg border border-wowborder cursor-pointer">
+                <input type="checkbox" data-ench-applied ${ticked || onGear ? 'checked' : ''} ${canEdit(cid) ? '' : 'disabled'} onchange="toggleObtained('${esc(tick)}')" class="accent-emerald-500" />
+                <span>Applied</span>
+              </label>
+              ${onGear ? '<span class="chip text-emerald-300 border-emerald-700/70" data-on-gear title="Your last Import from game saw it on the planned item">On your gear</span>' : ''}
+            </div>
+            <div class="text-xs text-right" data-gear-ench-cost>${c ? costText(c) : `<span class="text-slate-500">${PRICES_LOAD === 'failed' ? 'AH prices did not load' : 'Loading AH prices…'}</span>`}</div>
+          </div>
+          ${mats ? `<div class="text-[11px] text-slate-300" data-gear-ench-mats>${mats}</div>` : ''}
+          <div class="text-[10px] text-slate-500">${PRICES && PRICES.scanned ? `AH scan ${esc(PRICES.scanned)} (${daysAgo(PRICES.scanned)}) · ` : ''}<button type="button" onclick="switchView('enchanting')" class="underline hover:text-wowgold">Every enchant and its cost</button></div>`;
+      })();
       const enchNote = !savedEnch ? ''
         : savedEnch.missing ? `<p id="enchant-note" class="text-[11px] text-amber-300">The saved pick, ${esc(savedEnch.name)}, isn't in the game's data, so it isn't counted. Pick another.</p>`
         : !enchantFits(savedEnch, slotKey, cid) ? '<p id="enchant-note" class="text-[11px] text-amber-300">This enchant doesn\'t go on the item in this slot, so it isn\'t counted.</p>'
@@ -4334,6 +4422,7 @@
             ${enchantOptions}
           </select>
           ${enchNote}
+          ${enchBox}
         </div>
 
         ${compareRow}
@@ -4843,7 +4932,7 @@
     const enchTick = (slot, e) => `ench:${slot}:${e.id}`;
     const knows = (cid, prof) => SECONDARY_PROFS.includes(prof) || profsOf(cid).includes(prof);
 
-    // [{ kind: 'item' | 'enchant', slot, item?, ench?, recipe, tick, scroll? }] in paper-doll slot order.
+    // [{ kind: 'item', slot, item, recipe, tick }] in paper-doll slot order. Enchants left for the Enchanting tab (P-114).
     function planCrafts(cid) {
       const eq = state.equipped[cid] || {}, rows = [], seen = new Set();
       const twoHand = getItem(eq.mainhand)?.isTwoHand;
@@ -4854,10 +4943,6 @@
           seen.add(it.id);
           rows.push({ kind: 'item', slot, item: it, recipe: rs.find(r => knows(cid, r.profession)) || rs[0], tick: it.id });
         }
-        const e = activeEnchant(cid, slot);
-        const src = e && (e.sources || []).find(s => s.kind === 'recipe');
-        if (src) rows.push({ kind: 'enchant', slot, ench: e, recipe: (RECIPE_BY_SPELL && RECIPE_BY_SPELL.get(src.spell)) || src,
-          tick: enchTick(slot, e), scroll: (e.sources || []).some(s => s.kind === 'item') });
       }
       return rows;
     }
@@ -4868,7 +4953,6 @@
       if (mine && r.yellow <= cap) return { tone: 'ok', text: `You make it: ${r.profession} (yellow at ${r.yellow})` };
       if (mine) return { tone: 'warn', text: `Yours, but yellow at ${r.yellow}: above the ${cap} skill cap at level ${planLevel(cid)}` };
       if (bop) return { tone: 'bad', text: `Not your profession: bind on pickup, so only a ${r.profession} crafter can make and wear it` };
-      if (row.kind === 'enchant') return { tone: 'buy', text: row.scroll ? `Buy the scroll, or ask an enchanter (${r.profession} ${r.yellow})` : `Ask an enchanter (${r.profession} ${r.yellow})` };
       return { tone: 'buy', text: `Buy it, or ask a ${r.profession} crafter (${r.yellow}): not bind on pickup` };
     }
     const WHO_CLS = { ok: 'text-emerald-300 border-emerald-700/70', warn: 'text-amber-300 border-amber-700/70',
@@ -4930,13 +5014,13 @@
        reagents (vials, rods) are rarely on the AH, so a cost can leave items out; it says how many. */
     let enchSort = 'cost';       // cost | value
     let enchOpen = new Set();    // slots whose option list is open
-    let PRICES_LOAD = 'idle';    // the Crafting tab loads prices.json itself; Consumables may already have
+    let PRICES_LOAD = 'idle';    // loaded at start (P-114: Gear, Enchanting and Data freshness all show prices); Consumables may already have
     function ensurePrices() {
       if (PRICES || PRICES_LOAD !== 'idle') return;
       PRICES_LOAD = 'loading';
       fetchData('prices.json').then(j => { PRICES = j; PRICES_LOAD = 'done'; },
-        err => { PRICES_LOAD = 'failed'; console.warn('Crafting tab: AH prices did not load.', err); })
-        .then(() => renderCrafting());
+        err => { PRICES_LOAD = 'failed'; console.warn('AH prices did not load.', err); })
+        .then(() => { renderFreshness(); renderPaperdoll(); renderEnchanting(); });
     }
     // { mats: [{ item, name, count, each, cost }], matsTotal, unpriced, buy: { item, name, m } | null, total, how }
     // total: the cheaper of the mats (as far as priced) and the cheapest scroll or kit seen; null with no price.
@@ -4956,12 +5040,19 @@
       if (buy && (total == null || buy.m < total)) { total = buy.m; how = 'buy'; }
       return { recipe, mats, matsTotal, unpriced, items, buy, total, how };
     }
+    // P-114: " · ~10g 0s" after an enchant's name in Gear's dropdown, from the last AH scan ("+" when a mat is
+    // unpriced); '' when nothing of it was seen.
+    function optPrice(e) {
+      if (!PRICES || !e || e.id === 'none') return '';
+      const c = enchCost(e);
+      return c.total == null ? '' : ` · ~${goldText(c.total)}${c.how === 'mats' && c.unpriced ? '+' : ''}`;
+    }
     function enchValue(e, cid) {
       const sp = rankSpec(cid);
       return sp ? specScore({ rawStats: e.rawStats || {} }, sp) : scoreFor({ stats: e.stats || {} }, CHARACTERS[cid].class);
     }
-    function setEnchSort(v) { enchSort = v === 'value' ? 'value' : 'cost'; renderCrafting(); }
-    function toggleEnchOpen(slot) { enchOpen.has(slot) ? enchOpen.delete(slot) : enchOpen.add(slot); renderCrafting(); }
+    function setEnchSort(v) { enchSort = v === 'value' ? 'value' : 'cost'; renderEnchanting(); }
+    function toggleEnchOpen(slot) { enchOpen.has(slot) ? enchOpen.delete(slot) : enchOpen.add(slot); renderEnchanting(); }
     function planEnchant(slot, id) {
       const before = (state.enchants[state.char] || {})[slot];
       setEnchant(slot, id);
@@ -4969,7 +5060,7 @@
         const e = resolveEnchant(slot, id);
         showToast(`${SLOTS[slot].label}: ${e ? e.name : 'no enchant'} is in the plan.`);
       }
-      renderCrafting();
+      renderEnchanting();
     }
     // The slots an enchant goes on for this plan: not shirt or tabard, no off-hand behind a two-hander.
     function enchSlots(cid) {
@@ -5056,11 +5147,28 @@
         <ul class="mt-2 divide-y divide-slate-800/70" id="craft-ench-list">${rows.join('')}</ul>`;
     }
 
+    // The Enchanting tab (P-114): P-98's Enchant costs on a tab of its own, since Crafting is for the gear trades.
+    function renderEnchanting() {
+      const head = document.getElementById('ench-head'), list = document.getElementById('craft-ench');
+      if (state.view !== 'enchanting') return;
+      const cid = state.char, ch = CHARACTERS[cid];
+      if (!ch) { head.innerHTML = '<p class="text-sm text-slate-400">Create a character first.</p>'; list.innerHTML = ''; return; }
+      const failed = INV_META && INV_META.failed;
+      head.innerHTML = `<h2 class="font-serif text-lg font-bold text-wowgold">Enchanting · ${esc(charName(cid))}</h2>
+        <p class="text-xs text-slate-400">Every slot an enchant goes on: the planned enchant, what it costs at the AH, whether it's on your gear, and the slot's other options. The Gear tab's enchant box shares the Applied tick.${ENCH_META && ENCH_META.client_build ? ` Enchants from the game's own data (client ${esc(ENCH_META.client_build)}).` : ''}</p>`;
+      // Enchants and recipes load with the items (loadInventory), so no INV yet means still loading.
+      if (!INV || failed) {
+        list.innerHTML = `<p class="text-xs text-slate-400" data-ench-failed>${!INV ? 'Loading enchant and recipe data…' : 'Item data did not load, so enchants can\'t be listed. Reload the page to try again.'}</p>`;
+        return;
+      }
+      renderCraftEnch(cid);
+      if (!RECIPE_BY_SPELL) list.insertAdjacentHTML('afterbegin', '<p class="text-xs text-amber-300 mb-2" data-ench-norecipes>Recipe data did not load, so enchants show no materials; scroll prices still show. Reload the page to try again.</p>');
+    }
+
     function renderCrafting() {
       const head = document.getElementById('craft-head'), planEl = document.getElementById('craft-plan'), makeEl = document.getElementById('craft-make');
       if (state.view !== 'crafting') return;   // the lists walk the whole inventory, so only the open tab renders
       const cid = state.char, ch = CHARACTERS[cid];
-      document.getElementById('craft-ench').innerHTML = '';
       if (!ch) { head.innerHTML = '<p class="text-sm text-slate-400">Create a character first.</p>'; planEl.innerHTML = makeEl.innerHTML = ''; return; }
       if (!INV || !RECIPE_BY_ITEM || (INV_META && INV_META.failed)) {
         const why = !INV ? 'Loading item and recipe data…' : `${INV_META && INV_META.failed ? 'Item' : 'Recipe'} data did not load, so crafts can't be listed. Reload the page to try again.`;
@@ -5112,8 +5220,6 @@
               : '<p class="text-xs text-emerald-300">Nothing left to gather.</p>'}
           </div>`
           : '<p class="mt-2 text-xs text-slate-400" data-craft-none>Nothing in this plan is crafted. The list below shows what a profession could add.</p>'}`;
-
-      renderCraftEnch(cid);   // P-98
 
       // (3): what a profession can make.
       const choices = gearProfs(cid);
@@ -5578,7 +5684,7 @@
       }
     }
     function closeMenus() {
-      ['char-menu', 'user-menu'].forEach(id => {
+      ['char-menu', 'user-menu', 'fresh-menu'].forEach(id => {
         document.getElementById(id).classList.add('hidden');
         document.querySelector(`[aria-controls="${id}"]`).setAttribute('aria-expanded', 'false');
       });
@@ -5869,10 +5975,12 @@
     }
 
     function renderAll() {
+      renderFreshness();
       renderHome();
       renderPaperdoll();
       renderDungeonRunner();
       renderChecklist();
+      renderEnchanting();
       renderCrafting();
       renderConsumables();
       renderFishing();
@@ -5887,6 +5995,7 @@
     renderAll();
     initBackend();
     loadInventory();
+    ensurePrices();   // P-114: Gear's enchant box and Data freshness show AH prices
   </script>
 </body>
 </html>
