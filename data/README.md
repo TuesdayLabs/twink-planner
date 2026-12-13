@@ -80,4 +80,7 @@ The ones that could change a decision come first. Status is one of: verified by 
 | A14 | A level-1 BoE epic is twink gear | Slot picker suggestions and the Items list | Not shown so far. Forever 1.60.1.71309 holds 108 epic copies of Molten Core's loot (Tier 1 sets, Bonereaver's Edge, Quel'Serrar, Benediction and the rest; ids 288823-289303) at item level 30-40 with required level 1, most of them BoE and added by that build's hotfixes. The level-60 originals are mostly absent from the client data, and Wowhead (2026-12-04) lists no drop, vendor or quest for them. Until a source lands in the fact overlay, the page labels any epic with required level 0-1, no source and no profession requirement (shirts and tabards excepted: no stats, and some are real rewards) "Source unknown", leaves it out of the slot picker, and hides it in Items behind the same checkbox as A10. A rule, not an id range, so new copies are caught. Today it catches those 108 plus one developer item (Invisible Dagger) | open: no source yet; the rule is verified by test |
 
 Redundancy per rebuild: a second source on key fields where one exists, five items spot-checked in game by the owner
-(one minute), and the rebuild diff as the patch log.
+(one minute), and the rebuild diff as the patch log. Every rebuild also runs the WoW repo's `scripts/audit-picks.py`
+(WoW P-105, since 2026-12-13): each hand-written claim (the page's picks and dungeon cards, `build-*.json`,
+`guide-picks.json`) checked against client data, QuestieDB and the fact store. A daily task runs sync, rebuild and
+audit, and CI's `tests/reachability.spec.mjs` fails on any live pick with no client item.
