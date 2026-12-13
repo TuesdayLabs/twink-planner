@@ -103,3 +103,31 @@ test('every dungeon-card item is a client item a 19 can wear (WoW P-101)', async
   expect(bad).toEqual([]);
   expect(errors).toEqual([]);
 });
+
+test('an Alliance quest reward is out of a Horde character\'s reach, and the other way round (WoW P-103)', async ({ page }) => {
+  const { errors } = await openPlanner(page, SCENARIOS.admin);
+  await page.waitForFunction(() => INV && INV.size > 1000);
+  const reach = () => page.evaluate(() => ({
+    sealOfWrynn: reachableFor(INV.get('2933'), 'warrior'),         // Alliance quest reward, BoP
+    sealOfSylvanas: reachableFor(INV.get('6414'), 'warrior'),      // Horde quest reward, BoP
+  }));
+  // The warrior is a Tauren.
+  expect(await reach()).toEqual({ sealOfWrynn: false, sealOfSylvanas: true });
+  await page.evaluate(() => { CHARACTERS.warrior.race = 'human'; });
+  expect(await reach()).toEqual({ sealOfWrynn: true, sealOfSylvanas: false });
+  await page.evaluate(() => { CHARACTERS.warrior.race = null; });
+  expect(await reach()).toEqual({ sealOfWrynn: true, sealOfSylvanas: true });
+  // The slot picker, for the Tauren: the Horde ring is offered, the Alliance one isn't.
+  await page.evaluate(() => { CHARACTERS.warrior.race = 'tauren'; });
+  await page.locator('#tab-paperdoll').click();
+  await page.locator('#char-switcher').click();
+  await page.locator('#btn-char-warrior').click();
+  await page.getByRole('button', { name: /^Finger 1[: (]/ }).click();
+  const list = page.locator('#slot-all-list');
+  // Seal of Sylvanas is one of our picks, so a 19 sees it above this list: two plain client rings instead.
+  await page.locator('#slot-q').fill('Harpy Claw Ring');        // Horde quest reward
+  await expect(list).toContainText('Harpy Claw Ring');
+  await page.locator('#slot-q').fill('Ring of Pure Silver');    // Alliance quest reward (Raene's Cleansing)
+  await expect(list).toContainText('No items match');
+  expect(errors).toEqual([]);
+});

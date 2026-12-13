@@ -2320,10 +2320,23 @@
     const goalKey = g => (g.item ? itemKey(g.item) : String(g.entry.id));
     const goalIsPlan = (cid, slot, g) => !!g && planClientId((state.equipped[cid] || {})[slot]) === g.entry.id;
 
+    // P-103 (1): the other side's gear is out of reach. Client data ties a few items to a side (race mask), and a
+    // bind-on-pickup item whose every known source is the other side's (an Alliance quest's reward, for a Horde
+    // character) can't be had either. A BoE one could come from the neutral auction house, so it stays. A character
+    // with no race set sees everything.
+    function sideOk(item, cid) {
+      const side = charFaction(cid);
+      if (!side) return true;
+      if ((item.faction === 'horde' || item.faction === 'alliance') && item.faction !== side) return false;
+      const src = item.sources || [];
+      return item.bind === 'BoE' || !src.length || src.some(s => !s.faction || String(s.faction).toLowerCase() === side);
+    }
+
     // A10 is a twink rule. For a Main, or a twink above the bracket, no-requirement BoP gear from high content is
     // in reach: all of it at 60, and up to 5 item levels over the character's level in between. A14's
     // unknown-source epics stay out.
     function reachableFor(item, cid, lvl = planLevel(cid)) {
+      if (!sideOk(item, cid)) return false;
       if (item.obtainable) return true;
       if (item.unreachable !== 'high') return false;
       if (craftOf(item)) return true;   // a recipe makes it, so a crafter can get it; profOk decides who (P-65)
@@ -3190,8 +3203,7 @@
         const rep = fam => (fam === 'finger' || fam === 'trinket' ? fam + '1' : fam);
         const byFam = {};
         for (const it of INV.values()) {
-          if (!(QUALITY_RANK[it.quality] >= 1) || !reachableFor(it, cid, cap) || !profOk(it, cid, cap)) continue;
-          if (side && (it.faction === 'horde' || it.faction === 'alliance') && it.faction !== side) continue;
+          if (!(QUALITY_RANK[it.quality] >= 1) || !reachableFor(it, cid, cap) || !profOk(it, cid, cap)) continue;   // side: sideOk
           for (const fam of PCP_FAMILIES) {
             if (!fitsSlot(it, rep(fam)) || !canWear(it, cid, rep(fam), cap)) continue;
             (byFam[fam] ||= []).push(it);
