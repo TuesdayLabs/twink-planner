@@ -1899,7 +1899,9 @@
     function enchantKind(src) {
       const n = src.name || '';
       if ((src.weapon_types || []).includes('Fishing Pole')) return null;
-      if (/^Enchant 2H Weapon/.test(n)) return 'weapon2h';
+      // The generator's two_hand flag (client data: every target is a two-hander, WoW P-40 (3)) is the firm
+      // test; the name stays as a fallback because Grand Inquisitor's client data also lists one-handers.
+      if (src.two_hand || /^Enchant 2H Weapon/.test(n)) return 'weapon2h';
       if (src.weapon_types) return 'weapon';
       if (/Shield/.test(n)) return 'shield';
       if (/Off-Hand/.test(n)) return 'held';
