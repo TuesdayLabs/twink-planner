@@ -1217,9 +1217,11 @@
 
       // CHEST
       pristine_vestments: {
-        id: 'pristine_vestments', name: 'Pristine Vestments', quality: 'rare', ilvl: 24, slot: 'chest', armorType: 'Cloth',
-        binding: 'Bind on Pickup', reqLevel: 19, classes: ['priest'],
-        stats: { armor: 48, stam: 9, int: 6, heal: 15, sp: 5 },
+        // Was "Pristine Vestments", a name client data doesn't have; Forever's Pristine Gown requires 22, the Filigreed
+        // one 15 (client data 71346; WoW P-101). Key kept so saved plans still point at it.
+        id: 'pristine_vestments', name: 'Filigreed Pristine Gown', quality: 'rare', ilvl: 20, slot: 'chest', armorType: 'Cloth',
+        binding: 'Bind on Pickup', reqLevel: 15, classes: ['priest'],
+        stats: { stam: 4, int: 5, spi: 3, heal: 13, sp: 5 },
         sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
         xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Stam-Hybrid Priest chest!'
       },
@@ -1583,8 +1585,6 @@
         protocol: 'CRITICAL: Both characters want "Arugal Must Die" for Seal of Sylvanas (+8 Stam/+6 AP). Pick up & turn in at Level 18 so quest XP does not push you over 19!',
         bosses: [
           { name: 'Quest: Arugal Must Die (Min Lvl 18)', items: ['seal_of_sylvanas'] },
-          { name: 'Archmage Arugal', items: ['robes_of_arugal', 'belt_of_arugal'] },
-          { name: 'Baron Silverlaine', items: ['silverlaines_family_seal'] },
           { name: 'SFK Trash / Rare BoEs', items: ['mindthrust_bracers', 'shadowfang'] }
         ]
       },
@@ -1618,9 +1618,9 @@
         id: 'pvp_prof', name: 'WSG, Fishing & Professions', bracket: '0-XP Farms', minCarry: 'N/A (0-XP)', priority: 'CORE BIS (ZERO XP)',
         protocol: 'Zero XP risk. Tailoring 85+ BoP Pristine pieces, STV Fishing Hat/Boots, WSG Honored/Revered, and Gurubashi Arena.',
         bosses: [
-          { name: 'Tailoring 85+ BoP Pristine (Priest)', items: ['pristine_vestments', 'pristine_gloves', 'pristine_sash', 'pristine_circlet', 'pristine_boots', 'double_stitched_woolen'] },
-          { name: 'STV Fishing & Gurubashi Arena', items: ['lucky_fishing_hat', 'nat_pagles_boots', 'arena_grand_master', 'furbolg_medicine_pouch'] },
-          { name: 'Warsong Gulch & PvP Rank 2', items: ['insignia_horde', 'battle_healers_cloak', 'scouts_medallion', 'advisors_ring', 'evocators_blade', 'outriders_bow'] }
+          { name: 'Tailoring 85+ BoP Pristine (Priest)', items: ['pristine_vestments', 'pristine_gloves', 'pristine_sash', 'pristine_boots', 'double_stitched_woolen'] },
+          { name: 'STV Fishing', items: ['lucky_fishing_hat', 'nat_pagles_boots'] },
+          { name: 'Warsong Gulch & PvP Rank 2', items: ['insignia_horde', 'battle_healers_cloak', 'scouts_medallion', 'advisors_ring', 'outriders_bow'] }
         ]
       }
     };
@@ -1674,9 +1674,15 @@
       'evocators_blade',         // now requires level 20+
       'tree_bark_jacket',        // now requires level 20+
       'gaze_dreamer_pants',      // requires level 23 (client data 71346; WoW P-94)
+      'robes_of_arugal',         // requires level 23 (client data 71346; WoW P-101)
+      'belt_of_arugal',          // requires level 23 (client data 71346; WoW P-101)
+      'silverlaines_family_seal', // requires level 21 (client data 71346; WoW P-96)
+      'pristine_circlet',        // requires level 20 (client data 71346; WoW P-101)
       'furbolg_medicine_pouch'   // ilvl 52, needs Timbermaw Honored (Felwood, 48+)
     ];
-    RETIRED_ITEMS.forEach(id => delete ITEMS[id]);
+    // Kept aside, not used by the page: tests/reachability.spec.mjs checks each retirement against client data (WoW P-101).
+    const RETIRED_DRAFTS = {};
+    RETIRED_ITEMS.forEach(id => { RETIRED_DRAFTS[id] = ITEMS[id]; delete ITEMS[id]; });
     Object.values(ITEMS).forEach(it => { it.sourceDraft = true; });   // until enrichPicks finds a sourced fact
     ITEMS.insignia_horde.classes = ['warrior'];   // this Insignia is Warrior-only
     ITEMS.battle_healers_cloak.stats = { armor: 22, stam: 4, spi: 2, heal: 9 };   // live tooltip values

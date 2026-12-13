@@ -85,8 +85,8 @@ test('client data wins over the draft: Lucky Fishing Hat is uncommon, item level
   await page.waitForFunction(() => INV && INV.size > 1000);
   const hat = await page.evaluate(() => ({ q: ITEMS.lucky_fishing_hat.quality, ilvl: ITEMS.lucky_fishing_hat.ilvl, id: ITEMS.lucky_fishing_hat.genId }));
   expect(hat).toEqual({ q: 'uncommon', ilvl: 40, id: 19972 });
-  // A pick the client data doesn't have stays, marked unverified.
-  expect(await page.evaluate(() => !!ITEMS.pristine_circlet.unverified)).toBe(true);
+  // A pick the client data doesn't have stays, marked unverified (a random-suffix roll: client data has the base item).
+  expect(await page.evaluate(() => !!ITEMS.scouting_gloves_stam.unverified)).toBe(true);
 });
 
 test('header search finds an item; its panel equips it on your character', async ({ page }) => {
