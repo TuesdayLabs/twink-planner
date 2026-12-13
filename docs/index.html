@@ -367,6 +367,7 @@
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); openGroup()">Group and access</button>
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); exportSave()">Export save (JSON)</button>
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); exportForAddon()">Export for the in-game addon</button>
+              <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); copyForAddon()">Copy for the addon</button>
               <button id="btn-signout" type="button" role="menuitem" class="hidden menu-item text-rose-300" onclick="closeMenus(); signOut()">Sign out</button>
             </div>
           </div>
@@ -874,6 +875,21 @@
       <label for="import-text" class="sr-only">Export string</label>
       <textarea id="import-text" rows="3" spellcheck="false" autocomplete="off" placeholder="…or paste here: PEX1:…" oninput="checkImport()" class="w-full bg-obsidian border border-wowborder rounded-lg p-2 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-wowgold"></textarea>
       <div id="import-result" class="space-y-3" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <!-- P-67 (a): Copy for the addon, shown only when the browser would not copy the string -->
+  <div id="addon-copy-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center p-3 sm:p-4 overflow-y-auto" onclick="if (event.target === this) closeAddonCopy()">
+    <div class="w-full max-w-lg bg-slatepanel border border-wowgold rounded-xl p-4 sm:p-5 space-y-3 shadow-2xl sm:mt-12" role="dialog" aria-modal="true" aria-labelledby="addon-copy-title">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 id="addon-copy-title" class="font-serif text-base font-bold text-wowgold">Copy for the addon</h2>
+          <p class="text-[11px] text-slate-400">This browser would not copy it. Click the box, press Ctrl+A then Ctrl+C. In game: <code class="text-amber-200">/planner import</code>, paste, Import.</p>
+        </div>
+        <button type="button" onclick="closeAddonCopy()" class="text-slate-400 hover:text-white text-sm w-8 h-8 shrink-0" aria-label="Close">✕</button>
+      </div>
+      <label for="addon-copy-text" class="sr-only">Plan string for the addon</label>
+      <textarea id="addon-copy-text" rows="5" readonly spellcheck="false" autocomplete="off" onfocus="this.select()" class="w-full bg-obsidian border border-wowborder rounded-lg p-2 text-[11px] font-mono text-slate-200 focus:outline-none focus:border-wowgold break-all"></textarea>
     </div>
   </div>
 
@@ -2143,8 +2159,9 @@
       const mine = best.id === ch.spec || best.id === ch.offspec;
       return `<span class="chip spec-chip ${mine ? 'text-wowgold border-wowgold/50' : 'text-slate-400'}" title="Rough fit by our stat weights">Best for ${esc(best.name)}</span>`;
     }
-    // fromClient plus the raw client stats the spec weights read, and the item set (spec versions share one).
-    const fromClientRaw = g => Object.assign(fromClient(g), { rawStats: g.stats || {}, set: g.set || null });
+    // fromClient plus the raw client stats the spec weights read, the item set (spec versions share one), and the
+    // faction client data ties it to ('horde', 'alliance' or 'unknown'; the addon copy keeps each side's own, P-67).
+    const fromClientRaw = g => Object.assign(fromClient(g), { rawStats: g.stats || {}, set: g.set || null, faction: g.faction || null });
 
     /* ---------------- Tier sets (P-49) ----------------
        A hand table of client ItemSet ids (1.60.1.71309, read 2026-12-05 from the page's own data; wow-ce reads the
@@ -2198,15 +2215,21 @@
 
     /* items-60.json (required level 20-60) loads the first time a character above 19 is open, into INV. */
     let INV60 = 'idle';          // idle | loading | done | failed
-    function needInv60(cid) {
-      // A Main also looks 5 levels ahead (P-53), so one at 15 or above needs the file too.
-      if (INV60 !== 'idle' || !INV || !CHARACTERS[cid] || planLevel(cid) + (modeOf(cid) === 'levelling' ? LOOKAHEAD : 0) <= 19) return;
+    let inv60Load = null;        // its promise once started (resolves either way): Copy for the addon awaits it
+    function loadInv60() {
+      if (!INV) return Promise.resolve();
+      if (inv60Load) return inv60Load;
       INV60 = 'loading';
-      fetchData('items-60.json').then(j => {
+      return inv60Load = fetchData('items-60.json').then(j => {
         for (const g of j.items) if (!DEV_ITEM.test(g.name) && !INV.has(String(g.id))) INV.set(String(g.id), fromClientRaw(g));
         INV60 = 'done';
       }).catch(e => { console.warn('Level 20-60 item data did not load.', e); INV60 = 'failed'; })
         .finally(() => renderAll());
+    }
+    function needInv60(cid) {
+      // A Main also looks 5 levels ahead (P-53), so one at 15 or above needs the file too.
+      if (INV60 !== 'idle' || !INV || !CHARACTERS[cid] || planLevel(cid) + (modeOf(cid) === 'levelling' ? LOOKAHEAD : 0) <= 19) return;
+      loadInv60();
     }
 
     /* ---------------- Goals per slot for a Main (P-52) ----------------
@@ -2988,6 +3011,220 @@
         showToast('Downloaded wow-forever-twink-addon.json for the in-game addon.');
       } catch (e) { showToast('Could not download: ' + e.message); }
     }
+
+    /* ---- P-67 (a): Copy for the addon ----
+       The string the PlannerCompanion addon's /planner import reads (WoW repo addons/PlannerCompanion/Plans.lua):
+       PCP1:<Adler-32 of the UTF-8 JSON, 8 hex>:<base64 of the same bytes>, the JSON being
+       { format: 'planner-companion', schema: 1, exported, client_build, builds }. Each build is what the WoW repo's
+       scripts/build-companion-data.py makes from addonExport() (builds_from_addon, make_target, plan_step, add_alts),
+       ported here so no file or script is needed. Plans.lua is the whitelist: only fields it reads are sent, nulls
+       are left out, and every "|" is removed (the game reads it as a colour or link code). Build names only, as in
+       addonExport. Route steps come only from hand-written build files, so none are sent. Alternatives for twinks
+       and levellers rank by this page's own spec ranking under its slot picker's rules (reachable, wearable at the
+       level cap, profession, uncommon or better), each side's faction items only, and only items a ranked stat
+       counts for; a Main's come from goals-60. */
+    const PCP_ALT_PER_SLOT = 5, PCP_MAX_ALTS = 12, PCP_MAX_BUILDS = 40, PCP_MAX_TARGETS = 60;
+    const PCP_FAMILIES = ['head', 'neck', 'shoulder', 'back', 'chest', 'wrist', 'hands', 'waist', 'legs', 'feet',
+      'finger', 'trinket', 'mainhand', 'offhand', 'ranged'];
+    const PCP_CLASSES = new Set(['warrior', 'paladin', 'hunter', 'rogue', 'priest', 'shaman', 'mage', 'warlock', 'druid']);
+    const PCP_QUALITIES = new Set(['poor', 'common', 'uncommon', 'rare', 'epic', 'legendary']);
+    const PCP_NO_SOURCE = "Where it comes from is not in the planner's data yet";
+    const pcpClient = id => (INV && id != null && INV.get(String(id))) || null;
+    // Twink: the top of its bracket (18 -> 19, 29 -> 29); Levelling: its level; Main: 60 (the script's level_cap).
+    const pcpLevelCap = (level, mode) => mode === 'main' ? 60 : level == null ? 19 : mode === 'levelling' ? level : Math.floor(level / 10) * 10 + 9;
+    // 'Shadowfang Keep — Archmage Arugal' -> 'Shadowfang Keep' (the script's where_from_text).
+    function pcpWhereFromText(text) {
+      if (!text) return null;
+      for (const sep of [' — ', ' - ', ': ']) if (text.includes(sep)) { text = text.split(sep)[0]; break; }
+      return text.trim().replace(/ drop$/, '');
+    }
+    // The fact overlay's first source as [text, where, label] (the script's fact_source), or null.
+    function pcpFactSource(it) {
+      for (const s of (it && it.sources) || []) {
+        const label = (s.label && s.label.status) || 'fact';
+        if (s.kind === 'drop' && s.dungeon) return [`${s.npc || 'drop'}, ${s.dungeon}`, s.dungeon, label];
+        if (s.kind === 'quest') return [`Quest: ${s.quest || s.name || 'quest'}`, 'Quests', label];
+        if (s.dungeon) return [s.dungeon, s.dungeon, label];
+      }
+      return null;
+    }
+    const pcpQuality = q => (PCP_QUALITIES.has(q) ? q : null);
+    // The script's make_target: it is the client item (from INV) or null.
+    function pcpTarget(slot, it, name, have, source = null, label = null) {
+      const t = { slot, name, have: !!have };
+      if (it) Object.assign(t, { item: it.genId, name: it.name, quality: pcpQuality(it.quality), icon: it.icon, req: it.reqLevel, ilvl: it.ilvl, tier: tierOf(it) });
+      else t.unverified = true;   // not in client data: the addon can't recognise it in bags or tooltips
+      const fact = pcpFactSource(it);
+      let where = null;
+      if (source) Object.assign(t, { source, label: label || 'build' });
+      else if (fact) { Object.assign(t, { source: fact[0], label: fact[2] }); where = fact[1]; }
+      t.where = where || (fact && fact[1]) || pcpWhereFromText(t.source) || 'Unknown source';
+      return t;
+    }
+    // The script's plan_step: where a Main's goal differs from its plan pick, the plan is the step to get now (upto)
+    // and the goal the upgrade after it (after, after_ilvl). Returns the plan's target to list first, or null.
+    function pcpPlanStep(t, goal, gid, looted) {
+      if (t.goal === true) goal.goal = true;
+      const plan = t.plan;
+      if (!Number.isInteger(plan) || plan <= 0 || t.goal !== true || gid == null || plan === gid) return null;
+      const it = pcpClient(plan);
+      const step = pcpTarget(t.slot, it, it ? it.name : `item ${plan}`, looted.has(plan));
+      if (!it) { delete step.unverified; step.item = plan; }
+      for (const k of ['worn', 'worn_ilvl']) if (k in goal) step[k] = goal[k];
+      step.upto = gid;
+      goal.after = plan;
+      if (step.ilvl != null) goal.after_ilvl = step.ilvl;
+      return step;
+    }
+    function pcpAltEntry(it, id, source, label, where, score, tier = null) {
+      return { item: id, name: it.name, quality: pcpQuality(it.quality), icon: it.icon, ilvl: it.ilvl, req: it.reqLevel,
+        source, label, where, tier: tier || tierOf(it), score: Math.round(score * 10) / 10 };
+    }
+    // Where an alternative comes from: the fact overlay, else our pick's hand-typed source, else unknown.
+    function pcpAltSource(it) {
+      const fact = pcpFactSource(it);
+      if (fact) return fact;
+      const pick = it.genId != null && DRAFT_BY_GEN.has(it.genId) ? ITEMS[DRAFT_BY_GEN.get(it.genId)] : null;
+      if (pick && pick.sourceDetail) return [pick.sourceDetail, pcpWhereFromText(pick.sourceDetail), 'draft'];
+      const sk = it.skill || {};
+      return [sk.name ? `Needs ${sk.name} ${sk.rank || ''} to wear. ${PCP_NO_SOURCE}` : PCP_NO_SOURCE, null, 'client'];
+    }
+    // The addon's slot view: { alts: { family: [entry] }, alts_spec } or null.
+    function pcpAlts(cid, mode, level) {
+      const ch = CHARACTERS[cid];
+      if (!ch || !PCP_CLASSES.has(ch.class)) return null;
+      const spec = specOf(ch.class, ch.spec), side = charFaction(cid), alts = {};
+      if (mode === 'main') {
+        // The page shows a Main's goals only once a spec is set; the copy does the same.
+        if (!spec || !GOALS || !GOALS.classes) return null;
+        const per = (GOALS.classes[ch.class] || {})[spec.id] || {};
+        for (const fam of PCP_FAMILIES) {
+          const rows = (per[fam] || []).filter(g => !(side && g.faction && g.faction !== side)).map(g =>
+            pcpAltEntry(pcpClient(g.id) || { name: g.name, ilvl: g.ilvl, reqLevel: g.reqLevel }, g.id, g.source, g.label, null, g.score || 0, g.tier));
+          // goals-60 keeps the best Tier 0 and Tier 0.5 piece even below the cut: so does the copy.
+          if (rows.length) alts[fam] = [...rows.slice(0, PCP_ALT_PER_SLOT), ...rows.slice(PCP_ALT_PER_SLOT).filter(r => r.tier)].slice(0, PCP_MAX_ALTS);
+        }
+      } else {
+        const cap = pcpLevelCap(level, mode);
+        const score = it => (spec ? specScore(it, spec) : scoreFor(it, ch.class));
+        const rep = fam => (fam === 'finger' || fam === 'trinket' ? fam + '1' : fam);
+        const byFam = {};
+        for (const it of INV.values()) {
+          if (!(QUALITY_RANK[it.quality] >= 1) || !reachableFor(it, cid, cap) || !profOk(it, cid, cap)) continue;
+          if (side && (it.faction === 'horde' || it.faction === 'alliance') && it.faction !== side) continue;
+          for (const fam of PCP_FAMILIES) {
+            if (!fitsSlot(it, rep(fam)) || !canWear(it, cid, rep(fam), cap)) continue;
+            (byFam[fam] ||= []).push(it);
+          }
+        }
+        for (const fam of PCP_FAMILIES) {
+          // As the script: an item none of the ranked stats count for (a costume mask, a stat-less relic) is no
+          // alternative, however high its item level lifts it in the list.
+          const top = (byFam[fam] || []).map(it => ({ it, s: score(it) })).filter(r => r.s - (r.it.ilvl || 0) * 0.02 > 1e-9)
+            .sort((a, b) => b.s - a.s || a.it.genId - b.it.genId).slice(0, PCP_ALT_PER_SLOT);
+          if (top.length) alts[fam] = top.map(({ it, s }) => { const [src, where, label] = pcpAltSource(it); return pcpAltEntry(it, it.genId, src, label, where, s); });
+        }
+      }
+      if (!Object.keys(alts).length) return null;
+      return { alts, alts_spec: spec ? spec.name || spec.id : 'class focus, no spec set' };
+    }
+    // One addonExport() build as the addon's build (the script's builds_from_addon plus add_alts).
+    function pcpBuild(b, from) {
+      const looted = new Set((b.looted || []).filter(Number.isInteger));
+      const level = Number.isInteger(b.level) ? b.level : null;
+      const mode = b.mode === 'leveling' ? 'levelling' : ['twink', 'levelling', 'main'].includes(b.mode) ? b.mode : (level ?? 19) <= 19 ? 'twink' : 'main';
+      const targets = [];
+      let plans = false;
+      for (const t of b.targets || []) {
+        if (!SLOTS[t.slot]) continue;
+        const gid = Number.isInteger(t.item) ? t.item : null, it = pcpClient(gid);
+        const have = !!t.have || (gid != null && looted.has(gid));
+        // The fact overlay's source wins; else the page's, labelled "page".
+        const target = pcpTarget(t.slot, it, String(t.name || t.pick || '?'), have, pcpFactSource(it) ? null : t.source, 'page');
+        if (gid != null && !it) { delete target.unverified; target.item = gid; }
+        if (target.tier == null && (t.tier === 'T0' || t.tier === 'T0.5')) target.tier = t.tier;
+        if (Number.isInteger(t.worn) && t.worn >= 0) {
+          target.worn = t.worn;   // at the page's last Import from game; 0 = the slot was empty
+          const wi = pcpClient(t.worn);
+          if (wi && wi.ilvl != null) target.worn_ilvl = wi.ilvl;
+        }
+        if (mode === 'main' && 'plan' in t) {
+          plans = true;
+          const step = pcpPlanStep(t, target, gid, looted);
+          if (step) targets.push(step);
+        }
+        targets.push(target);
+      }
+      const spec = b.spec_name || b.spec;
+      const out = {
+        id: b.id, name: String(b.name || b.id).slice(0, 40), level, mode, class: PCP_CLASSES.has(b.class) ? b.class : null,
+        race: typeof b.race === 'string' ? b.race : null, spec: typeof spec === 'string' ? spec : null, mine: !!b.mine,
+        faction: charFaction(b.id), from, plans: plans || null, targets: targets.slice(0, PCP_MAX_TARGETS),
+      };
+      const alts = pcpAlts(b.id, mode, level);
+      if (alts) Object.assign(out, alts);
+      return out;
+    }
+    // Nulls and empty strings out, "|" and control characters out of every string (Plans.lua drops or strips them).
+    function pcpClean(v) {
+      if (Array.isArray(v)) return v.map(pcpClean).filter(x => x !== undefined);
+      if (v && typeof v === 'object') {
+        const o = {};
+        for (const [k, x] of Object.entries(v)) { const c = pcpClean(x); if (c !== undefined) o[k] = c; }
+        return o;
+      }
+      if (typeof v === 'string') { const s = v.replace(/\|/g, '').replace(/[\u0000-\u001f\u007f]/g, ' '); return s ? s : undefined; }
+      if (v == null || (typeof v === 'number' && !Number.isFinite(v))) return undefined;
+      return v;
+    }
+    function addonPasteDoc() {
+      const src = addonExport(), from = 'page copy ' + src.exported.slice(0, 10);
+      const builds = src.builds.filter(b => typeof b.id === 'string' && /^[a-z0-9_-]{2,40}$/.test(b.id))
+        .map(b => pcpBuild(b, from)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)).slice(0, PCP_MAX_BUILDS);
+      return pcpClean({ format: 'planner-companion', schema: 1, exported: src.exported, client_build: src.client_build, builds });
+    }
+    function addonPasteString(doc = addonPasteDoc()) {
+      const bytes = new TextEncoder().encode(JSON.stringify(doc));
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return `PCP1:${adler32Hex(bytes)}:${btoa(bin)}`;
+    }
+    // The same data loading Export for the in-game addon does, plus level 20-60 items when a build's cap needs them.
+    async function addonPasteReady() {
+      if (!INV || !INV.size) return false;
+      const ids = sortedCharIds();
+      if (ids.some(id => modeOf(id) === 'main')) await loadGoals();
+      if (ids.some(id => pcpLevelCap(state.levels[id] || null, modeOf(id)) > 19)) await loadInv60();
+      return true;
+    }
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; }
+      } catch (e) { /* falls through to the older way */ }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    }
+    async function copyForAddon() {
+      if (!(await addonPasteReady())) { showToast('Item data has not loaded yet: try again in a moment.'); return; }
+      let text;
+      try { text = addonPasteString(); } catch (e) { showToast('Could not make the string: ' + e.message); return; }
+      if (await copyText(text)) { showToast(`Copied ${text.length} characters. In game: /planner import, paste, Import.`); return; }
+      const box = document.getElementById('addon-copy-text');
+      box.value = text;
+      document.getElementById('addon-copy-overlay').classList.remove('hidden');
+      box.focus();
+      box.select();
+    }
+    function closeAddonCopy() { document.getElementById('addon-copy-overlay').classList.add('hidden'); }
 
     /* ---- P-47: Import from game ----
        The PlannerExport addon's /pexport string (WoW repo addons/PlannerExport/Codec.lua):
@@ -5162,7 +5399,7 @@
         if (window.innerWidth < 768) document.getElementById('site-header').classList.add('search-open');
         document.getElementById('global-search').focus();
       }
-      if (e.key === 'Escape') { closeMenus(); closeItemPanel(); closeNewCharacter(); closeImport(); }
+      if (e.key === 'Escape') { closeMenus(); closeItemPanel(); closeNewCharacter(); closeImport(); closeAddonCopy(); }
     });
     document.addEventListener('pointerdown', e => {
       if (!e.target.closest('#search-wrap') && !e.target.closest('#btn-search-open')) closeSearch();
