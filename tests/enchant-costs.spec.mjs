@@ -1,0 +1,88 @@
+// Enchant costs on the Crafting tab (WoW P-98, 2026-12-13): per slot the planned enchant, its mats at the last
+// Auctionator scan, the cheaper of mats and a scroll, a plan total for what isn't applied yet, and each slot's
+// options sorted by cost or by the spec's weights with one click to plan one. Prices are a fixed fixture.
+import { test, expect } from '@playwright/test';
+import { openPlanner, SCENARIOS, openView, writes } from './helpers.mjs';
+
+const G = 10000;
+// Minor Speed (911, the priest's planned feet enchant): Small Radiant Shard, Aquamarine, Lesser Nether Essence,
+// or the scroll 273530. Mats 5g + 3g + 2g = 10g; the scroll at 12g is dearer.
+const PRICES = (extra = {}) => ({
+  schema: 1, source: 'auctionator', generator: 'scripts/build-prices.py', generated: '2026-12-13', scanned: '2026-12-12',
+  what: 'fixture',
+  prices: { 11177: { m: 5 * G, seen: '2026-12-12' }, 7909: { m: 3 * G, seen: '2026-12-12' }, 11174: { m: 2 * G, seen: '2026-12-12' },
+    273530: { m: 12 * G, seen: '2026-12-12' }, ...extra },
+});
+
+async function openEnch(page, prices = PRICES()) {
+  await page.route(/\/data\/prices\.json/, route => prices
+    ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(prices) })
+    : route.fulfill({ status: 404, body: 'not found' }));
+  const run = await openPlanner(page, SCENARIOS.admin);
+  await page.waitForFunction(() => INV && INV.size > 1000 && SPECS && RECIPE_BY_SPELL);
+  await openView(page, 'crafting');
+  return run;
+}
+const slotRow = (page, s) => page.locator(`[data-ench-slot="${s}"]`);
+
+test('the planned enchant: mats priced each, the cheaper way wins, the stamp names the scan', async ({ page }) => {
+  const { errors } = await openEnch(page);
+  const feet = slotRow(page, 'feet');
+  await expect(feet).toContainText('Boots - Minor Speed');
+  await expect(feet.locator('[data-mat="11177"]')).toContainText('1 × Small Radiant Shard @ 5g 0s');
+  await expect(feet.locator('[data-buy="273530"]')).toContainText('or buy Enchant Boots - Minor Speed @ 12g 0s');
+  await expect(feet.locator('[data-cost]').first()).toHaveAttribute('data-cost', String(10 * G));
+  await expect(page.locator('[data-ench-stamp]')).toContainText('(2026-12-12)');
+  await expect(page.locator('[data-ench-total]')).toContainText('still to apply');
+  expect(errors).toEqual([]);
+});
+
+test('a scroll cheaper than the mats is the cost; a missing mat price is counted, not hidden', async ({ page }) => {
+  const p = PRICES({ 273530: { m: 4 * G, seen: '2026-12-12' } });
+  delete p.prices[7909];
+  await openEnch(page, p);
+  const feet = slotRow(page, 'feet');
+  await expect(feet.locator('[data-cost]').first()).toHaveAttribute('data-cost', String(4 * G));
+  await expect(feet.locator('[data-mat="7909"]')).toContainText('(not on the AH)');
+});
+
+test('applied enchants leave the total; options sort and plan an enchant in one click', async ({ page }) => {
+  await openEnch(page);
+  const total = async () => page.evaluate(() => {
+    let s = 0;
+    for (const slot of enchSlots('priest')) {
+      const e = activeEnchant('priest', slot);
+      if (e && !state.obtained[enchTick(slot, e)]) s += enchCost(e).total || 0;
+    }
+    return s;
+  });
+  const before = await total();
+  await slotRow(page, 'feet').getByRole('checkbox').check();
+  await expect(slotRow(page, 'feet').locator('[data-applied]')).toBeVisible();
+  expect(await total()).toBe(before - 10 * G);
+  await expect.poll(async () => (await writes(page)).filter(w => w.table === 'owned').map(w => w.payload?.item_id)).toContain('ench:feet:911');
+
+  // Options: cheapest first means priced ones ascend, unpriced last.
+  await slotRow(page, 'feet').locator('[data-ench-toggle]').click();
+  const costs = await slotRow(page, 'feet').locator('[data-ench-opts] [data-ench-opt] [data-cost]').evaluateAll(
+    els => els.map(e => e.getAttribute('data-cost')));
+  const priced = costs.filter(c => c !== 'none').map(Number);
+  expect(priced).toEqual([...priced].sort((a, b) => a - b));
+  expect(costs.indexOf('none') === -1 || costs.slice(costs.indexOf('none')).every(c => c === 'none')).toBe(true);
+
+  // Plan a different feet enchant from the list: the slot write carries it.
+  const other = slotRow(page, 'feet').locator('[data-ench-opt]').filter({ has: page.locator('[data-plan-ench]') }).first();
+  const id = await other.getAttribute('data-ench-opt');
+  await other.locator('[data-plan-ench]').click();
+  await expect.poll(async () => (await writes(page)).filter(w => w.table === 'slots').at(-1)?.payload)
+    .toMatchObject({ slot: 'feet', enchant: id });
+  await expect(slotRow(page, 'feet').locator('[data-ench-opt="' + id + '"]')).toContainText('planned');
+});
+
+test('without prices the panel still lists enchants and says so', async ({ page }) => {
+  const { errors } = await openEnch(page, null);
+  await expect(page.locator('[data-ench-stamp]')).toContainText('AH prices did not load');
+  await expect(slotRow(page, 'feet')).toContainText('Boots - Minor Speed');
+  await expect(slotRow(page, 'feet').locator('[data-cost="none"]')).toBeVisible();
+  expect(errors.filter(e => !/prices\.json|404/.test(e))).toEqual([]);
+});

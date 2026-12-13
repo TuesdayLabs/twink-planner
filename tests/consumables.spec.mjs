@@ -113,12 +113,17 @@ test('without prices the tab still works and says so', async ({ page }) => {
 
 test('the shipped data: every raid pick is in the consumables files, and prices carry no realm or account', async ({ request }) => {
   const get = async f => (await request.get('/data/' + f)).json();
-  const [low, high, raid, prices] = await Promise.all(['consumables.json', 'consumables-60.json', 'raid-consumables.json', 'prices.json'].map(get));
+  const [low, high, raid, prices, recipes, enchants] = await Promise.all(['consumables.json', 'consumables-60.json',
+    'raid-consumables.json', 'prices.json', 'recipes.json', 'enchants.json'].map(get));
   const ids = new Set([...low.consumables, ...high.consumables].map(c => c.id));
   for (const p of raid.picks) expect(ids.has(p.id), `${p.id} ${p.name}`).toBe(true);
+  // P-98: enchanting reagents and the items that apply an enchant are priced too; nothing else.
+  const allowed = new Set(ids);
+  for (const r of recipes.recipes) if (r.enchant) for (const x of r.reagents || []) allowed.add(x.item);
+  for (const e of enchants.enchants) for (const s of e.sources || []) if (s.kind === 'item') allowed.add(s.item);
   expect(Object.keys(prices).sort()).toEqual(['generated', 'generator', 'prices', 'scanned', 'schema', 'source', 'what']);
   for (const [id, e] of Object.entries(prices.prices)) {
-    expect(ids.has(Number(id)), id).toBe(true);
+    expect(allowed.has(Number(id)), id).toBe(true);
     expect(Object.keys(e).every(k => ['m', 'seen', 'n'].includes(k))).toBe(true);
   }
 });

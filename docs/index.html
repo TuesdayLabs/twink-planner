@@ -664,6 +664,7 @@
     <section id="view-crafting" class="hidden space-y-4">
       <div id="craft-head" class="panel p-4"></div>
       <div id="craft-plan" class="panel p-4"></div>
+      <div id="craft-ench" class="panel p-4"></div>
       <div id="craft-make" class="panel p-4"></div>
     </section>
 
@@ -1899,7 +1900,7 @@
           const label = main.name.replace(/^Enchant /, '');
           const st = statText(stats);
           out[slot].push({
-            id: String(e.id), name: st ? `${label} (${st})` : label, stats, kinds, effect,
+            id: String(e.id), name: st ? `${label} (${st})` : label, stats, rawStats: e.stats || {}, kinds, effect,
             how: [...new Set(how)].join(' or '), sources: srcs, generated: true,
           });
         }
@@ -4904,10 +4905,141 @@
     function setCraftUpOnly(on) { craftUpOnly = !!on; craftShown = 30; renderCrafting(); }
     function planCraft(slot, key) { if (equipItem(slot, key)) showToast(`${getItem(key).name} is in the plan (${SLOTS[slot].label}).`); }
 
+    /* ---------------- Enchant costs (WoW P-98) ----------------
+       Per enchantable slot: the planned enchant, its mats at the last Auctionator scan (prices.json, which since
+       P-98 also prices enchanting reagents and the scrolls and kits that apply an enchant), and the slot's other
+       enchants sorted by cost or by the spec's rough weights. "Applied" is the Crafting tab's own tick. Vendor
+       reagents (vials, rods) are rarely on the AH, so a cost can leave items out; it says how many. */
+    let enchSort = 'cost';       // cost | value
+    let enchOpen = new Set();    // slots whose option list is open
+    let PRICES_LOAD = 'idle';    // the Crafting tab loads prices.json itself; Consumables may already have
+    function ensurePrices() {
+      if (PRICES || PRICES_LOAD !== 'idle') return;
+      PRICES_LOAD = 'loading';
+      fetchData('prices.json').then(j => { PRICES = j; PRICES_LOAD = 'done'; },
+        err => { PRICES_LOAD = 'failed'; console.warn('Crafting tab: AH prices did not load.', err); })
+        .then(() => renderCrafting());
+    }
+    // { mats: [{ item, name, count, each, cost }], matsTotal, unpriced, buy: { item, name, m } | null, total, how }
+    // total: the cheaper of the mats (as far as priced) and the cheapest scroll or kit seen; null with no price.
+    function enchCost(e) {
+      const src = (e.sources || []).find(s => s.kind === 'recipe');
+      const recipe = src && ((RECIPE_BY_SPELL && RECIPE_BY_SPELL.get(src.spell)) || src);
+      const mats = ((recipe && recipe.reagents) || []).map(x => {
+        const p = consPrice(x.item);
+        return { item: x.item, name: x.name || 'item ' + x.item, count: x.count, each: p ? p.m : null, cost: p ? p.m * x.count : null };
+      });
+      const priced = mats.filter(m => m.cost != null);
+      const matsTotal = priced.length ? priced.reduce((s, m) => s + m.cost, 0) : null;
+      const unpriced = mats.length - priced.length;
+      const items = (e.sources || []).filter(s => s.kind === 'item').map(s => ({ item: s.item, name: s.name, m: (consPrice(s.item) || {}).m }));
+      const buy = items.filter(x => x.m).sort((a, b) => a.m - b.m)[0] || null;
+      let total = matsTotal, how = matsTotal != null ? 'mats' : null;
+      if (buy && (total == null || buy.m < total)) { total = buy.m; how = 'buy'; }
+      return { recipe, mats, matsTotal, unpriced, items, buy, total, how };
+    }
+    function enchValue(e, cid) {
+      const sp = rankSpec(cid);
+      return sp ? specScore({ rawStats: e.rawStats || {} }, sp) : scoreFor({ stats: e.stats || {} }, CHARACTERS[cid].class);
+    }
+    function setEnchSort(v) { enchSort = v === 'value' ? 'value' : 'cost'; renderCrafting(); }
+    function toggleEnchOpen(slot) { enchOpen.has(slot) ? enchOpen.delete(slot) : enchOpen.add(slot); renderCrafting(); }
+    function planEnchant(slot, id) {
+      const before = (state.enchants[state.char] || {})[slot];
+      setEnchant(slot, id);
+      if ((state.enchants[state.char] || {})[slot] !== before) {
+        const e = resolveEnchant(slot, id);
+        showToast(`${SLOTS[slot].label}: ${e ? e.name : 'no enchant'} is in the plan.`);
+      }
+      renderCrafting();
+    }
+    // The slots an enchant goes on for this plan: not shirt or tabard, no off-hand behind a two-hander.
+    function enchSlots(cid) {
+      const twoHand = getItem((state.equipped[cid] || {}).mainhand)?.isTwoHand;
+      return Object.keys(SLOTS).filter(s => s !== 'shirt' && s !== 'tabard' && !(s === 'offhand' && twoHand)
+        && (ENCHANTS[s] || []).some(e => e.id !== 'none'));
+    }
+    function costText(c) {
+      if (c.total == null) return '<span class="text-slate-500" data-cost="none">not seen on the AH</span>';
+      const part = c.how === 'mats' && c.unpriced ? ` <span class="text-slate-500">+ ${c.unpriced} unpriced</span>` : '';
+      return `<span class="text-wowgold font-semibold" data-cost="${c.total}">${goldText(c.total)}</span>${part}`;
+    }
+    function matsLine(c) {
+      const mats = c.mats.map(m => `<span data-mat="${m.item}">${m.count} × ${esc(m.name)} <span class="text-slate-500">${m.each != null ? '@ ' + goldText(m.each) : '(not on the AH)'}</span></span>`).join(' · ');
+      const item = !c.buy && !c.mats.length && c.items[0];
+      const buy = c.buy ? `<span data-buy="${c.buy.item}">${c.mats.length ? 'or buy ' : 'Buy '}${esc(c.buy.name)} <span class="text-slate-500">@ ${goldText(c.buy.m)}</span></span>`
+        : item ? `<span data-buy="${item.item}">${esc(item.name)} <span class="text-slate-500">(an item, not seen on the AH)</span></span>` : '';
+      return [mats ? (c.matsTotal != null ? `${mats} <span class="text-slate-400">= ${goldText(c.matsTotal)}</span>` : mats) : '', buy].filter(Boolean).join('<br>');
+    }
+    function renderCraftEnch(cid) {
+      const el = document.getElementById('craft-ench');
+      if (!el) return;
+      ensurePrices();
+      const edit = canEdit(cid), sp = rankSpec(cid);
+      const stamp = PRICES ? `AH prices from your Auctionator scans, newest ${PRICES.scanned ? daysAgo(PRICES.scanned) + ' (' + esc(PRICES.scanned) + ')' : 'unknown'}: only as fresh as the last scan.`
+        : PRICES_LOAD === 'failed' ? 'AH prices did not load, so no costs show. Reload the page to try again.' : 'Loading AH prices…';
+      let sum = 0, unpricedSlots = 0, todo = 0, planned = 0;
+      const rows = enchSlots(cid).map(slot => {
+        const e = activeEnchant(cid, slot);
+        const fitting = (ENCHANTS[slot] || []).filter(o => o.id !== 'none' && enchantFits(o, slot, cid));
+        const c = e ? enchCost(e) : null, tick = e ? enchTick(slot, e) : null, got = tick && !!state.obtained[tick];
+        if (e) { planned++; if (!got) { todo++; if (c.total != null) sum += c.total; else unpricedSlots++; } }
+        const open = enchOpen.has(slot);
+        const opts = !open ? '' : fitting.map(o => ({ o, c: enchCost(o), v: enchValue(o, cid) }))
+          .sort((a, b) => enchSort === 'value' ? b.v - a.v || (a.c.total ?? Infinity) - (b.c.total ?? Infinity)
+            : (a.c.total ?? Infinity) - (b.c.total ?? Infinity) || b.v - a.v)
+          .map(({ o, c: oc }) => `<li class="py-1.5 flex gap-2 items-start" data-ench-opt="${esc(o.id)}">
+              <div class="min-w-0 flex-1">
+                <div><span class="${e && o.id === e.id ? 'text-wowgold font-semibold' : 'text-wowEnchant'}">${esc(o.name)}</span>
+                  <span class="text-[10px] text-slate-500">${esc(o.how || '')}</span></div>
+                ${o.effect ? `<div class="text-[10px] text-slate-400">${esc(o.effect)}</div>` : ''}
+                <div class="text-[10px] text-slate-300">${matsLine(oc)}</div>
+              </div>
+              <div class="shrink-0 text-right text-[11px]">${costText(oc)}
+                ${e && o.id === e.id ? '<div class="text-[10px] text-wowgold">planned</div>'
+                  : edit ? `<div><button type="button" onclick="planEnchant('${slot}', '${esc(o.id)}')" data-plan-ench class="mt-0.5 px-2 py-0.5 rounded text-[10px] font-semibold border border-wowgold/60 text-wowgold hover:bg-amber-500/10">Plan it</button></div>` : ''}</div>
+            </li>`).join('');
+        return `<li class="py-2.5" data-ench-slot="${slot}">
+            <div class="flex gap-3 items-start">
+              ${e ? `<label class="tap-box pt-0.5"><input type="checkbox" ${got ? 'checked' : ''} ${edit ? '' : 'disabled'} onchange="toggleObtained('${esc(tick)}')"
+                aria-label="Applied ${esc(e.name)}" class="accent-emerald-500 w-4 h-4 cursor-pointer" /></label>` : '<span class="w-4 shrink-0"></span>'}
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex flex-wrap items-baseline gap-1.5">
+                  <span class="text-[10px] uppercase tracking-wide text-slate-400 w-full sm:w-16 shrink-0">${esc(SLOTS[slot].label)}</span>
+                  ${e ? `<span class="text-wowEnchant font-semibold ${got ? 'line-through opacity-60' : ''}">${esc(e.name)}</span>${got ? '<span class="chip text-emerald-300 border-emerald-700/70" data-applied>Applied</span>' : ''}`
+                    : '<span class="text-slate-500 italic" data-ench-none>No enchant planned</span>'}
+                </div>
+                ${e ? `<div class="text-[11px] text-slate-300 sm:pl-[4.5rem]" data-mats>${matsLine(c) || '<span class="text-slate-500">No recipe or scroll in the game\'s data.</span>'}</div>` : ''}
+                ${fitting.length ? `<button type="button" onclick="toggleEnchOpen('${slot}')" aria-expanded="${open}" data-ench-toggle
+                  class="sm:pl-[4.5rem] text-[11px] text-slate-400 hover:text-wowgold">${open ? '▾ Hide' : '▸ Show'} ${fitting.length} option${fitting.length === 1 ? '' : 's'} for this slot</button>`
+                  : '<div class="sm:pl-[4.5rem] text-[11px] text-slate-500" data-ench-nofit>No enchant fits the item in this slot.</div>'}
+              </div>
+              <div class="shrink-0 text-right text-xs">${e ? costText(c) : ''}</div>
+            </div>
+            ${open && fitting.length ? `<ul class="mt-1 ml-2 sm:ml-[5.5rem] pl-3 border-l border-slate-800 divide-y divide-slate-800/50" data-ench-opts>${opts || '<li class="py-1.5 text-[11px] text-slate-500">No enchant fits the item in this slot.</li>'}</ul>` : ''}
+          </li>`;
+      });
+      el.innerHTML = `<div class="flex flex-wrap items-end justify-between gap-2">
+          <div><h3 class="font-serif font-bold text-amber-100">Enchant costs</h3>
+            <p class="text-[11px] text-slate-500" data-ench-stamp>${stamp}</p></div>
+          <label class="flex items-center gap-1.5 text-xs text-slate-300">Sort options by
+            <select id="ench-sort" onchange="setEnchSort(this.value)" class="bg-obsidian border border-wowborder rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-wowgold">
+              <option value="cost" ${enchSort === 'cost' ? 'selected' : ''}>Cheapest first</option>
+              <option value="value" ${enchSort === 'value' ? 'selected' : ''}>Best for ${esc(sp ? sp.name : 'the class')} first</option>
+            </select></label>
+        </div>
+        <p class="mt-2 text-sm text-slate-200" data-ench-total>${planned
+          ? `${planned} enchant${planned === 1 ? '' : 's'} planned, ${todo} still to apply${PRICES && todo ? `: about <span class="text-wowgold font-semibold">${goldText(sum)}</span> at the AH${unpricedSlots ? ` (${unpricedSlots} not priced)` : ''}` : ''}.`
+          : 'No enchants planned yet. Open a slot\'s options below and plan one.'}
+          <span class="block text-[11px] text-slate-500">Cost is the cheaper of buying the mats and buying a scroll or kit. Tick "Applied" once it's on the gear. Value is our rough stat weights${sp ? ' for ' + esc(sp.name) : ''}, not a sim; proc enchants (Crusader, Fiery) score 0 and need judgement.</span></p>
+        <ul class="mt-2 divide-y divide-slate-800/70" id="craft-ench-list">${rows.join('')}</ul>`;
+    }
+
     function renderCrafting() {
       const head = document.getElementById('craft-head'), planEl = document.getElementById('craft-plan'), makeEl = document.getElementById('craft-make');
       if (state.view !== 'crafting') return;   // the lists walk the whole inventory, so only the open tab renders
       const cid = state.char, ch = CHARACTERS[cid];
+      document.getElementById('craft-ench').innerHTML = '';
       if (!ch) { head.innerHTML = '<p class="text-sm text-slate-400">Create a character first.</p>'; planEl.innerHTML = makeEl.innerHTML = ''; return; }
       if (!INV || !RECIPE_BY_ITEM || (INV_META && INV_META.failed)) {
         const why = !INV ? 'Loading item and recipe data…' : `${INV_META && INV_META.failed ? 'Item' : 'Recipe'} data did not load, so crafts can't be listed. Reload the page to try again.`;
@@ -4959,6 +5091,8 @@
               : '<p class="text-xs text-emerald-300">Nothing left to gather.</p>'}
           </div>`
           : '<p class="mt-2 text-xs text-slate-400" data-craft-none>Nothing in this plan is crafted. The list below shows what a profession could add.</p>'}`;
+
+      renderCraftEnch(cid);   // P-98
 
       // (3): what a profession can make.
       const choices = gearProfs(cid);
