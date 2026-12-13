@@ -1144,13 +1144,6 @@
         sourceType: 'Tailoring', dungeonId: 'pvp_prof', sourceDetail: 'Tailoring 85+ BoP Craft (Forever 1.60.1)',
         xpRisk: 'safe', xpNote: 'Zero XP risk. Strong caster alternative.'
       },
-      spellbinders_hood: {
-        id: 'spellbinders_hood', name: 'Spellbinder\'s Hood', quality: 'uncommon', ilvl: 22, slot: 'head', armorType: 'Cloth',
-        binding: 'Bind on Equip', reqLevel: 18, classes: ['priest'],
-        stats: { armor: 29, stam: 5, int: 6 },
-        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Auction House / World Drop',
-        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
-      },
       green_tinted_goggles: {
         id: 'green_tinted_goggles', name: 'Green Tinted Goggles', quality: 'uncommon', ilvl: 30, slot: 'head', armorType: 'Cloth',
         binding: 'Bind on Equip', reqLevel: 10, classes: ['warrior'],
@@ -1168,18 +1161,11 @@
         xpRisk: 'safe', xpNote: 'Zero XP risk. BiS Stamina neck.'
       },
       scholarly_pendant: {
-        id: 'scholarly_pendant', name: 'Scholarly Pendant', quality: 'rare', ilvl: 23, slot: 'neck', armorType: 'Neck',
-        binding: 'Bind on Pickup', reqLevel: 18, classes: ['priest', 'warrior'],
-        stats: { stam: 4, int: 4, spi: 3 },
-        sourceType: 'Quest', dungeonId: 'pvp_prof', sourceDetail: 'Horde Quest Chain (Complete at Lvl 17–18)',
-        xpRisk: 'caution', xpNote: 'Quest XP! Complete before hitting 19.'
-      },
-      thick_bronze_necklace: {
-        id: 'thick_bronze_necklace', name: 'Thick Bronze Necklace', quality: 'uncommon', ilvl: 19, slot: 'neck', armorType: 'Neck',
-        binding: 'Bind on Equip', reqLevel: 14, classes: ['warrior'],
-        stats: { stam: 4, str: 2 },
-        sourceType: 'World BoE', dungeonId: 'pvp_prof', sourceDetail: 'Blacksmithing / Auction House',
-        xpRisk: 'safe', xpNote: 'Zero XP risk (BoE).'
+        id: 'scholarly_pendant', name: 'Scholarly Pendant', quality: 'uncommon', ilvl: 23, slot: 'neck', armorType: 'Neck',
+        binding: 'Bind on Pickup', reqLevel: 1, classes: ['priest'],
+        stats: { stam: 3, spi: 2 },   // client data 71346 and Wowhead's tooltip (WoW P-108)
+        sourceType: 'Quest', dungeonId: 'pvp_prof', sourceDetail: 'Quest: Friend of the Library (10 library books; Undercity or Stormwind)',
+        xpRisk: 'caution', xpNote: 'Quest XP! Each book turned in is a quest too.'
       },
 
       // SHOULDER
@@ -1698,8 +1684,6 @@
       'belt_of_arugal',          // requires level 23 (client data 71346; WoW P-101)
       'silverlaines_family_seal', // requires level 21 (client data 71346; WoW P-96)
       'pristine_circlet',        // requires level 20 (client data 71346; WoW P-101)
-      'spellbinders_hood',       // no such item: the Spellbinder set has no head piece (client data 71346; WoW P-105)
-      'thick_bronze_necklace',   // no such item: a Burning Crusade Jewelcrafting piece (client data 71346; WoW P-105)
       'furbolg_medicine_pouch'   // ilvl 52, needs Timbermaw Honored (Felwood, 48+)
     ];
     // Kept aside, not used by the page: tests/reachability.spec.mjs checks each retirement against client data (WoW P-101).
