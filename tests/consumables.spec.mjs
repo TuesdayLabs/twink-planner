@@ -113,14 +113,16 @@ test('without prices the tab still works and says so', async ({ page }) => {
 
 test('the shipped data: every raid pick is in the consumables files, and prices carry no realm or account', async ({ request }) => {
   const get = async f => (await request.get('/data/' + f)).json();
-  const [low, high, raid, prices, recipes, enchants, crafts] = await Promise.all(['consumables.json', 'consumables-60.json',
-    'raid-consumables.json', 'prices.json', 'recipes.json', 'enchants.json', 'crafts.json'].map(get));
+  const [low, high, raid, prices, recipes, enchants, crafts, quests] = await Promise.all(['consumables.json', 'consumables-60.json',
+    'raid-consumables.json', 'prices.json', 'recipes.json', 'enchants.json', 'crafts.json', 'enchant-quests.json'].map(get));
   const ids = new Set([...low.consumables, ...high.consumables].map(c => c.id));
   for (const p of raid.picks) expect(ids.has(p.id), `${p.id} ${p.name}`).toBe(true);
   // P-98: enchanting reagents and the items that apply an enchant are priced too; nothing else.
   const allowed = new Set(ids);
   for (const r of recipes.recipes) if (r.enchant) for (const x of r.reagents || []) allowed.add(x.item);
   for (const e of enchants.enchants) for (const s of e.sources || []) if (s.kind === 'item') allowed.add(s.item);
+  // P-116: the tradeable items of the Libram quests that make Arcanums.
+  for (const q of quests.quests) for (const x of q.items) if (x.bind !== 'bop') allowed.add(x.item);
   // P-107: every reagent, product, plan and enchant scroll in crafts.json; only the products carry daily lows (d).
   const products = new Set(crafts.recipes.map(r => r.item));
   for (const r of crafts.recipes) {
