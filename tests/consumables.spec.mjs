@@ -121,12 +121,13 @@ test('the shipped data: every raid pick is in the consumables files, and prices 
   const allowed = new Set(ids);
   for (const r of recipes.recipes) if (r.enchant) for (const x of r.reagents || []) allowed.add(x.item);
   for (const e of enchants.enchants) for (const s of e.sources || []) if (s.kind === 'item') allowed.add(s.item);
-  // P-107: every reagent, product and plan in crafts.json; only the products carry daily lows (d).
+  // P-107: every reagent, product, plan and enchant scroll in crafts.json; only the products carry daily lows (d).
   const products = new Set(crafts.recipes.map(r => r.item));
   for (const r of crafts.recipes) {
     allowed.add(r.item);
     for (const x of r.reagents || []) allowed.add(x.item);
     if (r.plan) allowed.add(r.plan.item);
+    if (r.scroll) allowed.add(r.scroll.item);       // phase 2: an enchant's scroll
   }
   expect(Object.keys(prices).sort()).toEqual(['generated', 'generator', 'prices', 'scanned', 'schema', 'source', 'what']);
   for (const [id, e] of Object.entries(prices.prices)) {

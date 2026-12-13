@@ -112,3 +112,66 @@ test('without prices the recipes still list and the page says so', async ({ page
   await expect(row(page, 24912).locator('[data-profit]')).toHaveAttribute('data-profit', 'none');
   expect(errors.filter(e => !/prices\.json|404/.test(e))).toEqual([]);
 });
+
+// Phase 2 (WoW P-107, 2026-12-13): every profession, each with its own word for the plan, and enchants.
+test('every profession has a chip; each names its plans the way the game does', async ({ page }) => {
+  const { errors } = await openProf(page);
+  for (const n of ['Alchemy', 'Blacksmithing', 'Cooking', 'Enchanting', 'Engineering', 'First Aid', 'Fishing', 'Herbalism',
+    'Leatherworking', 'Mining', 'Skinning', 'Tailoring']) await expect(page.locator(`[data-prof-chip="${n}"]`)).toBeVisible();
+  await search(page, 'Runecloth Bag');
+  await expect(row(page, 18405).locator('[data-plan]')).toHaveAttribute('data-plan-word', 'Pattern');
+  await expect(row(page, 18405).locator('[data-plan]')).toContainText('Pattern: ');
+  await expect(row(page, 18405).locator('[data-plan]')).not.toContainText('Pattern: Pattern');
+  await search(page, 'Thorium Grenade');
+  await expect(row(page, 19790).locator('[data-plan]')).toHaveAttribute('data-plan-word', 'Schematic');
+  await search(page, 'Heavy Runecloth Bandage');
+  await expect(row(page, 18630).locator('[data-plan="trainer"]')).toContainText('No manual needed');
+  await search(page, 'Darkrune Gauntlets');
+  await expect(row(page, 24912).locator('[data-plan]')).toHaveAttribute('data-plan-word', 'Plans');
+  expect(errors).toEqual([]);
+});
+
+test('profession chips: two at once show only those two; none picked shows all', async ({ page }) => {
+  await openProf(page);
+  const count = async () => Number((await page.locator('[data-prof-count]').textContent()).match(/^(\d+)/)[1]);
+  const all = await count();
+  await page.locator('[data-prof-chip="Mining"]').click();
+  await page.locator('[data-prof-chip="Tailoring"]').click();
+  await expect(page.locator('[data-prof-chip="Mining"]')).toHaveAttribute('aria-pressed', 'true');
+  const two = await count();
+  expect(two).toBeLessThan(all);
+  const profs = await page.locator('#prof-list [data-craft-prof]').evaluateAll(els => [...new Set(els.map(e => e.dataset.craftProf))]);
+  expect(profs.every(p => p === 'Mining' || p === 'Tailoring')).toBe(true);
+  await search(page, 'Smelt');
+  await expect(page.locator('#prof-list [data-craft-prof="Mining"]').first()).toBeVisible();
+  await search(page, '');
+  await page.locator('[data-prof-chip="Mining"]').click();
+  await page.locator('[data-prof-chip="Tailoring"]').click();
+  expect(await count()).toBe(all);
+});
+
+test('an enchant: nothing to sell, mats against its scroll at the AH; hidden by Sellable only', async ({ page }) => {
+  // Crusader: 4 Large Brilliant Shard at 6g + 2 Righteous Orb at 20g = 64g; its scroll at 100g, so making it saves 36g.
+  const { errors } = await openProf(page, PRICES({ 14344: { m: 6 * G, seen: '2026-12-12', n: 40 }, 12811: { m: 20 * G, seen: '2026-12-12', n: 5 },
+    273566: { m: 100 * G, seen: '2026-12-12', n: 2 } }));
+  await page.locator('[data-prof-chip="Enchanting"]').click();
+  await search(page, 'Crusader');
+  await expect(row(page, 20034)).toHaveCount(0);
+  await expect(page.locator('[data-prof-hidden-enchants]')).toBeVisible();
+  await page.locator('#prof-sellable').uncheck();
+  const r = row(page, 20034);
+  await expect(r.locator('[data-enchant]')).toHaveAttribute('data-enchant', '1900');
+  await expect(r.locator('[data-sells]')).toHaveAttribute('data-sells', 'enchant');
+  await expect(r.locator('[data-scroll]')).toHaveAttribute('data-scroll', String(100 * G));
+  await expect(r.locator('[data-scroll]')).toContainText('making it saves 36g 0s');
+  await expect(r.locator('[data-mats]')).toHaveAttribute('data-mats', String(64 * G));
+  await expect(r.locator('[data-profit]')).toHaveAttribute('data-profit', 'none');
+  await expect(r.locator('[data-profit]')).toContainText('an enchant is a service');
+  await expect(r.locator('[data-plan]')).toHaveAttribute('data-plan-word', 'Formula');
+  await expect(r.locator('a').first()).toHaveAttribute('href', /spell=20034$/);
+  await expect(page.locator('[data-prof-hidden-enchants]')).toHaveCount(0);
+  // A scroll that wasn't scanned says so.
+  await search(page, 'Bracer - Minor Stamina');
+  await expect(row(page, 7457).locator('[data-scroll]')).toHaveAttribute('data-scroll', 'none');
+  expect(errors).toEqual([]);
+});
