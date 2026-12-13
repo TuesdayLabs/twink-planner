@@ -27,8 +27,8 @@ test('enchants come from client data, named by recipe, and a draft pick maps to 
   const sel = page.locator('#enchant-select');
   // The draft's 'stam9' default resolves to client enchant 1886.
   await expect(sel).toHaveValue('1886');
-  await expect(sel.locator('option:checked')).toHaveText(/^Bracer - Superior Stamina \(\+9 Stamina\)( · ~\S+( \S+)?)?$/);   // P-114: a price may follow
-  await expect(sel.locator('option[value="2566"]')).toHaveText(/^Bracer - Healing Power \(\+24 Healing, \+8 Spell Damage\)( · ~\S+( \S+)?)?$/);
+  await expect(sel.locator('option:checked')).toContainText('Bracer - Superior Stamina (+9 Stamina)');   // P-114/P-116: a rank, verdict and price may wrap it
+  await expect(sel.locator('option[value="2566"]')).toContainText('Bracer - Healing Power (+24 Healing, +8 Spell Damage)');
   // Other slots' enchants are not offered.
   await expect(sel.locator('option', { hasText: 'Cloak' })).toHaveCount(0);
 });

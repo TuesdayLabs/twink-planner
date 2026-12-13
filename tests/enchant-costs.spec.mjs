@@ -154,7 +154,8 @@ test('Gear: enchant options show their cost; Applied ticks the same enchant the 
   await page.waitForFunction(() => INV && INV.size > 1000 && RECIPE_BY_SPELL && PRICES);
   await openView(page, 'paperdoll');
   await page.getByRole('button', { name: /^Feet[: (]/ }).click();
-  await expect(page.locator('#enchant-select option[value="911"]')).toContainText('Boots - Minor Speed · ~10g 0s');
+  await expect(page.locator('#enchant-select option[value="911"]')).toContainText('Boots - Minor Speed');
+  await expect(page.locator('#enchant-select option[value="911"]')).toContainText('· ~10g 0s');
   const box = page.locator('[data-gear-ench="911"]');
   await expect(box.locator('[data-cost]')).toHaveAttribute('data-cost', String(10 * G));
   await expect(page.locator('[data-gear-ench-mats] [data-mat="11177"]')).toContainText('1 × Small Radiant Shard');
@@ -194,4 +195,67 @@ test('the character switcher sits in the tab row, under Group and the account bu
   expect(sw.y).toBeGreaterThanOrEqual(user.y + user.height);
   expect(sw.y + sw.height).toBeLessThanOrEqual(nav.y + nav.height + 6);
   expect(sw.x).toBeGreaterThan(nav.x + nav.width - 4);
+});
+
+// P-116: Arcanums bind, so their cost is the Libram quest: AH gold for the tradeable items plus the fee, and the
+// bind-on-pickup items listed. Lesser Arcanum of Voracity (+8 Stamina, 1507): 1 Libram of Voracity (20g), 1 Black
+// Diamond (5g), 30g fee = 55g, plus 4 Whipper Root Tuber and 4 Crystal Force to farm.
+test('an Arcanum is priced from its quest: gold for what trades, the fee, and the BoP items named', async ({ page }) => {
+  await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify(PRICES({ 11737: { m: 20 * G, seen: '2026-12-12' }, 11754: { m: 5 * G, seen: '2026-12-12' } })) }));
+  const { errors } = await openPlanner(page, SCENARIOS.admin);
+  await page.waitForFunction(() => INV && INV.size > 1000 && PRICES && ENCH_QUEST_BY_ITEM.size);
+  const c = await page.evaluate(() => {
+    const c = enchCost(ENCHANTS.head.find(e => e.id === '1507'));
+    return { total: c.total, how: c.how, bop: c.quest.bop.map(x => x.name + ' x' + x.count), extra: costExtra(c), opt: optPrice(ENCHANTS.head.find(e => e.id === '1507')) };
+  });
+  expect(c).toMatchObject({ total: 55 * G, how: 'quest', bop: ['Whipper Root Tuber x4', 'Crystal Force x4'], extra: ['8 BoP items'] });
+  expect(c.opt).toBe(' · ~55g 0s + 8 BoP items, quest lvl 50');
+  // On the Enchanting tab the quest is written out: where, the level, the fee, what to farm.
+  await page.evaluate(() => { setEnchant('head', '1507'); });
+  await openView(page, 'enchanting');
+  const head = slotRow(page, 'head');
+  await expect(head.locator('[data-quest="4484"]')).toContainText('Mathredis Firestar, Burning Steppes; needs level 50');
+  await expect(head.locator('[data-quest-fee]')).toContainText('30g');
+  await expect(head.locator('[data-bop]')).toContainText('4 × Whipper Root Tuber, 4 × Crystal Force');
+  await expect(head.locator('[data-cost-extra]').first()).toContainText('+ 8 BoP items');
+  expect(errors).toEqual([]);
+});
+
+// P-116: every enchant shows what it does; the dropdown ranks best first for the role, with a verdict per option.
+test('enchant names carry their effect; the dropdown ranks best first for the role with upgrade/downgrade', async ({ page }) => {
+  await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PRICES()) }));
+  await openPlanner(page, SCENARIOS.admin);
+  await page.waitForFunction(() => INV && INV.size > 1000 && PRICES);
+  const names = await page.evaluate(() => ['2545', '2543', '1504'].map(id => ENCHANTS.legs.find(e => e.id === id)?.name));
+  expect(names).toEqual(['Arcanum of Protection (Dodge +1%)', 'Arcanum of Rapidity (Attack Speed +1%)', 'Lesser Arcanum of Tenacity (Armor +125)']);
+
+  await openView(page, 'paperdoll');
+  await page.getByRole('button', { name: /^Feet[: (]/ }).click();
+  const group = page.locator('#enchant-select optgroup[data-ench-rank]');
+  const label = await group.getAttribute('label');
+  expect(label).toBe(`Best first for ${await page.evaluate(() => enchRankLabel('priest'))}`);
+  const ids = await group.locator('option').evaluateAll(els => els.map(e => e.value));
+  const vals = await page.evaluate(ids => ids.map(id => enchValue(ENCHANTS.feet.find(e => e.id === id), 'priest')), ids);
+  expect(vals).toEqual([...vals].sort((a, b) => b - a));
+  await expect(group.locator('option').first()).toHaveText(/^1\. /);
+  await expect(group.locator('option[value="911"]')).toContainText('· planned');
+  // Every other option says how it compares with the planned one.
+  const others = await group.locator('option:not([value="911"])').allTextContents();
+  expect(others.every(t => /· (▲|▼|=|◆)/.test(t))).toBe(true);
+});
+
+test('Data button: dates within a day are green, older red, each with a tooltip', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-13T12:00:00-07:00'));
+  await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json',
+    body: JSON.stringify({ ...PRICES(), scanned: '2026-12-10' }) }));
+  await openPlanner(page, SCENARIOS.admin);
+  await page.waitForFunction(() => INV && INV.size > 1000 && PRICES);
+  const ah = page.locator('[data-fresh-chip="ah"]');
+  await expect(ah).toHaveText('AH 12/10');
+  await expect(ah).toHaveAttribute('data-tone', 'old');
+  await expect(ah).toHaveAttribute('title', /newest Auctionator scan/);
+  await expect(page.locator('[data-fresh-chip="import"]')).toHaveAttribute('data-tone', 'none');
+  await page.evaluate(() => { PRICES.scanned = '2026-12-12'; renderFreshness(); });
+  await expect(ah).toHaveAttribute('data-tone', 'ok');
 });

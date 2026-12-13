@@ -337,8 +337,8 @@
             <button id="btn-fresh" type="button" onclick="toggleMenu('fresh-menu')" aria-haspopup="true" aria-expanded="false" aria-controls="fresh-menu" aria-label="Data freshness"
               class="inline-flex h-9 px-2 rounded-lg text-[12px] font-semibold bg-slatecard border border-wowborder hover:border-wowgold text-slate-200 transition items-center gap-1.5">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-              <span class="hidden lg:inline">Data</span>
-              <span id="fresh-dot" class="w-2 h-2 rounded-full bg-slate-500" data-tone="none"></span>
+              <span id="fresh-chips" class="hidden lg:inline-flex items-center gap-1"></span>
+              <span id="fresh-dot" class="lg:hidden w-2 h-2 rounded-full bg-slate-500" data-tone="none"></span>
             </button>
             <div id="fresh-menu" class="hidden menu-panel right-0 w-80 max-w-[calc(100vw-1.5rem)] p-3" role="dialog" aria-label="Data freshness">
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Data freshness</div>
@@ -1922,7 +1922,9 @@
           const main = srcs.find(src => src.kind === 'recipe') || srcs[0];
           const how = srcs.map(src => src.kind === 'recipe' ? `${src.profession} ${src.yellow}` : `item, level ${src.req || 1}`);
           const label = main.name.replace(/^Enchant /, '');
-          const st = statText(stats);
+          // P-116: never a bare name. Stats we model, else the spell's text when short, else the game's own enchant
+          // name ("Dodge +1%", "Armor +125"; P-40 found a few of those disagree with the stats, so stats win).
+          const st = statText(stats) || (effect && effect.length <= 60 ? effect : '') || (e.name && e.name !== label ? e.name : '');
           out[slot].push({
             id: String(e.id), name: st ? `${label} (${st})` : label, stats, rawStats: e.stats || {}, kinds, effect,
             how: [...new Set(how)].join(' or '), sources: srcs, generated: true,
@@ -2563,22 +2565,34 @@
       } catch (e) {}
     }
     const ageDays = iso => Math.round((Date.now() - new Date(iso.slice(0, 10) + 'T12:00:00').getTime()) / 86400000);
+    // P-116: the owner's rule: a date within the past day is green, anything older red. Each chip says what it is.
+    const freshTone = iso => iso ? (ageDays(iso) <= 1 ? 'ok' : 'old') : 'none';
+    const FRESH_CLS = { ok: 'text-emerald-300 border-emerald-600/70', old: 'text-rose-300 border-rose-700/70', none: 'text-slate-400 border-slate-700' };
+    const shortDate = iso => iso ? iso.slice(5, 10).replace('-', '/') : '—';
+    function freshChip(key, label, iso, tip) {
+      const t = freshTone(iso);
+      return `<span class="px-1 rounded border text-[10px] font-semibold ${FRESH_CLS[t]}" data-fresh-chip="${key}" data-tone="${t}" title="${esc(tip)}">${label} ${shortDate(iso)}</span>`;
+    }
     function renderFreshness() {
       const ah = document.getElementById('fresh-ah'), dot = document.getElementById('fresh-dot');
       if (!ah) return;
-      let tone = 'none';
-      if (PRICES && PRICES.scanned) {
-        const d = ageDays(PRICES.scanned);
-        tone = d <= 2 ? 'ok' : d <= 7 ? 'warn' : 'old';
-        ah.innerHTML = `Scanned ${esc(PRICES.scanned)} <span class="text-slate-400">(${daysAgo(PRICES.scanned)})</span>`;
-      } else ah.textContent = PRICES_LOAD === 'failed' ? 'Did not load' : PRICES ? 'Scan date unknown' : 'Loading…';
+      const scan = PRICES && PRICES.scanned, cid = state.char, ch = CHARACTERS[cid], at = ch ? importAtOf(cid) : null;
+      const gen = INV_META && !INV_META.failed ? INV_META.generated : null;
+      const tone = freshTone(scan);
+      const ago = iso => `<span class="text-slate-400">(${daysAgo(iso.slice(0, 10))})</span>`;
+      const mark = iso => `<span class="inline-block w-2 h-2 rounded-full mr-1 ${{ ok: 'bg-emerald-400', old: 'bg-rose-500', none: 'bg-slate-500' }[freshTone(iso)]}"></span>`;
+      ah.innerHTML = scan ? `${mark(scan)}Scanned ${esc(scan)} ${ago(scan)}`
+        : PRICES_LOAD === 'failed' ? 'Did not load' : PRICES ? 'Scan date unknown' : 'Loading…';
       dot.dataset.tone = tone;
-      dot.className = 'w-2 h-2 rounded-full ' + { ok: 'bg-emerald-400', warn: 'bg-amber-400', old: 'bg-rose-500', none: 'bg-slate-500' }[tone];
-      document.getElementById('btn-fresh').title = 'Data freshness: AH prices ' + (PRICES && PRICES.scanned ? 'scanned ' + daysAgo(PRICES.scanned) : 'unknown');
-      const cid = state.char, ch = CHARACTERS[cid], at = ch ? importAtOf(cid) : null;
+      dot.className = 'lg:hidden w-2 h-2 rounded-full ' + { ok: 'bg-emerald-400', old: 'bg-rose-500', none: 'bg-slate-500' }[tone];
+      document.getElementById('fresh-chips').innerHTML =
+        freshChip('ah', 'AH', scan, 'AH prices: the day of your newest Auctionator scan (PvP realm, Horde) that reached this page. Green within a day, red older.')
+        + freshChip('import', 'Import', at, ch ? `Game import: when ${charName(cid)}'s /pexport was made in game, on this device. Green within a day, red older.` : 'No character')
+        + freshChip('game', 'Game data', gen, 'Game data: the day the item, enchant and recipe lists were rebuilt from the game client. Green within a day, red older.');
+      document.getElementById('btn-fresh').title = 'Data freshness: click for details';
       document.getElementById('fresh-import-who').textContent = ch ? '· ' + charName(cid) : '';
       document.getElementById('fresh-import').innerHTML = !ch ? '<span class="text-slate-500">No character</span>'
-        : at ? `Exported in game ${esc(at)} <span class="text-slate-400">(${daysAgo(at.slice(0, 10))})</span>`
+        : at ? `${mark(at)}Exported in game ${esc(at)} ${ago(at)}`
         : '<span class="text-slate-500">None on this device yet: /pexport in game, then Import from game</span>';
     }
 
@@ -4254,7 +4268,17 @@
       const optTitle = e => [e.how, e.effect].filter(Boolean).join(' · ');
       const enchantOptions = (savedEnch && savedEnch.missing
         ? `<option value="${esc(savedEnch.id)}" selected>Old pick: ${esc(savedEnch.name)} (not in the game's data, not counted)</option>` : '') +
-        fitting.map(e => `<option value="${esc(e.id)}" ${e.id === curId ? 'selected' : ''} title="${esc(optTitle(e))}">${esc(e.name)}${optPrice(e)}</option>`).join('');
+        (() => {
+          // P-116: best first for the character's role (its spec's weights, else the class's), numbered, under a
+          // heading that says what it is ranked for. "No Enchant" stays on top.
+          const cur = activeEnchant(cid, slotKey);
+          const opt = (e, n) => `<option value="${esc(e.id)}" ${e.id === curId ? 'selected' : ''} title="${esc(optTitle(e))}">${n ? n + '. ' : ''}${esc(e.name)}${n ? ' · ' + esc(enchVerdict(e, cur, cid).text) : ''}${optPrice(e)}</option>`;
+          const ranked = fitting.filter(e => e.id !== 'none').map(e => ({ e, v: enchValue(e, cid) }))
+            .sort((a, b) => b.v - a.v || a.e.name.localeCompare(b.e.name));
+          const none = fitting.find(e => e.id === 'none');
+          return (none ? opt(none) : '') + (ranked.length
+            ? `<optgroup label="Best first for ${esc(enchRankLabel(cid))}" data-ench-rank>${ranked.map((x, i) => opt(x.e, i + 1)).join('')}</optgroup>` : '');
+        })();
       // P-114: the planned enchant's Applied tick (the same tick as the Enchanting tab), what it costs and its mats.
       const actE = activeEnchant(cid, slotKey);
       const enchBox = !actE ? '' : (() => {
@@ -5017,12 +5041,20 @@
     let enchSort = 'cost';       // cost | value
     let enchOpen = new Set();    // slots whose option list is open
     let PRICES_LOAD = 'idle';    // loaded at start (P-114: Gear, Enchanting and Data freshness all show prices); Consumables may already have
+    // P-116: the Libram quests that make the Arcanums (docs/data/enchant-quests.json, hand-written from warcraftdb and
+    // client data), by reward item id. An Arcanum binds, so its cost is the quest's items plus its fee.
+    let ENCH_QUEST_BY_ITEM = new Map();
     function ensurePrices() {
-      if (PRICES || PRICES_LOAD !== 'idle') return;
+      if (PRICES_LOAD !== 'idle') return;
       PRICES_LOAD = 'loading';
-      fetchData('prices.json').then(j => { PRICES = j; PRICES_LOAD = 'done'; },
-        err => { PRICES_LOAD = 'failed'; console.warn('AH prices did not load.', err); })
-        .then(() => { renderFreshness(); renderPaperdoll(); renderEnchanting(); });
+      Promise.allSettled([PRICES ? Promise.resolve(PRICES) : fetchData('prices.json'), fetchData('enchant-quests.json')])
+        .then(([p, q]) => {
+          if (p.status === 'fulfilled') { PRICES = p.value; PRICES_LOAD = 'done'; }
+          else { PRICES_LOAD = 'failed'; console.warn('AH prices did not load.', p.reason); }
+          if (q.status === 'fulfilled') for (const x of q.value.quests || []) for (const r of x.rewards || []) ENCH_QUEST_BY_ITEM.set(r, x);
+          else console.warn('Enchant quests did not load.', q.reason);
+          renderFreshness(); renderPaperdoll(); renderEnchanting();
+        });
     }
     // { mats: [{ item, name, count, each, cost }], matsTotal, unpriced, buy: { item, name, m } | null, total, how }
     // total: the cheaper of the mats (as far as priced) and the cheapest scroll or kit seen; null with no price.
@@ -5040,14 +5072,51 @@
       const buy = items.filter(x => x.m).sort((a, b) => a.m - b.m)[0] || null;
       let total = matsTotal, how = matsTotal != null ? 'mats' : null;
       if (buy && (total == null || buy.m < total)) { total = buy.m; how = 'buy'; }
-      return { recipe, mats, matsTotal, unpriced, items, buy, total, how };
+      // P-116: an item that binds (an Arcanum) is made by a quest: AH gold for its tradeable items plus the fee, and
+      // a list of the bind-on-pickup ones to farm. Taken when nothing cheaper is on the AH.
+      const qx = items.map(x => ENCH_QUEST_BY_ITEM.get(x.item)).find(Boolean);
+      const quest = qx ? questCost(qx) : null;
+      if (quest && quest.total != null && !buy && (total == null || quest.total < total)) { total = quest.total; how = 'quest'; }
+      return { recipe, mats, matsTotal, unpriced, items, buy, total, how, quest };
     }
+    function questCost(q) {
+      const buyable = q.items.filter(x => x.bind !== 'bop').map(x => {
+        const p = consPrice(x.item);
+        return { ...x, each: p ? p.m : null, cost: p ? p.m * x.count : null };
+      });
+      const priced = buyable.filter(x => x.cost != null);
+      return { q, buyable, bop: q.items.filter(x => x.bind === 'bop'), fee: q.fee || 0,
+        unpriced: buyable.length - priced.length,
+        total: priced.length || q.fee ? priced.reduce((s, x) => s + x.cost, 0) + (q.fee || 0) : null };
+    }
+    // P-116: an option against the planned enchant, like gear's Upgrade/Downgrade. Procs (Crusader, Fiery) score 0
+    // on stat weights, so they read "proc: judge it" instead of a downgrade.
+    function enchVerdict(o, cur, cid) {
+      if (cur && o.id === cur.id) return { kind: 'planned', text: 'planned' };
+      const v = enchValue(o, cid), base = cur ? enchValue(cur, cid) : 0;
+      if (!v && o.effect) return { kind: 'proc', text: '◆ proc: judge it' };
+      if (Math.abs(v - base) < 1e-6) return { kind: 'same', text: '= same value' };
+      if (base <= 0) return v > 0 ? { kind: 'up', text: cur ? '▲ better' : '▲ upgrade' } : { kind: 'down', text: '▼ worse' };
+      const pct = Math.round((v - base) / base * 100);
+      return v > base ? { kind: 'up', text: `▲ +${pct}%` } : { kind: 'down', text: `▼ ${pct}%` };
+    }
+    const VERDICT_CLS = { up: 'text-emerald-300 border-emerald-700/70', down: 'text-rose-300 border-rose-800/70',
+      same: 'text-slate-300 border-slate-700', proc: 'text-sky-300 border-sky-800/70', planned: 'text-wowgold border-wowgold/50' };
+    const enchVerdictChip = vd => `<span class="chip ${VERDICT_CLS[vd.kind]}" data-ench-verdict="${vd.kind}">${esc(vd.text)}</span>`;
     // P-114: " · ~10g 0s" after an enchant's name in Gear's dropdown, from the last AH scan ("+" when a mat is
     // unpriced); '' when nothing of it was seen.
     function optPrice(e) {
       if (!PRICES || !e || e.id === 'none') return '';
       const c = enchCost(e);
-      return c.total == null ? '' : ` · ~${goldText(c.total)}${c.how === 'mats' && c.unpriced ? '+' : ''}`;
+      const extra = costExtra(c), lvl = c.quest ? `, quest lvl ${c.quest.q.min_level}` : '';
+      if (c.total == null) return extra.length ? ` · ${extra.join(' + ')}${lvl}` : '';
+      return ` · ~${goldText(c.total)}${extra.length ? ' + ' + extra.join(' + ') : ''}${lvl}`;
+    }
+    // What the enchant lists are ranked for (P-116): the role and spec, or the class when no spec is set.
+    function enchRankLabel(cid) {
+      const sp = rankSpec(cid), ch = CHARACTERS[cid];
+      if (sp) return `${{ tank: 'Tank', healer: 'Healer', damage: 'DPS' }[sp.role] || sp.role} (${sp.name})`;
+      return `${ch ? CLASSES[ch.class].name || ch.class : 'the class'} (no spec set)`;
     }
     function enchValue(e, cid) {
       const sp = rankSpec(cid);
@@ -5070,16 +5139,38 @@
       return Object.keys(SLOTS).filter(s => s !== 'shirt' && s !== 'tabard' && !(s === 'offhand' && twoHand)
         && (ENCHANTS[s] || []).some(e => e.id !== 'none'));
     }
+    // P-116: gold for what can be bought, then what can't: "+ 4 BoP items", "+ 1 not on the AH".
+    function costExtra(c) {
+      const out = [];
+      if (c.how === 'quest' || (!c.how && c.quest)) {
+        const n = c.quest.bop.reduce((s, x) => s + x.count, 0);
+        if (n) out.push(`${n} BoP item${n === 1 ? '' : 's'}`);
+        if (c.quest.unpriced) out.push(`${c.quest.unpriced} not on the AH`);
+      } else if (c.how === 'mats' && c.unpriced) out.push(`${c.unpriced} not on the AH`);
+      return out;
+    }
     function costText(c) {
-      if (c.total == null) return '<span class="text-slate-500" data-cost="none">not seen on the AH</span>';
-      const part = c.how === 'mats' && c.unpriced ? ` <span class="text-slate-500">+ ${c.unpriced} unpriced</span>` : '';
-      return `<span class="text-wowgold font-semibold" data-cost="${c.total}">${goldText(c.total)}</span>${part}`;
+      const extra = costExtra(c);
+      if (c.total == null) return `<span class="text-slate-500" data-cost="none">${c.quest ? 'quest: ' + esc(extra.join(', ') || 'items not on the AH') : 'not on the AH at the last scan'}</span>`;
+      return `<span class="text-wowgold font-semibold" data-cost="${c.total}">${goldText(c.total)}</span>${extra.length ? ` <span class="text-slate-400" data-cost-extra>+ ${esc(extra.join(' + '))}</span>` : ''}`;
+    }
+    // The quest route, written out: who and where, the level it needs, the tradeable items priced, the fee, what to farm.
+    function questLine(qc) {
+      const q = qc.q;
+      const buy = qc.buyable.map(x => `<span data-mat="${x.item}">${x.count} × ${esc(x.name)} <span class="text-slate-500">${x.each != null ? '@ ' + goldText(x.each) : '(not on the AH)'}</span></span>`);
+      if (qc.fee) buy.push(`<span data-quest-fee>quest fee <span class="text-slate-500">${goldText(qc.fee)}</span></span>`);
+      const bop = qc.bop.map(x => `${x.count} × ${esc(x.name)}`).join(', ');
+      return `<span data-quest="${q.quest}">Quest <span class="text-amber-200">${esc(q.name)}</span> <span class="text-slate-500">(${esc(q.npc)}, ${esc(q.zone)}; needs level ${q.min_level})</span></span><br>`
+        + buy.join(' · ')
+        + (bop ? `<br><span data-bop class="text-amber-300">Bind on pickup, farm them: ${bop}</span>` : '')
+        + `<br><span class="text-slate-500">The Arcanum binds to you, so it is never on the AH.</span>`;
     }
     function matsLine(c) {
       const mats = c.mats.map(m => `<span data-mat="${m.item}">${m.count} × ${esc(m.name)} <span class="text-slate-500">${m.each != null ? '@ ' + goldText(m.each) : '(not on the AH)'}</span></span>`).join(' · ');
+      if (c.how === 'quest' || (!c.buy && !c.mats.length && c.quest)) return questLine(c.quest);
       const item = !c.buy && !c.mats.length && c.items[0];
       const buy = c.buy ? `<span data-buy="${c.buy.item}">${c.mats.length ? 'or buy ' : 'Buy '}${esc(c.buy.name)} <span class="text-slate-500">@ ${goldText(c.buy.m)}</span></span>`
-        : item ? `<span data-buy="${item.item}">${esc(item.name)} <span class="text-slate-500">(an item, not seen on the AH)</span></span>` : '';
+        : item ? `<span data-buy="${item.item}">${esc(item.name)} <span class="text-slate-500">(not on the AH at the last scan)</span></span>` : '';
       return [mats ? (c.matsTotal != null ? `${mats} <span class="text-slate-400">= ${goldText(c.matsTotal)}</span>` : mats) : '', buy].filter(Boolean).join('<br>');
     }
     function renderCraftEnch(cid) {
@@ -5104,6 +5195,7 @@
           .map(({ o, c: oc }) => `<li class="py-1.5 flex gap-2 items-start" data-ench-opt="${esc(o.id)}">
               <div class="min-w-0 flex-1">
                 <div><span class="${e && o.id === e.id ? 'text-wowgold font-semibold' : 'text-wowEnchant'}">${esc(o.name)}</span>
+                  ${e && o.id === e.id ? '' : enchVerdictChip(enchVerdict(o, e, cid))}
                   <span class="text-[10px] text-slate-500">${esc(o.how || '')}</span></div>
                 ${o.effect ? `<div class="text-[10px] text-slate-400">${esc(o.effect)}</div>` : ''}
                 <div class="text-[10px] text-slate-300">${matsLine(oc)}</div>
