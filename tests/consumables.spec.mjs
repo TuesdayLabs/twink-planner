@@ -12,7 +12,10 @@ const scenario = () => {
   return s;
 };
 
+// The UTC date n days back, and the page clock pinned to UTC: daysAgo() reads a scan date as noon in the browser's
+// zone, so a UTC date read by a browser in another zone said "today" or "2 days ago" for part of each day.
 const day = n => new Date(Date.now() - n * 86400000).toISOString().slice(0, 10);
+test.use({ timezoneId: 'UTC' });
 const PRICES = () => ({
   schema: 1, source: 'auctionator', generated: day(0), scanned: day(1),
   prices: {
