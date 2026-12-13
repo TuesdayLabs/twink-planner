@@ -209,7 +209,9 @@ tablet, and every page change follows this standard (WoW repo FUTURE_WORK P-19):
   - The `live` project checks that the public key reads no rows and can't call the admin functions. It asserts
     counts only and keeps no traces, so a failure can't publish real data.
 - WebKit (iPhone, iPad) runs only in CI. Locally, run the Chromium projects from the repo folder:
-  `npm ci`, then `npx playwright install chromium`, then `npx playwright test`.
+  `npm ci`, then `npx playwright install chromium`, then `npx playwright test`. The test server listens on 4173;
+  when two sessions test at once, give each its own port (`PW_PORT=4174 npx playwright test`), or one run's server
+  stops under the other.
 - A known gap is marked `test.fail(...)` with its backlog row in the note. Fixing the gap turns that test red
   until the mark is removed.
 
