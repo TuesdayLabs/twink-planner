@@ -1029,11 +1029,12 @@
       state.enchants[r.id] ||= clone(DEFAULT_ENCHANTS[r.id] || {});
       state.ownedByChar[r.id] ||= {};
       state.worn[r.id] ||= {};
+      state.wornEnch[r.id] ||= {};
       if ('owner_id' in r) group.owners[r.id] = r.owner_id;
     }
     function removeCharacter(id) {
       delete CHARACTERS[id];
-      ['names', 'levels', 'equipped', 'enchants', 'ownedByChar', 'worn'].forEach(k => delete state[k][id]);
+      ['names', 'levels', 'equipped', 'enchants', 'ownedByChar', 'worn', 'wornEnch'].forEach(k => delete state[k][id]);
       delete group.owners[id];
       if (state.char === id) state.char = defaultCharId();
     }
@@ -2428,6 +2429,7 @@
       enchants: {},
       ownedByChar: {},
       worn: {},            // P-3: per character, slot -> what the last Import from game said was worn
+      wornEnch: {},        // P-98: per character, slot -> the enchant id on it then ('' none; absent: unknown)
       // Owned items are tracked per character; the UI shows the active character's.
       get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
     };
@@ -2693,7 +2695,7 @@
     async function loadShared() {
       const [c, s, o] = await Promise.all([
         sb.from('characters').select('id,name,class,race,profile,level,spec,offspec,mode,professions,owner_id'),
-        sb.from('slots').select('char_id,slot,equipped_item,enchant,worn_item'),
+        sb.from('slots').select('char_id,slot,equipped_item,enchant,worn_item,worn_enchant'),
         sb.from('owned').select('char_id,item_id')
       ]);
       const err = c.error || s.error || o.error;
@@ -2703,7 +2705,7 @@
       // Rebuild every build from the database: a character deleted elsewhere disappears here too.
       const keep = state.char;
       Object.keys(CHARACTERS).forEach(removeCharacter);
-      state.equipped = {}; state.enchants = {}; state.ownedByChar = {}; state.worn = {};
+      state.equipped = {}; state.enchants = {}; state.ownedByChar = {}; state.worn = {}; state.wornEnch = {};
       c.data.forEach(applyCharacterRow);
       migrateLocalProfs(c.data);
       s.data.forEach(applySlotRow);
@@ -2729,6 +2731,7 @@
       if (r.equipped_item !== null) state.equipped[r.char_id][r.slot] = r.equipped_item;
       if (r.enchant !== null) state.enchants[r.char_id][r.slot] = r.enchant;
       if (r.worn_item != null) (state.worn[r.char_id] ||= {})[r.slot] = String(r.worn_item).slice(0, 64);
+      if (r.worn_enchant != null && /^\d{0,7}$/.test(String(r.worn_enchant))) (state.wornEnch[r.char_id] ||= {})[r.slot] = String(r.worn_enchant);
     }
 
     function applyOwnedRow(r, isOwned) {
@@ -2807,13 +2810,14 @@
       if (error) writeFailed(error);
     }
 
-    // P-3: what the game said was worn, for the given slots, in one upsert. Only worn_item is sent, so the
-    // plan and enchant on an existing row stay as they are.
+    // P-3: what the game said was worn, for the given slots, in one upsert. Only worn_item and worn_enchant
+    // (P-98) are sent, so the plan and enchant on an existing row stay as they are.
     async function writeWorn(charId, slots) {
       if (!sb || !signedInAs || !slots.length) return;
       const now = new Date().toISOString();
       const { error } = await sb.from('slots').upsert(slots.map(slot =>
-        ({ char_id: charId, slot, worn_item: state.worn[charId][slot] ?? null, updated_at: now })));
+        ({ char_id: charId, slot, worn_item: (state.worn[charId] || {})[slot] ?? null,
+          worn_enchant: (state.wornEnch[charId] || {})[slot] ?? null, updated_at: now })));
       if (error) writeFailed(error);
     }
 
@@ -3272,12 +3276,17 @@
       const gameClass = String(gc.class || '').toLowerCase();
       const picks = new Set(Object.values(eq).filter(Boolean));
       const worn = [];
+      let enchSeen = false;   // P-98: an export with item strings says each worn item's enchant
       for (const e of Array.isArray(p.equipped) ? p.equipped : []) {
         const slot = String(e && e.slotName || '');
         if (!SLOTS[slot]) continue;
         const it = itemFromClientId(e.itemID), plan = eq[slot] || '';
         const same = !!it && (plan === it.id || (PAIR[slot] && eq[PAIR[slot]] === it.id));
-        worn.push({ slot, item: it, clientId: Number(e.itemID) || null, plan, same, use: !!it && !plan && !same });
+        // "item:<id>:<enchant>:...": field 2 is the permanent enchant's SpellItemEnchantment id, empty or 0 for none.
+        const m = typeof e.item === 'string' && /^item:\d+:(\d{0,7})(?::|$)/.exec(e.item);
+        const ench = m ? (m[1] && m[1] !== '0' ? String(Number(m[1])) : '') : null;
+        if (ench != null) enchSeen = true;
+        worn.push({ slot, item: it, clientId: Number(e.itemID) || null, plan, same, use: !!it && !plan && !same, ench });
       }
       const sources = [p.equipped, p.bags, p.bank && p.bank.character].filter(Array.isArray).flat();
       const found = new Map();
@@ -3290,7 +3299,7 @@
       return {
         cid, game: { name: String(gc.name || ''), level: Number(gc.level) || null, raceName: String(gc.raceName || ''), className: String(gc.className || gameClass) },
         classOk: gameClass === ch.class, at: String(p.exportedAt || p.snapshotAt || ''),
-        bankSeen: !!(p.bank && p.bank.at), worn, fresh, picks, foundN: found.size,
+        bankSeen: !!(p.bank && p.bank.at), worn, enchSeen, fresh, picks, foundN: found.size,
         setLevel: !isTwink(cid),
       };
     }
@@ -3384,11 +3393,15 @@
       const wornNext = Object.fromEntries(Object.keys(SLOTS).map(s => [s, '']));
       d.worn.forEach(w => { wornNext[w.slot] = w.item ? w.item.id : (w.clientId ? String(w.clientId) : ''); });
       const wornPrev = { ...worn };
-      const wornChanged = Object.keys(wornNext).filter(s => worn[s] !== wornNext[s]);
+      // P-98: the enchant on each worn item, '' for a bare or empty slot; unchanged when the export has no item strings.
+      const wEnch = (state.wornEnch[cid] ||= {}), wEnchPrev = { ...wEnch };
+      const wEnchNext = d.enchSeen ? Object.fromEntries(Object.keys(SLOTS).map(s => [s, ''])) : { ...wEnch };
+      if (d.enchSeen) d.worn.forEach(w => { wEnchNext[w.slot] = w.ench || ''; });
+      const wornChanged = Object.keys(wornNext).filter(s => worn[s] !== wornNext[s] || wEnch[s] !== wEnchNext[s]);
       const lvlPrev = state.levels[cid], lvlNext = d.setLevel && d.game.level >= 1 && d.game.level <= 60 ? d.game.level : lvlPrev;
       marked.forEach(id => { owned[id] = true; writeOwned(cid, id, true); });
       slots.forEach(s => { eq[s.slot] = s.next; writeSlot(cid, s.slot); });
-      wornChanged.forEach(s => { worn[s] = wornNext[s]; });
+      wornChanged.forEach(s => { worn[s] = wornNext[s]; if (wEnchNext[s] != null) wEnch[s] = wEnchNext[s]; });
       writeWorn(cid, wornChanged);
       if (lvlNext !== lvlPrev) { state.levels[cid] = lvlNext; writeCharacter(cid); }
       closeImport(); renderAll();
@@ -3396,8 +3409,11 @@
         if (!canEdit(cid)) return;
         marked.forEach(id => { if (owned[id]) { owned[id] = false; writeOwned(cid, id, false); } });
         slots.forEach(s => { if (eq[s.slot] === s.next) { eq[s.slot] = s.prev; writeSlot(cid, s.slot); } });
-        const back = wornChanged.filter(s => worn[s] === wornNext[s]);
-        back.forEach(s => { if (s in wornPrev) worn[s] = wornPrev[s]; else delete worn[s]; });
+        const back = wornChanged.filter(s => worn[s] === wornNext[s] && wEnch[s] === wEnchNext[s]);
+        back.forEach(s => {
+          if (s in wornPrev) worn[s] = wornPrev[s]; else delete worn[s];
+          if (s in wEnchPrev) wEnch[s] = wEnchPrev[s]; else delete wEnch[s];
+        });
         writeWorn(cid, back);
         if (lvlNext !== lvlPrev && state.levels[cid] === lvlNext) { state.levels[cid] = lvlPrev; writeCharacter(cid); }
         renderAll(); showToast('Import undone.');
@@ -3685,6 +3701,17 @@
       const item = w ? getItem(w) : null;
       const same = w === plan || (!!w && !!PAIR[slot] && eq[PAIR[slot]] === w);
       return { w, item, plan, same };
+    }
+    // P-98: the enchant the last import saw on this slot's worn item, against the planned one. null: unknown
+    // (never imported, or an export without item strings). match: the planned item is worn with the planned enchant.
+    function wornEnchState(cid, slot) {
+      const id = (state.wornEnch[cid] || {})[slot];
+      if (id == null) return null;
+      const e = id ? resolveEnchant(slot, id) : null;
+      const name = !id ? 'no enchant' : e && !e.missing ? e.name : `enchant ${id} (not in our enchant data)`;
+      const planned = activeEnchant(cid, slot), ws = wornState(cid, slot);
+      const same = planned ? planned.id === id : !id;
+      return { id, name, same, match: !!planned && same && !!ws && ws.same };
     }
     function wornMark(cid, slot) {
       const ws = showWorn && wornState(cid, slot);
@@ -4180,11 +4207,13 @@
       const twink = modeOf(cid) === 'twink' && planLevel(cid) <= 19;
       // P-3: what the last import said is worn here, with one click to make it the plan.
       const ws = wornState(cid, slotKey);
+      const wes = ws && wornEnchState(cid, slotKey), savedEnchOk = activeEnchant(cid, slotKey);
       const wornLine = !ws ? '' : `
         <div id="slot-worn" class="flex items-center gap-2 p-2 rounded-lg border text-xs ${ws.same ? 'border-emerald-800 bg-emerald-950/30' : 'border-amber-800/70 bg-amber-950/20'}">
           ${ws.item ? itemIcon(ws.item, 24) : ''}
           <span class="min-w-0 flex-1"><span class="text-slate-400">Wearing in game:</span>
             ${ws.item ? `<span class="q-${ws.item.quality}">${esc(ws.item.name)}</span> ${tierChip(ws.item)}` : ws.w ? `item ${esc(ws.w)} (not in our item data)` : 'nothing'}
+            ${wes && ws.w ? `<span class="block text-[11px] ${wes.same ? 'text-emerald-300' : 'text-amber-300'}" data-worn-ench="${wes.same ? 'same' : 'diff'}">Enchant: ${esc(wes.name)}${wes.same ? '' : `; plan: ${savedEnchOk ? esc(savedEnchOk.name) : 'none'}`}</span>` : ''}
             <span class="block text-[10px] text-slate-500">${ws.same ? 'Same as the plan.' : 'From your last Import from game.'}</span></span>
           ${!ws.same && ws.item && canEdit(cid) ? `<button id="btn-use-worn" type="button" onclick="useWorn('${slotKey}')" class="shrink-0 px-2 py-1 rounded text-[11px] font-semibold border border-wowgold/70 text-amber-200 hover:bg-wowgold hover:text-obsidian">Make it the plan</button>` : ''}
         </div>`;
@@ -4982,8 +5011,10 @@
       const rows = enchSlots(cid).map(slot => {
         const e = activeEnchant(cid, slot);
         const fitting = (ENCHANTS[slot] || []).filter(o => o.id !== 'none' && enchantFits(o, slot, cid));
-        const c = e ? enchCost(e) : null, tick = e ? enchTick(slot, e) : null, got = tick && !!state.obtained[tick];
+        const c = e ? enchCost(e) : null, tick = e ? enchTick(slot, e) : null, ticked = tick && !!state.obtained[tick];
+        const wes = wornEnchState(cid, slot), onGear = !!(wes && wes.match), got = ticked || onGear;
         if (e) { planned++; if (!got) { todo++; if (c.total != null) sum += c.total; else unpricedSlots++; } }
+        const wornLine = !wes || onGear ? '' : `<div class="text-[11px] sm:pl-[4.5rem] ${wes.same ? 'text-slate-400' : 'text-amber-300'}" data-ench-worn="${wes.same ? 'same' : 'diff'}">On your gear: ${esc(wes.name)}${wes.same ? ', but on a different item than the plan\'s' : ''}</div>`;
         const open = enchOpen.has(slot);
         const opts = !open ? '' : fitting.map(o => ({ o, c: enchCost(o), v: enchValue(o, cid) }))
           .sort((a, b) => enchSort === 'value' ? b.v - a.v || (a.c.total ?? Infinity) - (b.c.total ?? Infinity)
@@ -5006,9 +5037,10 @@
               <div class="min-w-0 flex-1 space-y-0.5">
                 <div class="flex flex-wrap items-baseline gap-1.5">
                   <span class="text-[10px] uppercase tracking-wide text-slate-400 w-full sm:w-16 shrink-0">${esc(SLOTS[slot].label)}</span>
-                  ${e ? `<span class="text-wowEnchant font-semibold ${got ? 'line-through opacity-60' : ''}">${esc(e.name)}</span>${got ? '<span class="chip text-emerald-300 border-emerald-700/70" data-applied>Applied</span>' : ''}`
+                  ${e ? `<span class="text-wowEnchant font-semibold ${got ? 'line-through opacity-60' : ''}">${esc(e.name)}</span>${onGear ? '<span class="chip text-emerald-300 border-emerald-700/70" data-on-gear title="Your last Import from game saw it">On your gear</span>' : ticked ? '<span class="chip text-emerald-300 border-emerald-700/70" data-applied>Applied</span>' : ''}`
                     : '<span class="text-slate-500 italic" data-ench-none>No enchant planned</span>'}
                 </div>
+                ${wornLine}
                 ${e ? `<div class="text-[11px] text-slate-300 sm:pl-[4.5rem]" data-mats>${matsLine(c) || '<span class="text-slate-500">No recipe or scroll in the game\'s data.</span>'}</div>` : ''}
                 ${fitting.length ? `<button type="button" onclick="toggleEnchOpen('${slot}')" aria-expanded="${open}" data-ench-toggle
                   class="sm:pl-[4.5rem] text-[11px] text-slate-400 hover:text-wowgold">${open ? '▾ Hide' : '▸ Show'} ${fitting.length} option${fitting.length === 1 ? '' : 's'} for this slot</button>`
@@ -5031,7 +5063,7 @@
         <p class="mt-2 text-sm text-slate-200" data-ench-total>${planned
           ? `${planned} enchant${planned === 1 ? '' : 's'} planned, ${todo} still to apply${PRICES && todo ? `: about <span class="text-wowgold font-semibold">${goldText(sum)}</span> at the AH${unpricedSlots ? ` (${unpricedSlots} not priced)` : ''}` : ''}.`
           : 'No enchants planned yet. Open a slot\'s options below and plan one.'}
-          <span class="block text-[11px] text-slate-500">Cost is the cheaper of buying the mats and buying a scroll or kit. Tick "Applied" once it's on the gear. Value is our rough stat weights${sp ? ' for ' + esc(sp.name) : ''}, not a sim; proc enchants (Crusader, Fiery) score 0 and need judgement.</span></p>
+          <span class="block text-[11px] text-slate-500">Cost is the cheaper of buying the mats and buying a scroll or kit. A slot is done when you tick "Applied", or when your last Import from game saw the planned enchant on the planned item. Value is our rough stat weights${sp ? ' for ' + esc(sp.name) : ''}, not a sim; proc enchants (Crusader, Fiery) score 0 and need judgement.</span></p>
         <ul class="mt-2 divide-y divide-slate-800/70" id="craft-ench-list">${rows.join('')}</ul>`;
     }
 

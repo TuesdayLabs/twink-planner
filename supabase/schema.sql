@@ -191,6 +191,10 @@ create table if not exists public.slots (
 -- equipped_item is the plan (the target pick). worn_item is what the game said was worn at the last
 -- Import from game (P-3, 2026-12-05): an item key, '' when the slot was empty, null when never imported.
 alter table public.slots add column if not exists worn_item text check (char_length(worn_item) <= 64);
+-- worn_enchant (P-98, 2026-12-13): the permanent enchant on the worn item at the last Import from game, as a
+-- SpellItemEnchantment id (the same ids as enchants.json and the enchant column): digits, '' for none, null when
+-- never imported or the export carried no item strings.
+alter table public.slots add column if not exists worn_enchant text check (worn_enchant ~ '^[0-9]{0,7}$');
 
 create table if not exists public.owned (
   char_id    text not null references public.characters (id) on delete cascade,

@@ -112,6 +112,7 @@ begin
   perform rls_test.chk('member sets A professions', $$update public.characters set professions = '{Mining}' where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member changes A slot',   $$update public.slots set equipped_item = 'y' where char_id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member sets A worn item', $$update public.slots set worn_item = 'y' where char_id = 'rls-a'$$, 'rows=0');
+  perform rls_test.chk('member sets A worn enchant', $$update public.slots set worn_enchant = '911' where char_id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member adds A slot',      $$insert into public.slots (char_id, slot) values ('rls-a', 'neck')$$, 'err=42501');
   perform rls_test.chk('member upserts A slot',   $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'head', 'y') on conflict (char_id, slot) do update set equipped_item = excluded.equipped_item$$, 'err=42501');
   perform rls_test.chk('member removes A owned',  $$delete from public.owned where char_id = 'rls-a'$$, 'rows=0');
@@ -144,6 +145,8 @@ begin
   perform rls_test.chk('co-editor adds A slot',    $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'neck', 'z')$$, 'rows=1');
   perform rls_test.chk('co-editor upserts A slot',  $$insert into public.slots (char_id, slot, equipped_item) values ('rls-a', 'head', 'w') on conflict (char_id, slot) do update set equipped_item = excluded.equipped_item$$, 'rows=1');
   perform rls_test.chk('co-editor sets A worn item', $$update public.slots set worn_item = 'w' where char_id = 'rls-a' and slot = 'head'$$, 'rows=1');
+  perform rls_test.chk('co-editor sets A worn enchant', $$update public.slots set worn_enchant = '911' where char_id = 'rls-a' and slot = 'head'$$, 'rows=1');
+  perform rls_test.chk('worn enchant not an id',    $$update public.slots set worn_enchant = '91x' where char_id = 'rls-a' and slot = 'head'$$, 'err=23514');
   perform rls_test.chk('co-editor deletes A build', $$delete from public.characters where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('co-editor adds C as A editor', format($$insert into public.build_editors (char_id, user_id) values ('rls-a', %L)$$, c), 'err=42501');
   perform rls_test.chk('owner deletes own build',   $$delete from public.characters where id = 'rls-b'$$, 'rows=1');

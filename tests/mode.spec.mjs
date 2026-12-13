@@ -76,7 +76,9 @@ test('worn vs plan: an import records what is worn; Gear marks each slot and ado
   expect(up.length).toBe(19);
   const byslot = Object.fromEntries(up.map(r => [r.slot, r.worn_item]));
   expect(byslot).toMatchObject({ chest: 'golemguard_chest', mainhand: 'cruel_barb', finger1: 'first_mate_band', head: '999999', legs: '' });
-  for (const r of up) expect(Object.keys(r).sort()).toEqual(['char_id', 'slot', 'updated_at', 'worn_item']);   // plan and enchant untouched
+  // Plan and enchant untouched. This export has no item strings, so no worn enchant is known (null, P-98).
+  for (const r of up) expect(Object.keys(r).sort()).toEqual(['char_id', 'slot', 'updated_at', 'worn_enchant', 'worn_item']);
+  expect(up.every(r => r.worn_enchant === null)).toBe(true);
 
   // Main hand matches; the ring counts though it's in the other finger.
   const btn = page.locator('#btn-worn');

@@ -2,7 +2,8 @@
 // Auctionator scan, the cheaper of mats and a scroll, a plan total for what isn't applied yet, and each slot's
 // options sorted by cost or by the spec's weights with one click to plan one. Prices are a fixed fixture.
 import { test, expect } from '@playwright/test';
-import { openPlanner, SCENARIOS, openView, writes } from './helpers.mjs';
+import { openPlanner, SCENARIOS, openView, pickCharacter, writes } from './helpers.mjs';
+import { pex, clientIds, warriorExport } from './pex.mjs';
 
 const G = 10000;
 // Minor Speed (911, the priest's planned feet enchant): Small Radiant Shard, Aquamarine, Lesser Nether Essence,
@@ -85,4 +86,62 @@ test('without prices the panel still lists enchants and says so', async ({ page 
   await expect(slotRow(page, 'feet')).toContainText('Boots - Minor Speed');
   await expect(slotRow(page, 'feet').locator('[data-cost="none"]')).toBeVisible();
   expect(errors.filter(e => !/prices\.json|404/.test(e))).toEqual([]);
+});
+
+// P-98 (3): Import from game reads each worn item's enchant from its item string ("item:<id>:<enchant>:...").
+test('import records the worn enchant; the planned item with the planned enchant counts as done', async ({ page }) => {
+  await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PRICES()) }));
+  const { errors } = await openPlanner(page, SCENARIOS.member);
+  await page.waitForFunction(() => INV && INV.size > 1000 && RECIPE_BY_SPELL);
+  await openView(page, 'paperdoll');
+  await pickCharacter(page, 'warrior');   // the Friend's; Cruel Barb is the planned main hand
+  const ids = await clientIds(page);
+  // Plan an enchant that fits the main hand, so the import can match it.
+  const ench = await page.evaluate(() => (ENCHANTS.mainhand || []).find(e => e.id !== 'none' && enchantFits(e, 'mainhand', 'warrior')).id);
+  await page.evaluate(id => setEnchant('mainhand', id), ench);
+
+  const exp = warriorExport(ids);
+  exp.equipped = exp.equipped.map(e => ({ ...e, item: `item:${e.itemID}:${e.slotName === 'mainhand' ? ench : ''}::::::::19:::::` }));
+  await page.locator('#btn-import-game').click();
+  await page.locator('#import-text').fill(pex(exp));
+  await page.locator('#import-apply').click();
+  await expect(page.locator('#import-overlay')).toBeHidden();
+
+  const wornWrite = async () => (await writes(page)).filter(w => w.table === 'slots' && Array.isArray(w.payload)).pop();
+  await expect.poll(wornWrite).toBeTruthy();
+  const byslot = Object.fromEntries((await wornWrite()).payload.map(r => [r.slot, r.worn_enchant]));
+  expect(byslot).toMatchObject({ mainhand: ench, chest: '', head: '', legs: '' });
+
+  // Gear: the main hand's inspector names the worn enchant as the planned one.
+  await page.getByRole('button', { name: /^Main Hand[: (]/ }).click();
+  await expect(page.locator('#slot-worn [data-worn-ench]')).toHaveAttribute('data-worn-ench', 'same');
+
+  // Crafting: the main hand is on the gear, so it leaves the to-apply count without a tick.
+  await openView(page, 'crafting');
+  await expect(slotRow(page, 'mainhand').locator('[data-on-gear]')).toBeVisible();
+  const todo = await page.evaluate(() => enchSlots('warrior').filter(s => activeEnchant('warrior', s)
+    && !state.obtained[enchTick(s, activeEnchant('warrior', s))] && !(wornEnchState('warrior', s) || {}).match).length);
+  await expect(page.locator('[data-ench-total]')).toContainText(`${todo} still to apply`);
+
+  // An export without item strings leaves the worn enchants as they were.
+  await openView(page, 'paperdoll');
+  await page.locator('#btn-import-game').click();
+  await page.locator('#import-text').fill(pex(warriorExport(ids)));
+  await page.locator('#import-apply').click();
+  expect(await page.evaluate(() => state.wornEnch.warrior.mainhand)).toBe(ench);
+  expect(errors).toEqual([]);
+});
+
+test('a worn enchant saved in the database shows against the plan after a reload', async ({ page }) => {
+  await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PRICES()) }));
+  const s = SCENARIOS.admin();
+  s.tables.slots = [{ char_id: 'priest', slot: 'feet', equipped_item: null, enchant: null, worn_item: '', worn_enchant: '911' },
+    { char_id: 'priest', slot: 'hands', equipped_item: null, enchant: null, worn_item: '', worn_enchant: '' }];
+  await openPlanner(page, () => s);
+  await page.waitForFunction(() => INV && INV.size > 1000 && RECIPE_BY_SPELL);
+  await openView(page, 'crafting');
+  // Feet: Minor Speed is planned and was seen, but not on the planned boots, so it still counts as to do.
+  await expect(slotRow(page, 'feet').locator('[data-ench-worn]')).toHaveAttribute('data-ench-worn', 'same');
+  await expect(slotRow(page, 'feet').locator('[data-on-gear]')).toHaveCount(0);
+  await expect(slotRow(page, 'hands').locator('[data-ench-worn="diff"]')).toContainText('On your gear: no enchant');
 });
