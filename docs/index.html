@@ -12,6 +12,7 @@
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="fishing.js"></script>
+  <script src="addon-sync.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -368,6 +369,7 @@
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); exportSave()">Export save (JSON)</button>
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); exportForAddon()">Export for the in-game addon</button>
               <button type="button" role="menuitem" class="menu-item" onclick="closeMenus(); copyForAddon()">Copy for the addon</button>
+              <button id="btn-addon-sync" type="button" role="menuitem" class="menu-item" onclick="closeMenus(); AddonSync.open()">Sync the addon on your PC</button>
               <button id="btn-signout" type="button" role="menuitem" class="hidden menu-item text-rose-300" onclick="closeMenus(); signOut()">Sign out</button>
             </div>
           </div>
@@ -2516,6 +2518,7 @@
       const text = 'Live data synced ' + time12(new Date());
       document.getElementById('sync-time').textContent = text;
       document.getElementById('sync-time-menu').textContent = text;
+      if (typeof AddonSync !== 'undefined') AddonSync.changed();   // P-100: re-upload the addon's plan if it changed
     }
 
     function setSync(label, tone) {

@@ -28,7 +28,8 @@ test('member: planner shows; another member\'s build is read-only', async ({ pag
   await expect(page.locator('#access-badge')).toHaveText('Read-only');
   await page.locator('#btn-level-toggle').click();
   await expect(page.locator('#toast')).toContainText('Read-only');
-  expect(await writes(page)).toEqual([]);
+  // Nothing written. The one call allowed is the addon sync's status read on load (P-100), which writes nothing.
+  expect((await writes(page)).filter(w => w.rpc !== 'addon_sync_status')).toEqual([]);
   // Friend's own build is editable, and an edit is written.
   await pickCharacter(page, 'warrior');
   await expect(page.locator('#access-badge')).toHaveText('You can edit');
