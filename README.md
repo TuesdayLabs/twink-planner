@@ -70,6 +70,13 @@ notes, and the two spell buffs (camp chair, Fortitude).
   client data, searchable by name or effect, by type, up to the character's level or any level, sorted by level or
   AH price. **Under every item:** the AH price from the owner's Auctionator scans with how old it is and how many were
   up, or "not seen in the last Auctionator scan". A pick above the character's level says "Needs level N".
+- **Professions tab** (WoW P-107; `crafts.json`, `prices.json`; `docs/professions.js`): every recipe of a
+  profession at any skill (Blacksmithing first, the rest to follow) with what it earns at the AH: mats priced each,
+  the product's last price, profit after the 5% AH cut and the margin over mats, how many were up, a trend tag
+  (steady, rising, falling, or thin data) from the daily lows of the last 14 scan days, and the plan: trainer,
+  or its AH price, the skill to learn it and the specialization it needs. Filters (profession, skill range,
+  specialization, sellable only, profitable only, steady price only, search) and sort are saved on the device; not
+  tied to a character. Profit is worked out in the page, so a new scan needs only `build-prices.py`.
 - **Dungeons** (`dungeons.json`): Group Finder level bands, boss names and faction limits from the client. A
   client dungeon with no draft entry (Hall of Thanes, Ruins of Lordaeron) gets its own page; items whose
   fact-overlay source names a dungeon appear there under "Drops with a checked source".
@@ -97,9 +104,14 @@ the hand-typed draft, labelled "draft". `hotfixes.json` isn't read yet (P-39).
 
 **`prices.json`** (P-87) is the one data file not from client data: `scripts/build-prices.py` in the WoW repo reads
 Auctionator's SavedVariables on the owner's PC (read only) and writes the last minimum buyout, the day seen and the
-count up for consumables only, with no realm, account or character name. It is as fresh as the last scan: to
-refresh, do a full scan with Auctionator at the AH, `/reload` or log out (Auctionator writes its file then), run
-`py -I scripts/build-prices.py` from the WoW repo, and push.
+count up for consumables, enchanting mats and scrolls (P-98) and every reagent, product and plan in `crafts.json`;
+crafted products also carry their daily lows for the last 14 scan days (P-107). No realm, account or character
+name. It is as fresh as the last scan: to refresh, do a full scan with Auctionator at the AH, `/reload` or log out
+(Auctionator writes its file then), run `py -I scripts/build-prices.py` from the WoW repo, and push.
+
+**`crafts.json`** (P-107) is client data from `scripts/build-crafts.py` in the WoW repo (not build-inventory):
+every recipe of the professions listed in it, with product, reagents, skill-up colours, cooldown and the teaching
+plan's learn skill, specialization and binding. Rebuild it after a client sync, then run `build-prices.py`.
 
 ## How it fits together
 
