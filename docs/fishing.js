@@ -21,7 +21,24 @@ const FISH_SOURCES = {
   whHat: { label: 'Wowhead Classic, Rare Fish - Keefer\'s Angelfish', url: 'https://www.wowhead.com/classic/quest=8221/rare-fish-keefers-angelfish' },
   tavern: { label: 'Warcraft Tavern, Stranglethorn Vale Fishing Extravaganza (Classic)', url: 'https://www.warcrafttavern.com/wow-classic/guides/stranglethorn-vale-fishing-extravaganza/' },
   fbot: { label: 'warcraft.wiki.gg, Fishbot 5000', url: 'https://warcraft.wiki.gg/wiki/Fishbot_5000' },
+  xpoff: { label: 'xpoff.com, "STV Fishing Tourny: A Guide for Low Level Twinks" (Classic Era, edited 2023-11-27)', url: 'https://xpoff.com/threads/vanilla-som-stv-fishing-tourny-a-guide-for-low-level-twinks.48773/' },
+  ffco: { label: 'foreverfishing.co, Fishing in Stranglethorn Vale (Forever)', url: 'https://foreverfishing.co/fishing/stranglethorn-vale/' },
+  ffmap: { label: 'foreverfishing.co, interactive map: all 54 Tastyfish schools (Forever)', url: 'https://foreverfishing.co/?at=stranglethorn-vale' },
 };
+
+// Guide maps made by others, shown from where they're hosted (not copied into this repo), each credited and
+// linked. Checked by eye 2026-12-12: each image is what its caption says.
+const FISH_MAPS = [
+  { id: 'twink-guide', src: 'https://xpoff.com/attachments/fishin-jpg.15230/', src_label: 'xpoff', credit: 'by cathy, in the xpoff twink guide (Classic Era)',
+    title: 'Twink guide: the safe zones',
+    caption: '1 = Yojamba Isle, "totally safe". 2 = Crystal Shore, on the east side of the cape north-east of Booty Bay: safe except Gorlash (level-47 elite, about 8-minute respawn) and gorillas and pirates at its top and bottom ends. The beach is full of passive level-41 Southern Sand Crabs: they leave you alone. Blue dots: small safe points. Insets: the mobs at each end with their coordinates.' },
+  { id: 'buddy-line', src: 'https://xpoff.com/attachments/stv-fishing-map-jpg.15197/', src_label: 'xpoff', credit: 'from the xpoff twink guide (Classic Era)',
+    title: 'Where schools spawn, and where you need a bodyguard',
+    caption: 'Yellow: coast where you fish with a buddy protecting you. Red circle: Yojamba Isle, the twink spot.' },
+  { id: 'all-schools', src: 'https://www.warcrafttavern.com/wp-content/uploads/2025/01/School-of-Tastyfish-Map-Locations-WoW-Classic.jpg', src_label: 'tavern', credit: 'Warcraft Tavern (ClassicDB data)',
+    title: 'Every School of Tastyfish location',
+    caption: 'Each yellow diamond is a spot a school can appear. Note the cluster on the east side of the cape (the Crystal Shore) and the line south of Booty Bay.' },
+];
 
 // The two gear rewards, each from one rare fish turned in to Fishbot 5000 on the Booty Bay docks.
 const FISH_GOALS = [
@@ -48,10 +65,10 @@ const FISH_BRING = [
   { key: 'skill', icon: 'inv_fishingpole_02', name: 'Fishing skill 150', why: 'The most a character under 20 can have: Journeyman, from any fishing trainer. Expert (225) is a book that needs level 20.' },
   { key: 'pole', icon: 'inv_fishingpole_02', name: 'Strong Fishing Pole (+5)', why: 'Sold by fishing supply vendors (the wiki lists Old Man Heming in Booty Bay); needs level 5.', price: 6365 },
   { key: 'lures', icon: 'inv_misc_food_26', name: 'Lures for 2 hours', why: 'Aquadynamic Fish Attractor (+100, 5 min, about 24) or Bright Baubles (+75, 10 min, about 12). Both need skill 100 to use. Bright Baubles are sold by Old Man Heming; Aquadynamic is an Engineering craft, so check the AH.', price: 6533 },
-  { key: 'escort', icon: 'inv_misc_groupneedmore', name: 'A level-60 friend in your party', why: 'Every mob near the schools is level 35-47. Since the 2026-11-13 hotfix, kills that are trivial to anyone in the party give the party no XP, so the 60 can clear around you.' },
+  { key: 'escort', icon: 'inv_misc_groupneedmore', name: 'Optional: a level-60 friend in your party', why: 'Not needed at the twink spots (see below). Handy anywhere else: every mob on the coast is level 35-47. Since the 2026-11-13 hotfix, kills that are trivial to anyone in the party give the party no XP.' },
   { key: 'speed', icon: 'inv_potion_95', name: 'Speed: Boots - Minor Speed, a Swiftness Potion', why: 'Schools vanish after a few casts; the next one is a run away.', price: 2459 },
   { key: 'bags', icon: 'inv_misc_bag_08', name: 'Empty bag space', why: 'Schools give Speckled Tastyfish and other fish, not only the rare ones.' },
-  { key: 'hearth', icon: 'inv_misc_rune_01', name: 'Hearthstone: your choice', why: 'Set it in Booty Bay (Innkeeper Skindle) if you\'ll come back for several Sundays; otherwise keep it home for the trip back.' },
+  { key: 'hearth', icon: 'inv_misc_rune_01', name: 'Hearthstone set in Booty Bay', why: 'Innkeeper Skindle, at the inn. From any fishing spot one hearth takes you to Fishbot 5000 with the rare fish.' },
 ];
 
 function fishPrefs(cid) {
@@ -120,34 +137,20 @@ function fishSrc(k) {
   return s ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:underline">${esc(s.label)}</a>` : '';
 }
 
-// A schematic of Stranglethorn's map coordinates (x 15-45, y 10-90): where Booty Bay and Grom'gol are, and which
-// stretches of coast are quiet or crowded with mobs. Not the game's map art: positions only.
-function fishMapSVG() {
-  const X = x => (x - 14) * 10, Y = y => (y - 8) * 5;   // 0..310 by 0..420
-  const stretch = (pts, tone, label, lx, ly, id) => {
-    const col = { good: '#34d399', warn: '#fbbf24', bad: '#f87171' }[tone];
-    return `<g data-fish-spot="${id}"><polyline points="${pts.map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-      <text x="${X(lx)}" y="${Y(ly)}" fill="${col}" font-size="13" font-weight="700">${esc(label)}</text></g>`;
-  };
-  const town = (x, y, label, sub, id, left = false) => {
-    const tx = left ? X(x) - 11 : X(x) + 11, anchor = left ? 'end' : 'start';
-    return `<g data-fish-town="${id}"><circle cx="${X(x)}" cy="${Y(y)}" r="7" fill="#c8a258" stroke="#0b0c10" stroke-width="2"/>
-      <text x="${tx}" y="${Y(y) + 4}" text-anchor="${anchor}" fill="#f1e3b5" font-size="13" font-weight="700">${esc(label)}</text>
-      ${sub ? `<text x="${tx}" y="${Y(y) + 19}" text-anchor="${anchor}" fill="#94a3b8" font-size="11">${esc(sub)}</text>` : ''}</g>`;
-  };
-  const grid = [];
-  for (let x = 15; x <= 45; x += 5) grid.push(`<line x1="${X(x)}" y1="0" x2="${X(x)}" y2="420" stroke="#1e2433"/><text x="${X(x) + 2}" y="414" fill="#475569" font-size="10">${x}</text>`);
-  for (let y = 10; y <= 90; y += 10) grid.push(`<line x1="0" y1="${Y(y)}" x2="390" y2="${Y(y)}" stroke="#1e2433"/><text x="2" y="${Y(y) - 2}" fill="#475569" font-size="10">${y}</text>`);
-  return `<svg viewBox="0 0 390 420" role="img" aria-label="Schematic of Stranglethorn Vale map coordinates with the fishing stretches marked" class="w-full max-w-md bg-obsidian rounded-lg border border-wowborder" data-fish-map>
-      ${grid.join('')}
-      ${stretch([[19, 14], [23, 19], [28, 22], [30, 28], [35, 33], [35, 36]], 'bad', 'North coast: 100+ mobs', 24, 12.5, 'north')}
-      ${stretch([[32, 36], [27, 39], [27, 46], [24, 50], [22, 56], [25, 58]], 'warn', 'West coast: level 39-44', 28.5, 48, 'west')}
-      ${stretch([[24, 62], [25, 67]], 'warn', 'Pirates', 16, 64, 'west-south')}
-      ${stretch([[36.4, 70], [35.5, 72.6], [34, 74.7], [33.9, 77.9]], 'good', 'East shore: quietest', 37.5, 72, 'east')}
-      ${stretch([[31.7, 82], [30.4, 83.6], [27.7, 84.2], [26, 84.2]], 'bad', 'South: pirates at every school', 15.5, 89, 'south')}
-      ${town(32.5, 29.3, 'Grom\'gol', 'Horde camp, flight path', 'gromgol', true)}
-      ${town(27.2, 77, 'Booty Bay', 'turn-in, flight path', 'bootybay', true)}
-    </svg>`;
+// One guide map: the hosted image (click for full size at the source), its caption and credit. If the host refuses
+// the image, the figure keeps the caption and a link to the guide instead.
+function fishMapFigure(m) {
+  const page = FISH_SOURCES[m.src_label];
+  return `<figure class="space-y-1.5" data-fish-map="${m.id}">
+      <figcaption class="text-sm font-semibold text-amber-100">${esc(m.title)}</figcaption>
+      <a href="${esc(m.src)}" target="_blank" rel="noopener noreferrer" title="Open full size">
+        <img src="${esc(m.src)}" alt="${esc(m.title)}: ${esc(m.caption)}" loading="lazy" referrerpolicy="no-referrer"
+          onerror="this.closest('a').classList.add('hidden'); this.closest('figure').querySelector('[data-fish-map-missing]').classList.remove('hidden')"
+          class="w-full rounded-lg border border-wowborder bg-obsidian" /></a>
+      <p class="hidden text-xs text-amber-300" data-fish-map-missing>The image didn't load here; open it on the guide's page.</p>
+      <p class="text-xs text-slate-300">${esc(m.caption)}</p>
+      <p class="text-[11px] text-slate-500">Image ${esc(m.credit)}${page ? ': ' + fishSrc(m.src_label) : ''}.</p>
+    </figure>`;
 }
 
 function renderFishing() {
@@ -237,6 +240,7 @@ function renderFishing() {
         <li><b>For:</b> a player on Blizzard's Forever forum (2026-12-06) complained about a level 10 fishing the tournament pools beside them. A level 10 can't have Expert Fishing (${fishSrc('forum')}).</li>
         <li><b>For:</b> the wiki's Forever fishing page says each zone has a skill requirement and once you meet it every catch succeeds. Lures count toward it (${fishSrc('wiki')}).</li>
         <li><b>Against:</b> method.gg says only an Expert Fisherman (225 cap) can fish in Stranglethorn on Forever, and the Expert book needs level 20 (game data). Several other guides repeat that line (${fishSrc('method')}).</li>
+        <li><b>For:</b> foreverfishing.co's Forever Stranglethorn page: "Cast 130 · Safe 225" for nearly all of the zone's water (${fishSrc('ffco')}).</li>
         <li><b>Classic baseline:</b> Stranglethorn needed 150 skill to cast and 225 so no fish get away; lures count (${fishSrc('tavern')}).</li>
       </ul>
       <p class="text-xs text-slate-400"><b>The 1-minute check:</b> on your first trip to Booty Bay, equip a pole and cast into the harbour. A catch or a "got away" means you're fine. A refusal message means method.gg is right: note its exact words.</p>
@@ -280,31 +284,44 @@ function renderFishing() {
         ${step(1, 'Fly to Ratchet', 'At the Crossroads wind rider master (Devrak) take the flight to Ratchet. No Ratchet flight path yet? Follow the road east from the Crossroads to the coast.')}
         ${step(2, 'Take the boat at Ratchet\'s dock', 'The goblin boat runs between Ratchet and Booty Bay, free for both factions. Wait on the pier. <b>Don\'t take the dock quests</b> (Wharfmaster Dizzywig and others): they give XP.')}
         ${step(3, 'Arrive in Booty Bay', 'You discover Booty Bay as you arrive (one small exploration XP gain). Talk to <b>Gringer</b>, the wind rider master in Booty Bay, to learn the flight path for later trips.')}
-        ${step(4, 'Do the 1-minute check', 'Cast into the harbour from the docks (see above), and visit <b>Old Man Heming</b> at the very bottom of Booty Bay by the fishing sign for poles and Bright Baubles.')}
+        ${step(4, 'Do the 1-minute check, bind your hearthstone', 'Cast into the harbour from the docks (see above), and visit <b>Old Man Heming</b> at the very bottom of Booty Bay by the fishing sign for poles and Bright Baubles. Set your hearthstone at the inn (Innkeeper Skindle): from any fishing spot, a hearth brings you straight back to Fishbot 5000.')}
+        ${step(5, 'To the Crystal Shore', 'Leave Booty Bay by the tunnel on the land side and head to the east coast of the cape. Stay off the beach ends (pirates to the south, gorillas and Gorlash to the north).')}
       </ol>
+      <p class="text-xs text-slate-400" data-fish-route-yojamba><b>Yojamba Isle instead:</b> take the zeppelin from Orgrimmar or Undercity to Grom'gol, then follow the coast north-west to the island in the far corner (about 15, 17), keeping in the water where you can. Hearth to Booty Bay to hand in.</p>
     </div>
 
     <div class="panel p-4 space-y-3" data-fish-spots>
-      <h3 class="font-serif font-bold text-amber-100">Where to fish</h3>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-        ${fishMapSVG()}
-        <div class="space-y-2 text-xs text-slate-300">
-          <p>Schools of Tastyfish spawn only along the coast outside Booty Bay, never in town (${fishSrc('tavern')}). The map shows map coordinates, the numbers under your minimap. Green is the best bet for a level 19; red is where every school has mobs on top of it.</p>
-          <ul class="space-y-1.5">
-            <li data-fish-spot-text="east"><span class="font-bold text-emerald-300">East shore, about 34-36 x, 70-78 y.</span> The fewest mobs per school. Pirates (level 39-41) walk the beach, and a level-47 elite gorilla roams the north end near 36, 70. The closest good water to Booty Bay, north-east of town.</li>
-            <li data-fish-spot-text="south"><span class="font-bold text-rose-300">South of Booty Bay, about 26-32 x, 82-85 y.</span> Closest to the turn-in, but pirates (level 41-43) stand right at every school, plus a rare elite. Only with your 60 clearing.</li>
-            <li data-fish-spot-text="west"><span class="font-bold text-amber-300">West coast, 22-27 x, 38-67 y.</span> Fewer mobs than the north but level 39-44 pirates, naga and stalkers close by; far from Booty Bay.</li>
-            <li data-fish-spot-text="north"><span class="font-bold text-rose-300">North coast near Grom'gol.</span> Over 100 mobs within reach of each school. Skip it.</li>
-          </ul>
-          <p class="text-[11px] text-slate-500">Our reading of fan spawn data (Classic-era positions, not yet seen on Forever), checked ${FISH_CHECKED}. Classic guides say the south-east coast has fewer mobs but more players (${fishSrc('tavern')}).</p>
+      <h3 class="font-serif font-bold text-amber-100">Where to fish: the twink spots</h3>
+      <ul class="text-xs text-slate-300 space-y-1.5">
+        <li data-fish-spot-text="crystal"><span class="font-bold text-emerald-300">Crystal Shore (best bet, closest to Booty Bay).</span> The east side of the cape, north-east of Booty Bay, between about 33.7, 73.4 (a level-42 pirate at the south end) and 37.6, 63.1 (a level-42 gorilla at the north end). Gorlash, a level-47 elite, stands near 36.4, 69.1. Fish the middle, stay out of the ends. Our spawn data agrees: the fewest mobs per school on the whole coast.</li>
+        <li data-fish-spot-text="yojamba"><span class="font-bold text-emerald-300">Yojamba Isle ("totally safe").</span> The small island off the far north-west corner, about 15, 17. The twink guide's safe spot, but the school map below shows no school on the island itself, so look before you settle there: if none appear, move to the Crystal Shore.</li>
+        <li data-fish-spot-text="avoid"><span class="font-bold text-rose-300">Avoid:</span> south of Booty Bay (pirates stand at every school) and the north coast near Grom'gol (crocolisks, trolls and basilisks everywhere).</li>
+      </ul>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">${FISH_MAPS.map(fishMapFigure).join('')}
+        <div class="space-y-1.5 text-xs text-slate-300" data-fish-map-live>
+          <div class="text-sm font-semibold text-amber-100">Live map for Forever</div>
+          <p>${fishSrc('ffmap')} plots the 54 school spots on Forever's map and lets you zoom in. Its Stranglethorn page gives the skill: cast from 130, nothing gets away from 225 (${fishSrc('ffco')}).</p>
+          <p class="text-[11px] text-slate-500">The guide images are Classic Era; Forever uses the same 54 spots as far as our data shows. Mob levels are Classic's.</p>
         </div>
       </div>
+    </div>
+
+    <div class="panel p-4 space-y-2" data-fish-solo>
+      <h3 class="font-serif font-bold text-amber-100">Solo, or with a bodyguard?</h3>
+      <p class="text-sm text-emerald-300 font-semibold">Solo works at the twink spots. A bodyguard is nice to have, not needed, and only for the 2 hours on Sunday, not all day.</p>
+      <ul class="text-xs text-slate-300 list-disc pl-5 space-y-1">
+        <li>The twink guides: Yojamba Isle is "totally safe"; the Crystal Shore is safe except at its ends and Gorlash. "You can always solo it at your own risk" (${fishSrc('xpoff')}).</li>
+        <li>Everything along the coast is level 35-47, so a few hits kill you and you can't outrun it. Stand at the water's edge and watch the beach between casts: beasts don't follow you into the water (a Forever player's video, via ${fishSrc('ffco')}).</li>
+        <li>Dying costs a corpse run and some repair, not XP, and the rare fish stay in your bags.</li>
+        <li>Where a bodyguard helps: fishing the yellow-line coast, or if players from the other faction come to kill you (on a PvP realm, anywhere). With a level 60 in your party, their kills give you no XP.</li>
+        <li>Plan on more than one Sunday: each rare fish is roughly a 1-in-400 to 1-in-1,000 catch, and twinks report 2-4 tournaments per fish (${fishSrc('xpoff')}). The guide also lists the hat and boots turn-ins as 0 XP.</li>
+      </ul>
     </div>
 
     <div class="panel p-4 space-y-3" data-fish-day>
       <h3 class="font-serif font-bold text-amber-100">On the day</h3>
       <ol class="space-y-3">
-        ${step(1, 'Be on the shore before 2 PM Pacific', 'A zone-wide yell starts it and the schools appear along the coast. Group with your 60 first.')}
+        ${step(1, 'Be on the shore before 2 PM Pacific', 'A zone-wide yell starts it and the schools appear along the coast. If a 60 is coming, group up first.')}
         ${step(2, 'Lure on, cast into a school', 'Your bobber has to land inside the school\'s ring: recast if it doesn\'t. A school vanishes after a few casts and comes back somewhere else a few minutes later (Classic: 2-5 casts, about 6 minutes).')}
         ${step(3, 'Keep the rare fish', 'Keefer\'s Angelfish is the hat, Brownell\'s Blue Striped Racer the boots. They last 4 hours.')}
         ${step(4, 'Hand in at Fishbot 5000 on the Booty Bay docks', 'Next to Riggle Bassbait and Jang. Before you click Complete, read the XP line. Wowhead lists only the item as the reward (' + fishSrc('whBoots') + ', ' + fishSrc('whHat') + '). Then tick the item above.')}

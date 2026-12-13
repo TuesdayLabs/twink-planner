@@ -6,9 +6,15 @@ import { openPlanner, SCENARIOS, openView } from './helpers.mjs';
 
 const scenario = () => { const s = SCENARIOS.admin(); s.tables.join_requests = []; return s; };
 
-async function openFishing(page) {
+const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+
+async function openFishing(page, { mapsDown = false } = {}) {
   await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json',
     body: JSON.stringify({ schema: 1, scanned: '2026-12-10', prices: { 6533: { m: 1250, seen: '2026-12-10', n: 40 } } }) }));
+  // The guide maps are hosted by xpoff and Warcraft Tavern; tests never reach them.
+  await page.route(/^https:\/\/(xpoff\.com|www\.warcrafttavern\.com)\//, route => mapsDown
+    ? route.fulfill({ status: 404, body: 'gone' })
+    : route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL }));
   const run = await openPlanner(page, scenario);
   await openView(page, 'fishing');
   await page.locator('[data-fish-goal]').first().waitFor();
@@ -21,14 +27,31 @@ test('the tab shows both rewards, the evidence, the route, the map and the sourc
   await expect(page.locator('[data-fish-goal="lucky_fishing_hat"]')).toContainText('Keefer\'s Angelfish');
   await expect(page.locator('[data-fish-goal="nat_pagles_boots"]')).toContainText('Brownell\'s Blue Striped Racer');
   await expect(page.locator('[data-fish-evidence]')).toContainText('level 10');
-  await expect(page.locator('[data-fish-route] [data-fish-step]')).toHaveCount(4);
-  await expect(page.locator('[data-fish-map] [data-fish-spot="east"]')).toHaveCount(1);
-  await expect(page.locator('[data-fish-town="bootybay"]')).toContainText('Booty Bay');
-  await expect(page.locator('[data-fish-sources] a')).toHaveCount(7);
+  await expect(page.locator('[data-fish-route] [data-fish-step]')).toHaveCount(5);
+  await expect(page.locator('[data-fish-route-yojamba]')).toContainText('Grom\'gol');
+  // The three guide maps, each with its image, caption and a credit linking to its guide.
+  await expect(page.locator('[data-fish-map]')).toHaveCount(3);
+  await expect(page.locator('[data-fish-map="twink-guide"] img')).toBeVisible();
+  await expect(page.locator('[data-fish-map="twink-guide"]')).toContainText('Yojamba Isle');
+  await expect(page.locator('[data-fish-map="all-schools"]')).toContainText('Warcraft Tavern');
+  await expect(page.locator('[data-fish-spot-text="crystal"]')).toContainText('Gorlash');
+  await expect(page.locator('[data-fish-solo]')).toContainText('Solo works');
+  await expect(page.locator('[data-fish-sources] a')).toHaveCount(10);
   // AH price from the scan, on the lure row.
   await expect(page.locator('[data-fish-bring="lures"] [data-fish-price="6533"]')).toContainText('12s 50c');
   await test.info().attach('fishing.png', { body: await page.screenshot({ fullPage: true, path: test.info().outputPath('fishing.png') }), contentType: 'image/png' });
   expect(errors).toEqual([]);
+});
+
+test('a guide map its host refuses leaves the caption and a link, not a broken image', async ({ page }) => {
+  const { errors } = await openFishing(page, { mapsDown: true });
+  const fig = page.locator('[data-fish-map="twink-guide"]');
+  await fig.scrollIntoViewIfNeeded(); // the image is lazy; the figure stays visible when the image hides
+  await expect(fig.locator('[data-fish-map-missing]')).toBeVisible();
+  await expect(fig.locator('img')).toBeHidden();
+  await expect(fig).toContainText('Crystal Shore');
+  await expect(fig.locator('a[href*="xpoff.com/threads"]')).toHaveCount(1);
+  expect(errors.filter(e => !/404|Failed to load resource/.test(e))).toEqual([]);
 });
 
 test('skill sum: 150 + Strong pole + lure, lure counts for 2 hours, a lure above your skill is not counted', async ({ page }) => {
