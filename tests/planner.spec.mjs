@@ -53,8 +53,8 @@ test('realtime: a change from another member re-renders the page', async ({ page
   await expect(page.locator('#btn-char-priest')).toContainText('Renamed Build');
   await openView(page, 'paperdoll');
   await pickCharacter(page, 'priest');
-  await page.evaluate(() => window.__FAKE_SB__.emit('slots', { new: { char_id: 'priest', slot: 'head', equipped_item: 'spellbinders_hood', enchant: 'none' } }));
-  await expect(page.locator('#inspector-body').locator('div', { hasText: /^\s*Spellbinder's Hood/ }).first()).toBeVisible();
+  await page.evaluate(() => window.__FAKE_SB__.emit('slots', { new: { char_id: 'priest', slot: 'head', equipped_item: 'lucky_fishing_hat', enchant: 'none' } }));
+  await expect(page.locator('#inspector-body').locator('div', { hasText: /^\s*Lucky Fishing Hat/ }).first()).toBeVisible();
   await expect(page.locator('#inspector-body')).toContainText('IN PLAN');
 });
 

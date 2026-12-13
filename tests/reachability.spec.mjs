@@ -57,6 +57,32 @@ test('every default twink pick is a client item a 19 can wear and reach (WoW P-1
   expect(errors).toEqual([]);
 });
 
+// WoW P-105: every live pick, not only those in a default plan or a dungeon card. Spellbinder's Hood and Thick
+// Bronze Necklace sat in the pick table as "AH / World Drop" for weeks with no client item behind them.
+// A pick allowed to break a rule needs a written reason here.
+const PICK_EXCEPTIONS = {};
+test('every live pick is a client item a 19 can wear and reach (WoW P-105)', async ({ page }) => {
+  const { errors } = await openPlanner(page, SCENARIOS.member);
+  const bad = await page.evaluate(([suffix, exceptions]) => {
+    const out = [];
+    for (const [key, it] of Object.entries(ITEMS)) {
+      if (exceptions[key]) continue;
+      if (suffix[key]) {
+        if (![...INV.values()].some(g => g.name === suffix[key] && g.reqLevel <= 19)) out.push(`${key}: base item ${suffix[key]} not in client data at 19`);
+        continue;
+      }
+      if (it.unverified) { out.push(`${key}: "${it.name}" has no client item in slot ${it.slot}`); continue; }
+      if ((it.reqLevel || 0) > 19) { out.push(`${key}: ${it.name} requires ${it.reqLevel}`); continue; }
+      const g = INV.get(String(it.genId));
+      if (g && g.unreachable) out.push(`${key}: ${it.name}'s client item is out of reach (${g.unreachable}) and no source lifts it`);
+      if (it.usable && !Object.values(it.usable).some(from => from != null && from <= 19)) out.push(`${key}: ${it.name}: no class can wear it at 19`);
+    }
+    return out;
+  }, [SUFFIX_PICKS, PICK_EXCEPTIONS]);
+  expect(bad).toEqual([]);
+  expect(errors).toEqual([]);
+});
+
 test('every dungeon-card item is a client item a 19 can wear (WoW P-101)', async ({ page }) => {
   const { errors } = await openPlanner(page, SCENARIOS.member);
   const bad = await page.evaluate(() => {
