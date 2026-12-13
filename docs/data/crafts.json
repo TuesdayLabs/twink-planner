@@ -5,7 +5,7 @@
   "source": "client",
   "generator": "scripts/build-crafts.py",
   "generated": "2026-12-13",
-  "facts_checked": "2026-12-12",
+  "facts_checked": "2026-12-13",
   "professions": ["Blacksmithing"],
   "what": "Every recipe of these professions that makes an item, at any skill, from client data: product, reagents, tools, skill-up colours (yellow, grey), cooldown, and the Plan or Pattern that teaches it with the skill needed to learn it (learn), the specialization it needs (spec) and its binding. A recipe with no plan is taught by a trainer or learned with the skill. Plan sources come only from the fact store, labelled (P-78). Prices are in prices.json (build-prices.py).",
   "recipes": [
