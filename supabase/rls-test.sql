@@ -110,6 +110,7 @@ begin
   perform rls_test.chk('member sets A spec',      $$update public.characters set spec = 'holy' where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member sets A mode',      $$update public.characters set mode = 'main' where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member sets A professions', $$update public.characters set professions = '{Mining}' where id = 'rls-a'$$, 'rows=0');
+  perform rls_test.chk('member sets A import time', $$update public.characters set imported_at = '2026-12-13 20:15:00' where id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member changes A slot',   $$update public.slots set equipped_item = 'y' where char_id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member sets A worn item', $$update public.slots set worn_item = 'y' where char_id = 'rls-a'$$, 'rows=0');
   perform rls_test.chk('member sets A worn enchant', $$update public.slots set worn_enchant = '911' where char_id = 'rls-a'$$, 'rows=0');
@@ -138,6 +139,8 @@ begin
   perform rls_test.chk('mode outside the list',     $$update public.characters set mode = 'raid' where id = 'rls-a'$$, 'err=23514');
   perform rls_test.chk('co-editor sets A professions', $$update public.characters set professions = '{Blacksmithing,Engineering}' where id = 'rls-a'$$, 'rows=1');
   perform rls_test.chk('co-editor clears A professions', $$update public.characters set professions = null where id = 'rls-a'$$, 'rows=1');
+  perform rls_test.chk('co-editor sets A import time', $$update public.characters set imported_at = '2026-12-13 20:15:00' where id = 'rls-a'$$, 'rows=1');
+  perform rls_test.chk('import time not a time', $$update public.characters set imported_at = 'yesterday-ish' where id = 'rls-a'$$, 'err=22007');
   perform rls_test.chk('profession outside the list', $$update public.characters set professions = '{Fishing}' where id = 'rls-a'$$, 'err=23514');
   perform rls_test.chk('three professions',         $$update public.characters set professions = '{Mining,Skinning,Tailoring}' where id = 'rls-a'$$, 'err=23514');
   perform rls_test.chk('same profession twice',     $$update public.characters set professions = '{Mining,Mining}' where id = 'rls-a'$$, 'err=23514');

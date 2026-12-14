@@ -2565,17 +2565,30 @@
     }
 
     /* ---- Data freshness (P-114) ----
-       The header's Data button: the AH scan date (prices.json), this character's last Import from game (kept per
-       device: no database column holds it yet), the client data build (setDataStamp) and the live sync time
-       (markSynced). The dot takes the AH scan's age: green up to 2 days, amber up to 7, red after. */
+       The header's Data button: the AH scan date (prices.json), this character's last Import from game, the client
+       data build (setDataStamp) and the live sync time (markSynced). The dot takes the AH scan's age: green up to 2
+       days, amber up to 7, red after.
+       P-115 (2026-12-13): the import time is also saved with the build (characters.imported_at, the game's own local
+       wall time, no zone), so every signed-in device shows it; this device's copy covers signed-out use and imports
+       from before the column. The later of the two wins. */
     const IMPORT_AT_KEY = 'twink-planner-import-at';
-    function importAtOf(cid) { try { return (JSON.parse(localStorage.getItem(IMPORT_AT_KEY) || '{}') || {})[cid] || null; } catch (e) { return null; } }
+    let SERVER_IMPORT_AT = {};   // char id -> 'YYYY-MM-DD HH:MM[:SS]' from characters.imported_at
+    const normAt = v => { const m = typeof v === 'string' && /^\d{4}-\d\d-\d\d[ T]\d\d:\d\d(:\d\d)?/.exec(v); return m ? m[0].replace('T', ' ') : null; };
+    function importAtOf(cid) {
+      let local = null;
+      try { local = (JSON.parse(localStorage.getItem(IMPORT_AT_KEY) || '{}') || {})[cid] || null; } catch (e) {}
+      const srv = SERVER_IMPORT_AT[cid] || null;
+      return !local ? srv : !srv ? local : (srv > local ? srv : local);
+    }
     function setImportAt(cid, at) {
       try {
         const all = JSON.parse(localStorage.getItem(IMPORT_AT_KEY) || '{}') || {};
         if (at) all[cid] = at; else delete all[cid];
         localStorage.setItem(IMPORT_AT_KEY, JSON.stringify(all));
       } catch (e) {}
+      const n = normAt(at);
+      if (n) SERVER_IMPORT_AT[cid] = n; else delete SERVER_IMPORT_AT[cid];
+      writeImportAt(cid, n);
     }
     const ageDays = iso => Math.round((Date.now() - new Date(iso.slice(0, 10) + 'T12:00:00').getTime()) / 86400000);
     // P-116: the owner's rule: a date within the past day is green, anything older red. Each chip says what it is.
@@ -2600,13 +2613,13 @@
       dot.className = 'lg:hidden w-2 h-2 rounded-full ' + { ok: 'bg-emerald-400', old: 'bg-rose-500', none: 'bg-slate-500' }[tone];
       document.getElementById('fresh-chips').innerHTML =
         freshChip('ah', 'AH', scan, 'AH prices: the day of your newest Auctionator scan (PvP realm, Horde) that reached this page. Green within a day, red older.')
-        + freshChip('import', 'Import', at, ch ? `Game import: when ${charName(cid)}'s /pexport was made in game, on this device. Green within a day, red older.` : 'No character')
+        + freshChip('import', 'Import', at, ch ? `Game import: when ${charName(cid)}'s last imported /pexport was made in game. Green within a day, red older.` : 'No character')
         + freshChip('game', 'Game data', gen, 'Game data: the day the item, enchant and recipe lists were rebuilt from the game client. Green within a day, red older.');
       document.getElementById('btn-fresh').title = 'Data freshness: click for details';
       document.getElementById('fresh-import-who').textContent = ch ? '· ' + charName(cid) : '';
       document.getElementById('fresh-import').innerHTML = !ch ? '<span class="text-slate-500">No character</span>'
         : at ? `${mark(at)}Exported in game ${esc(at)} ${ago(at)}`
-        : '<span class="text-slate-500">None on this device yet: /pexport in game, then Import from game</span>';
+        : '<span class="text-slate-500">None yet: /pexport in game, then Import from game</span>';
     }
 
     function setSync(label, tone) {
@@ -2777,7 +2790,7 @@
 
     async function loadShared() {
       const [c, s, o] = await Promise.all([
-        sb.from('characters').select('id,name,class,race,profile,level,spec,offspec,mode,professions,owner_id'),
+        sb.from('characters').select('id,name,class,race,profile,level,spec,offspec,mode,professions,owner_id,imported_at'),
         sb.from('slots').select('char_id,slot,equipped_item,enchant,worn_item,worn_enchant'),
         sb.from('owned').select('char_id,item_id')
       ]);
@@ -2806,6 +2819,7 @@
       if (!r || typeof r.id !== 'string' || !/^[a-z0-9_-]{2,40}$/.test(r.id)) return;
       setCharacter(r);
       applyProfsRow(r);
+      if ('imported_at' in r) { const a = normAt(r.imported_at); if (a) SERVER_IMPORT_AT[r.id] = a; else delete SERVER_IMPORT_AT[r.id]; }   // P-115
     }
 
     function applySlotRow(r) {
@@ -2872,6 +2886,15 @@
       const name = (state.names[charId] || '').trim().slice(0, 40) || CHARACTERS[charId].defaultName;
       const { error } = await sb.from('characters')
         .update({ name, level: state.levels[charId], updated_at: new Date().toISOString() })
+        .eq('id', charId);
+      if (error) writeFailed(error);
+    }
+
+    // P-115: the last Import from game's time, shared with every device. Only the build's editors import.
+    async function writeImportAt(charId, at) {
+      if (!sb || !signedInAs || !canEdit(charId)) return;
+      const { error } = await sb.from('characters')
+        .update({ imported_at: at ? at.replace(' ', 'T') : null, updated_at: new Date().toISOString() })
         .eq('id', charId);
       if (error) writeFailed(error);
     }

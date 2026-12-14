@@ -179,12 +179,27 @@ test('Data freshness names the AH scan, the last game import and the client data
 
   await openView(page, 'paperdoll');
   await pickCharacter(page, 'warrior');
-  await expect(page.locator('#fresh-import')).toContainText('None on this device yet');
+  await expect(page.locator('#fresh-import')).toContainText('None yet');
   const exp = warriorExport(await clientIds(page));
   await page.locator('#btn-import-game').click();
   await page.locator('#import-text').fill(pex(exp));
   await page.locator('#import-apply').click();
   await expect(page.locator('#fresh-import')).toContainText(`Exported in game ${exp.exportedAt}`);
+  // P-115: saved with the build, so the other devices see it too.
+  const w = (await writes(page)).filter(x => x.table === 'characters' && x.op === 'update' && 'imported_at' in x.payload);
+  expect(w.map(x => [x.payload.imported_at, x.filters])).toEqual([[exp.exportedAt.replace(' ', 'T'), [['id', 'warrior']]]]);
+  expect(errors).toEqual([]);
+});
+
+test('the last game import shows on a device that never imported (WoW P-115)', async ({ page }) => {
+  const seed = () => { const s = SCENARIOS.member(); s.tables.characters[1].imported_at = '2026-12-12T09:30:00'; return s; };
+  const { errors } = await openPlanner(page, seed);
+  await openView(page, 'paperdoll');
+  await pickCharacter(page, 'warrior');
+  await expect(page.locator('#fresh-import')).toContainText('Exported in game 2026-12-12 09:30:00');
+  await expect(page.locator('[data-fresh-chip="import"]')).toContainText('Import 12/12');
+  // Nothing is written back just for looking.
+  expect((await writes(page)).filter(x => x.table === 'characters')).toEqual([]);
   expect(errors).toEqual([]);
 });
 

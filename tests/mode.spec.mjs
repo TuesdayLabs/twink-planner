@@ -4,7 +4,8 @@ import { test, expect } from '@playwright/test';
 import { openPlanner, SCENARIOS, openView, pickCharacter, writes } from './helpers.mjs';
 import { pex, clientIds, warriorExport } from './pex.mjs';
 
-const lastCharUpdate = async page => (await writes(page)).filter(w => w.table === 'characters' && w.op === 'update').pop()?.payload;
+// The newest build update other than the import time, which an import also writes (P-115, its own test).
+const lastCharUpdate = async page => (await writes(page)).filter(w => w.table === 'characters' && w.op === 'update' && !('imported_at' in w.payload)).pop()?.payload;
 
 async function openWarriorGear(page, scenario = SCENARIOS.member) {
   const run = await openPlanner(page, scenario);

@@ -176,6 +176,9 @@ alter table public.characters add constraint characters_professions_check check 
   and professions <@ array['Alchemy', 'Blacksmithing', 'Enchanting', 'Engineering', 'Herbalism',
                            'Leatherworking', 'Mining', 'Skinning', 'Tailoring']::text[]
   and (cardinality(professions) < 2 or professions[1] <> professions[2]));
+-- When the build's last Import from game was exported in game (P-115, 2026-12-13): the game's own local wall time,
+-- so no time zone. Before this it was kept per device. Null means never imported (or only on a device's own copy).
+alter table public.characters add column if not exists imported_at timestamp(0);
 
 create table if not exists public.slots (
   char_id        text not null references public.characters (id) on delete cascade,
@@ -361,7 +364,7 @@ grant select, insert, delete on public.join_requests to authenticated;
 grant select, insert, delete on public.characters to authenticated;
 -- Column-level UPDATE: id and owner_id are not in the list, so nobody can move or steal a build.
 revoke update on public.characters from authenticated;
-grant update (name, class, race, profile, level, spec, offspec, mode, professions, updated_at, updated_by) on public.characters to authenticated;
+grant update (name, class, race, profile, level, spec, offspec, mode, professions, imported_at, updated_at, updated_by) on public.characters to authenticated;
 grant select, insert, update, delete on public.slots, public.owned to authenticated;
 grant select, insert, delete on public.build_editors to authenticated;
 
