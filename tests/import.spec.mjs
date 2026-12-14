@@ -112,7 +112,8 @@ test('Gear: the slot key explains the acquired badge and the enchant dot; the Ac
   await openWarriorGear(page);
   const key = page.getByTestId('slot-legend');
   await expect(key).toContainText('Acquired');
-  await expect(key).toContainText('Enchanted');
+  await expect(key).toContainText('Enchant planned');
+  await expect(key).toContainText('Enchant applied');
   const chest = page.locator('button.wow-slot[data-slot="chest"]');
   await chest.click();
   const box = page.locator('#inspector-obtained-wrap');

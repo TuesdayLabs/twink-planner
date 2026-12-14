@@ -114,6 +114,23 @@
       border: 1px solid #2e1065;
     }
     .enchant-pip.legend { position: static; display: inline-block; vertical-align: middle; }
+    /* Enchant applied: the dot grows into a violet check badge, the enchant's twin of the green Acquired one */
+    .enchant-pip.applied {
+      bottom: -5px;
+      right: -5px;
+      width: 16px;
+      height: 16px;
+      color: #1e0838;
+      font-size: 11px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-color: #0b0c10;
+      z-index: 2;
+    }
+    .enchant-pip.applied.legend { display: inline-flex; width: 14px; height: 14px; font-size: 10px; }
 
     /* Acquired: a green check badge on the slot's top-left corner */
     .obtained-pip {
@@ -534,7 +551,8 @@
                     </div>
                     <div data-testid="slot-legend" class="text-[10px] leading-snug text-slate-300 bg-black/55 px-2 py-1 rounded border border-stone-700/70 space-y-0.5">
                       <div><span class="obtained-pip legend" aria-hidden="true">✓</span> Acquired</div>
-                      <div><span class="enchant-pip legend" aria-hidden="true"></span> Enchanted</div>
+                      <div><span class="enchant-pip legend" aria-hidden="true"></span> Enchant planned</div>
+                      <div><span class="enchant-pip applied legend" aria-hidden="true">✓</span> Enchant applied</div>
                       <div><span class="upgrade-pip legend" aria-hidden="true">▲</span> Better item in reach</div>
                       <div class="text-amber-200/80">Click a slot to swap</div>
                     </div>
@@ -3822,6 +3840,14 @@
       const same = planned ? planned.id === id : !id;
       return { id, name, same, match: !!planned && same && !!ws && ws.same };
     }
+    // The slot's planned enchant counts as applied when its Applied tick is on, or the last Import from game saw it
+    // on the planned item (the same rule as the slot panel's Applied box).
+    function enchApplied(cid, slot, e = activeEnchant(cid, slot)) {
+      if (!e) return false;
+      if (state.obtained[enchTick(slot, e)]) return true;
+      const wes = wornEnchState(cid, slot);
+      return !!(wes && wes.match);
+    }
     function wornMark(cid, slot) {
       const ws = showWorn && wornState(cid, slot);
       if (!ws) return '';
@@ -3873,7 +3899,9 @@
           data-slot="${slotKey}"
         >
           ${item && item.icon ? iconImg(item.icon, 42, 'slot-icon') : getSlotSVG(slotKey, !!item, item?.quality)}
-          ${ench ? '<span class="enchant-pip" title="Enchanted"></span>' : ''}
+          ${!ench ? '' : enchApplied(state.char, slotKey, ench)
+            ? '<span class="enchant-pip applied" data-ench-pip="applied" title="Enchant applied">✓</span>'
+            : '<span class="enchant-pip" data-ench-pip="planned" title="Enchant planned"></span>'}
           ${isObtained ? '<span class="obtained-pip" title="Acquired">✓</span>' : ''}
           ${wornMark(state.char, slotKey)}
           ${goalMark(state.char, slotKey)}
@@ -4318,7 +4346,7 @@
       const actE = activeEnchant(cid, slotKey);
       const enchBox = !actE ? '' : (() => {
         const tick = enchTick(slotKey, actE), ticked = !!state.obtained[tick];
-        const wes = wornEnchState(cid, slotKey), onGear = !!(wes && wes.match);
+        const wes = wornEnchState(cid, slotKey), onGear = !!(wes && wes.match);   // enchApplied() is ticked || onGear
         const c = PRICES ? enchCost(actE) : null, mats = c ? matsLine(c) : '';
         return `<div class="flex flex-wrap items-center justify-between gap-2 pt-1" data-gear-ench="${esc(actE.id)}">
             <div class="flex items-center gap-2">

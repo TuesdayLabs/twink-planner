@@ -148,7 +148,7 @@ test('a worn enchant saved in the database shows against the plan after a reload
 
 // P-114: the Gear tab's enchant box. Each option carries its cost at the last scan; the planned enchant has an
 // Applied tick (the same tick as the Enchanting tab), its mats and its cost.
-test('Gear: enchant options show their cost; Applied ticks the same enchant the Enchanting tab shows', async ({ page }) => {
+test('Gear: enchant options show their cost; Applied ticks the same enchant the Enchanting tab shows, and the slot badge', async ({ page }) => {
   await page.route(/\/data\/prices\.json/, route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(PRICES()) }));
   const { errors } = await openPlanner(page, SCENARIOS.admin);
   await page.waitForFunction(() => INV && INV.size > 1000 && RECIPE_BY_SPELL && PRICES);
@@ -159,7 +159,11 @@ test('Gear: enchant options show their cost; Applied ticks the same enchant the 
   const box = page.locator('[data-gear-ench="911"]');
   await expect(box.locator('[data-cost]')).toHaveAttribute('data-cost', String(10 * G));
   await expect(page.locator('[data-gear-ench-mats] [data-mat="11177"]')).toContainText('1 × Small Radiant Shard');
+  const feetPip = page.locator('button.wow-slot[data-slot="feet"] .enchant-pip');
+  await expect(feetPip).toHaveAttribute('data-ench-pip', 'planned');
   await box.locator('[data-ench-applied]').check();
+  // The slot itself shows it: the planned dot becomes the violet check badge.
+  await expect(feetPip).toHaveAttribute('data-ench-pip', 'applied');
   await expect.poll(async () => (await writes(page)).filter(w => w.table === 'owned').map(w => w.payload?.item_id)).toContain('ench:feet:911');
   await openView(page, 'enchanting');
   await expect(slotRow(page, 'feet').locator('[data-applied]')).toBeVisible();
