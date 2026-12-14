@@ -2899,6 +2899,15 @@
       if (error) writeFailed(error);
     }
 
+    // P-122: several plan slots in one upsert (the fill below), plan item and enchant only.
+    async function writeSlots(charId, slots) {
+      if (!sb || !signedInAs || !slots.length) return;
+      const now = new Date().toISOString(), eq = state.equipped[charId] || {}, en = state.enchants[charId] || {};
+      const { error } = await sb.from('slots').upsert(slots.map(slot =>
+        ({ char_id: charId, slot, equipped_item: eq[slot] ?? '', enchant: en[slot] ?? 'none', updated_at: now })));
+      if (error) writeFailed(error);
+    }
+
     async function writeCharacter(charId) {
       if (!sb || !signedInAs) return;
       const name = (state.names[charId] || '').trim().slice(0, 40) || CHARACTERS[charId].defaultName;
@@ -3025,7 +3034,10 @@
       closeNewCharacter();
       state.char = row.id; state.view = 'paperdoll'; state.selectedSlot = 'head';
       saveLocal(); updateHeaderUI(); renderAll();
-      showToast(`${name} created. Pick gear slot by slot.`);
+      // P-122: start with the best item in every slot; each slot can still be changed.
+      const n = await fillBestSlots(row.id, true);
+      showToast(n ? `${name} created with the best item in ${n} slots by our rough weights. Change any slot to pick another.`
+        : `${name} created. Pick gear slot by slot.`);
     }
 
     async function deleteCharacter(id) {
@@ -4035,6 +4047,8 @@
                 title="Mark each slot with what the last Import from game said you wear"
                 class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${showWorn ? 'border-emerald-500 text-emerald-200 bg-emerald-900/40' : 'border-slate-600 text-slate-300 hover:border-emerald-500'}">Worn vs plan · ${n} of 19 match</button>`;
             })() : ''}
+            ${editable && stats.filled < 19 ? `<button id="btn-fill-best" type="button" onclick="fillBestSlots()" title="Put the best item, by the ranking the slot lists show, in every slot with nothing planned. Planned slots stay as they are."
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wowborder text-slate-200 hover:border-wowgold">Fill empty slots</button>` : ''}
             ${editable ? `<button id="btn-import-game" type="button" onclick="openImport()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wowgold/70 text-amber-200 hover:bg-wowgold hover:text-obsidian">Import from game</button>` : ''}
             ${mine ? `<button id="btn-delete-char" type="button" onclick="deleteCharacter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-300">Delete</button>` : ''}
           </div>
@@ -5970,6 +5984,76 @@
       }
       (state.equipped[c] ||= {})[s] = id; renderAll(); writeSlot(c, s);
       return true;
+    }
+    /* P-122: the best item for every empty slot, by the same ranking the slot lists show (spec weights, else the
+       class focus): a twink at 19 or below takes our picks and every reachable client item together, ties going to
+       our pick; any other character takes every reachable client item at its plan level. Never overwrites a planned
+       slot. Skips shirt and tabard, unverified picks, gear another profession makes, the other side's gear, a second reward from one quest,
+       the same item in both rings or both trinkets, and the off-hand under a two-hander (a two-hander wins only when
+       it beats the best main hand plus off-hand). Weapon damage isn't in the item data (P-4 (b)), so weapons rank
+       by their stats and item level only. Returns { slot: item key }. */
+    function bestFill(cid) {
+      const ch = CHARACTERS[cid];
+      if (!ch || !INV) return {};
+      const lvl = planLevel(cid), twink = modeOf(cid) === 'twink' && lvl <= 19;
+      const eq = state.equipped[cid] || {}, out = {};
+      const score = it => rankScore(it, cid);
+      const pool = [
+        ...(twink ? Object.values(ITEMS).filter(it => !it.unverified) : []),
+        ...[...INV.values()].filter(it => !(twink && DRAFT_BY_GEN.has(it.genId)) && QUALITY_RANK[it.quality] >= 1 && reachableFor(it, cid)),
+      ].filter(it => profOk(it, cid) && sideOk(it, cid));
+      const idOf = it => clientIdOf(it) ?? it.id;
+      const planned = () => Object.values({ ...eq, ...out }).filter(Boolean).map(k => getItem(k)).filter(Boolean);
+      const questOf = it => { const n = clientIdOf(it); return n == null ? null : QUEST_CHOICES.find(g => g.ids.includes(n)) || null; };
+      const ok = (it, slot) => {
+        if (!fitsSlot(it, slot) || !canWear(it, cid, slot)) return false;
+        const q = questOf(it);
+        if (q && planned().some(p => questOf(p) === q && idOf(p) !== idOf(it))) return false;
+        const pair = PAIR[slot] && (out[PAIR[slot]] || eq[PAIR[slot]]);
+        return !(pair && idOf(getItem(pair) || {}) === idOf(it));
+      };
+      const best = (slot, extra = () => true) => {
+        let top = null;
+        for (const it of pool) if (extra(it) && ok(it, slot) && (!top || score(it) > score(top))) top = it;
+        return top;
+      };
+      const isTwoHand = it => !!it && (it.inv === 'two-hand' || it.isTwoHand);
+      for (const slot of Object.keys(SLOTS)) {
+        if (eq[slot] || slot === 'shirt' || slot === 'tabard' || slot === 'mainhand' || slot === 'offhand') continue;
+        const it = best(slot);
+        if (it) out[slot] = itemKey(it);
+      }
+      // Weapons: a two-hander against the best one-hand plus off-hand, unless one side is already planned.
+      const mh = getItem(eq.mainhand);
+      if (!eq.mainhand) {
+        const two = best('mainhand', isTwoHand);
+        const one = best('mainhand', it => !isTwoHand(it));
+        let off = null;
+        if (!eq.offhand && one) { out.mainhand = itemKey(one); off = best('offhand', it => !isTwoHand(it)); delete out.mainhand; }
+        const oneSum = (one ? score(one) : -Infinity) + (off ? score(off) : 0);
+        if (two && !eq.offhand && score(two) > oneSum) out.mainhand = itemKey(two);
+        else if (one) { out.mainhand = itemKey(one); if (off) out.offhand = itemKey(off); }
+      } else if (!eq.offhand && !isTwoHand(mh)) {
+        const off = best('offhand', it => !isTwoHand(it));
+        if (off) out.offhand = itemKey(off);
+      }
+      return out;
+    }
+    // Fill the empty slots of cid's plan (P-122). quiet: no toast (Create says it in its own).
+    async function fillBestSlots(cid = state.char, quiet = false) {
+      if (!guardEdit(cid)) return 0;
+      if (planLevel(cid) + (modeOf(cid) === 'levelling' ? LOOKAHEAD : 0) > 19 && INV60 !== 'done' && INV60 !== 'failed') await loadInv60();
+      const add = bestFill(cid);
+      const slots = Object.keys(add);
+      if (!slots.length) { if (!quiet) showToast(INV ? 'Every slot is already planned, or nothing fits.' : 'Item data is still loading. Try again in a moment.'); return 0; }
+      state.equipped[cid] ||= {}; state.enchants[cid] ||= {};
+      Object.assign(state.equipped[cid], add);
+      renderAll(); writeSlots(cid, slots);
+      if (!quiet) showToast(`Filled ${slots.length} empty slot${slots.length === 1 ? '' : 's'} with the best by our rough weights (weapons by stats only).`, () => {
+        for (const s of slots) if (state.equipped[cid][s] === add[s]) state.equipped[cid][s] = '';
+        renderAll(); writeSlots(cid, slots);
+      });
+      return slots.length;
     }
     function setEnchant(s, id) { const c = state.char; if (!guardEdit(c)) return; (state.enchants[c] ||= {})[s] = id; renderPaperdoll(); writeSlot(c, s); }
     function toggleObtained(id) { const c = state.char; if (!guardEdit(c)) return; const now = !state.obtained[id]; state.obtained[id] = now; renderAll(); writeOwned(c, id, now); }

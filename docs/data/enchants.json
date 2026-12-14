@@ -4,8 +4,8 @@
   "hotfix_build": "1.60.1.71346",
   "source": "client",
   "generator": "scripts/build-inventory.py",
-  "generated": "2026-12-13",
-  "facts_checked": "2026-12-13",
+  "generated": "2026-12-14",
+  "facts_checked": "2026-12-14",
   "what": "Permanent and temporary enchants with no level requirement above 19, from profession spells and from items a level-19 character can use (armor kits, oils, stones, arcanums). 'slots' is the union of every source's target slots; each source lists its own. 'two_hand' (on a source, and on the enchant when every source has it): the source's weapon targets are two-handers only (P-40 (3)).",
   "rules": {"above_bracket_dropped": 0},
   "enchants": [
