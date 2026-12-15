@@ -278,3 +278,26 @@ test('Data button: dates within a day are green, older red, each with a tooltip'
   await page.evaluate(() => { PRICES.scanned = '2026-12-12'; renderFreshness(); });
   await expect(ah).toHaveAttribute('data-tone', 'ok');
 });
+
+// P-126 / P-40 (2): an Arcanum's quest needs level 50 or 58 and its reward binds, so a twink's lists leave them out. One
+// already saved stays in the plan, flagged. At 60 they are offered.
+test('Arcanums: hidden from a twink, a saved one is flagged, offered at 60', async ({ page }) => {
+  const s = SCENARIOS.admin();
+  s.tables.slots.push({ char_id: 'priest', slot: 'legs', equipped_item: '', enchant: '1503' });
+  const { errors } = await openPlanner(page, s);
+  await page.waitForFunction(() => INV && INV.size > 1000 && ENCH_QUEST_BY_ITEM.size);
+  await openView(page, 'paperdoll');
+  await pickCharacter(page, 'priest');
+  await page.getByRole('button', { name: /^Legs[: (]/ }).click();
+  const arcanums = page.locator('#enchant-select option', { hasText: 'Arcanum' });
+  await expect(arcanums).toHaveCount(1);
+  await expect(page.locator('#enchant-note')).toContainText("can't get this at level 19: its quest needs level 50");
+  await openView(page, 'enchanting');
+  await expect(slotRow(page, 'legs').locator('[data-ench-blocked]')).toContainText('needs level 50');
+
+  await page.evaluate(() => { state.levels.priest = 60; CHARACTERS.priest.mode = 'main'; renderAll(); });
+  await openView(page, 'paperdoll');
+  expect(await arcanums.count()).toBeGreaterThan(5);
+  await expect(page.locator('#enchant-note')).not.toContainText("can't get this");
+  expect(errors).toEqual([]);
+});

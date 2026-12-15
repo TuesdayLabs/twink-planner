@@ -25,6 +25,9 @@ notes, and the two spell buffs (camp chair, Fortitude).
 - **New character:** name, faction, race, class, level, role, and a spec and off-spec (optional). Any member can
   create builds; the creator owns them and can delete them. Every class is offered for every race (the page
   doesn't check Forever's pairs).
+  Create plans the best item and enchant in every slot; the Gear tab's **Fill empty slots + enchants** does the same
+  for an existing build without replacing anything planned. Enchants the weights can't judge (run speed, Crusader,
+  scopes, tinkers) are hand picks by role in `enchPick`; ones the character's level can't get are left out.
 - **Gear:** the character frame with item icons, Spec and Off-spec pickers under the name (owner and co-editors),
   the slot picker (our picks, then every client item that fits the slot and class), stats and buffs. With a spec
   set, the list ranks by that spec's rough weights (`specs.json`, ours, not simulations), with a "Ranked for"

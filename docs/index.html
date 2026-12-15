@@ -1945,7 +1945,7 @@
           const st = statText(stats) || (effect && effect.length <= 60 ? effect : '') || (e.name && e.name !== label ? e.name : '');
           out[slot].push({
             id: String(e.id), name: st ? `${label} (${st})` : label, stats, rawStats: e.stats || {}, kinds, effect,
-            how: [...new Set(how)].join(' or '), sources: srcs, generated: true,
+            how: [...new Set(how)].join(' or '), sources: srcs, skill: e.skill || null, generated: true,
           });
         }
       }
@@ -1984,6 +1984,52 @@
     function activeEnchant(charId, slotKey) {
       const e = resolveEnchant(slotKey, (state.enchants[charId] || {})[slotKey]);
       return e && !e.missing && enchantFits(e, slotKey, charId) ? e : null;
+    }
+
+    /* P-126: can this character get the enchant at its plan level? '' when it can, else why not.
+       - A bound quest reward (an Arcanum, a Zandalar Signet) needs the quest's level: enchant-quests.json, and
+         quest 8246 for the Signets (QuestieDB: level 58 and exalted with the Zandalar Tribe). If that file hasn't
+         loaded, an Arcanum counts as level 50, the lowest any of its quests allows.
+       - A tinker needs the wearer's own profession skill (client data, SpellItemEnchantment.RequiredSkillID). */
+    const ENCH_ITEM_LEVEL = { 20076: 58, 20077: 58, 20078: 58 };
+    function enchBlocked(e, cid) {
+      if (!e || e.id === 'none' || e.missing) return '';
+      const lvl = planLevel(cid), srcs = e.sources || [];
+      if (e.skill && e.skill.rank > profCap(lvl)) return `needs ${e.skill.name} ${e.skill.rank} on the wearer; level ${lvl} stops at ${profCap(lvl)}`;
+      const gate = src => {
+        if (src.kind !== 'item') return 0;
+        const q = ENCH_QUEST_BY_ITEM.get(src.item);
+        return q ? q.min_level : ENCH_ITEM_LEVEL[src.item] || (/Arcanum/.test(src.name || '') ? 50 : 0);
+      };
+      const need = srcs.length ? Math.min(...srcs.map(gate)) : 0;
+      return need > lvl ? `its quest needs level ${need} and the reward binds` : '';
+    }
+    /* P-126: where the stat weights can't judge (run speed, procs, scopes, tinkers), the fill takes these instead.
+       Hand picks by role, not a ranking. Returns { id, why } or null. */
+    function enchPick(slot, cid) {
+      const sp = rankSpec(cid), lvl = planLevel(cid), twink = isTwink(cid) && lvl <= 19, cls = (CHARACTERS[cid] || {}).class;
+      const has = id => (ENCHANTS[slot] || []).some(e => e.id === id);
+      if (slot === 'feet' && twink && has('8737')) return { id: '8737', why: 'run speed over stats on a twink' };
+      if (slot === 'mainhand' || slot === 'offhand') {
+        const melee = sp && (sp.weights.str >= 1 || (cls === 'warrior' && sp.id === 'protection'));
+        if (melee && has('1900')) return { id: '1900', why: 'Strength proc for melee' };
+      }
+      // enchants.json stops at scopes a 19 can use, so a higher character gets none.
+      if (slot === 'ranged' && lvl <= 19 && has('32')) return { id: '32', why: 'the best scope at 19' };
+      if (slot === 'waist' && has('7920') && profsOf(cid).includes('Engineering')) return { id: '7920', why: 'speed burst for an Engineer' };
+      return null;
+    }
+    // The enchant the fill plans for a slot: our pick, else the top of the ranked list (a tie goes to the cheaper),
+    // else, on a cloak no stat counts for, the most armor. null when nothing a character can get is worth anything.
+    function bestEnchant(slot, cid) {
+      const pool = (ENCHANTS[slot] || []).filter(e => e.id !== 'none' && enchantFits(e, slot, cid) && !enchBlocked(e, cid));
+      const pick = enchPick(slot, cid), hand = pick && pool.find(e => e.id === pick.id);
+      if (hand) return hand;
+      const cost = e => { const c = PRICES ? enchCost(e).total : null; return c == null ? Infinity : c; };
+      const top = val => pool.map(e => ({ e, v: val(e) })).filter(x => x.v > 0)
+        .sort((a, b) => b.v - a.v || (cost(a.e) < cost(b.e) ? -1 : cost(a.e) > cost(b.e) ? 1 : 0))[0];
+      const best = top(e => enchValue(e, cid)) || (slot === 'back' ? top(e => (e.rawStats || {}).armor || 0) : null);
+      return best ? best.e : null;
     }
 
     /* ---------------- Dungeons (docs/data/dungeons.json, client data) ----------------
@@ -3034,9 +3080,9 @@
       closeNewCharacter();
       state.char = row.id; state.view = 'paperdoll'; state.selectedSlot = 'head';
       saveLocal(); updateHeaderUI(); renderAll();
-      // P-122: start with the best item in every slot; each slot can still be changed.
+      // P-122, P-126: start with the best item and enchant in every slot; each can still be changed.
       const n = await fillBestSlots(row.id, true);
-      showToast(n ? `${name} created with the best item in ${n} slots by our rough weights. Change any slot to pick another.`
+      showToast(n.items ? `${name} created with the best item in ${n.items} slots and ${n.enchants} enchants by our rough weights. Change any slot to pick another.`
         : `${name} created. Pick gear slot by slot.`);
     }
 
@@ -4047,8 +4093,8 @@
                 title="Mark each slot with what the last Import from game said you wear"
                 class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${showWorn ? 'border-emerald-500 text-emerald-200 bg-emerald-900/40' : 'border-slate-600 text-slate-300 hover:border-emerald-500'}">Worn vs plan · ${n} of 19 match</button>`;
             })() : ''}
-            ${editable && stats.filled < 19 ? `<button id="btn-fill-best" type="button" onclick="fillBestSlots()" title="Put the best item, by the ranking the slot lists show, in every slot with nothing planned. Planned slots stay as they are."
-              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wowborder text-slate-200 hover:border-wowgold">Fill empty slots</button>` : ''}
+            ${editable && stats.filled < 19 ? `<button id="btn-fill-best" type="button" onclick="fillBestSlots()" title="Put the best item, by the ranking the slot lists show, in every slot with nothing planned, and the best enchant on every slot without one. What you planned stays as it is."
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wowborder text-slate-200 hover:border-wowgold">Fill empty slots + enchants</button>` : ''}
             ${editable ? `<button id="btn-import-game" type="button" onclick="openImport()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-wowgold/70 text-amber-200 hover:bg-wowgold hover:text-obsidian">Import from game</button>` : ''}
             ${mine ? `<button id="btn-delete-char" type="button" onclick="deleteCharacter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-300">Delete</button>` : ''}
           </div>
@@ -4341,7 +4387,7 @@
 
       // Options that fit the item in the slot, plus the saved one even if it doesn't (so the select shows it).
       const curId = savedEnch ? savedEnch.id : 'none';
-      const fitting = (ENCHANTS[slotKey] || []).filter(e => e.id === 'none' || e.id === curId || enchantFits(e, slotKey, cid));
+      const fitting = (ENCHANTS[slotKey] || []).filter(e => e.id === 'none' || e.id === curId || (enchantFits(e, slotKey, cid) && !enchBlocked(e, cid)));
       const optTitle = e => [e.how, e.effect].filter(Boolean).join(' · ');
       const enchantOptions = (savedEnch && savedEnch.missing
         ? `<option value="${esc(savedEnch.id)}" selected>Old pick: ${esc(savedEnch.name)} (not in the game's data, not counted)</option>` : '') +
@@ -4378,7 +4424,11 @@
       const enchNote = !savedEnch ? ''
         : savedEnch.missing ? `<p id="enchant-note" class="text-[11px] text-amber-300">The saved pick, ${esc(savedEnch.name)}, isn't in the game's data, so it isn't counted. Pick another.</p>`
         : !enchantFits(savedEnch, slotKey, cid) ? '<p id="enchant-note" class="text-[11px] text-amber-300">This enchant doesn\'t go on the item in this slot, so it isn\'t counted.</p>'
-        : savedEnch.how ? `<p id="enchant-note" class="text-[11px] text-slate-400">${esc(optTitle(savedEnch))}</p>` : '';
+        : enchBlocked(savedEnch, cid) ? `<p id="enchant-note" data-ench-blocked class="text-[11px] text-amber-300">${esc(charName(cid))} can't get this at level ${planLevel(cid)}: ${esc(enchBlocked(savedEnch, cid))}. It still counts in the totals until you pick another.</p>`
+        : (() => {
+          const pick = enchPick(slotKey, cid), ours = pick && pick.id === savedEnch.id ? `Our pick: ${pick.why}. ` : '';
+          return ours || savedEnch.how ? `<p id="enchant-note" class="text-[11px] text-slate-400">${esc(ours + optTitle(savedEnch))}</p>` : '';
+        })();
       const enchFrom = ENCH_META && !ENCH_META.failed
         ? `Enchant <span class="normal-case font-normal text-slate-500">(client data${ENCH_META.client_build ? ' ' + esc(ENCH_META.client_build) : ''})</span>`
         : 'Enchant (draft list)';
@@ -5260,7 +5310,7 @@
       let sum = 0, unpricedSlots = 0, todo = 0, planned = 0;
       const rows = enchSlots(cid).map(slot => {
         const e = activeEnchant(cid, slot);
-        const fitting = (ENCHANTS[slot] || []).filter(o => o.id !== 'none' && enchantFits(o, slot, cid));
+        const fitting = (ENCHANTS[slot] || []).filter(o => o.id !== 'none' && enchantFits(o, slot, cid) && (!enchBlocked(o, cid) || (e && e.id === o.id)));
         const c = e ? enchCost(e) : null, tick = e ? enchTick(slot, e) : null, ticked = tick && !!state.obtained[tick];
         const wes = wornEnchState(cid, slot), onGear = !!(wes && wes.match), got = ticked || onGear;
         if (e) { planned++; if (!got) { todo++; if (c.total != null) sum += c.total; else unpricedSlots++; } }
@@ -5292,10 +5342,11 @@
                     : '<span class="text-slate-500 italic" data-ench-none>No enchant planned</span>'}
                 </div>
                 ${wornLine}
+                ${e && enchBlocked(e, cid) ? `<div class="text-[11px] text-amber-300 sm:pl-[4.5rem]" data-ench-blocked>Out of reach at level ${planLevel(cid)}: ${esc(enchBlocked(e, cid))}.</div>` : ''}
                 ${e ? `<div class="text-[11px] text-slate-300 sm:pl-[4.5rem]" data-mats>${matsLine(c) || '<span class="text-slate-500">No recipe or scroll in the game\'s data.</span>'}</div>` : ''}
                 ${fitting.length ? `<button type="button" onclick="toggleEnchOpen('${slot}')" aria-expanded="${open}" data-ench-toggle
                   class="sm:pl-[4.5rem] text-[11px] text-slate-400 hover:text-wowgold">${open ? '▾ Hide' : '▸ Show'} ${fitting.length} option${fitting.length === 1 ? '' : 's'} for this slot</button>`
-                  : '<div class="sm:pl-[4.5rem] text-[11px] text-slate-500" data-ench-nofit>No enchant fits the item in this slot.</div>'}
+                  : `<div class="sm:pl-[4.5rem] text-[11px] text-slate-500" data-ench-nofit>${(ENCHANTS[slot] || []).some(o => o.id !== 'none' && enchantFits(o, slot, cid)) ? `Nothing for this slot that level ${planLevel(cid)} can get.` : 'No enchant fits the item in this slot.'}</div>`}
               </div>
               <div class="shrink-0 text-right text-xs">${e ? costText(c) : ''}</div>
             </div>
@@ -6039,22 +6090,34 @@
       }
       return out;
     }
-    // Fill the empty slots of cid's plan (P-122). quiet: no toast (Create says it in its own).
+    // Fill the empty slots of cid's plan (P-122), then the best enchant on every slot that has gear and no enchant,
+    // planned slots included (P-126). Never replaces a planned item or enchant. quiet: no toast (Create says it in
+    // its own). Returns { items, enchants }: how many of each it planned.
     async function fillBestSlots(cid = state.char, quiet = false) {
-      if (!guardEdit(cid)) return 0;
+      if (!guardEdit(cid)) return { items: 0, enchants: 0 };
       if (planLevel(cid) + (modeOf(cid) === 'levelling' ? LOOKAHEAD : 0) > 19 && INV60 !== 'done' && INV60 !== 'failed') await loadInv60();
       const add = bestFill(cid);
-      const slots = Object.keys(add);
-      if (!slots.length) { if (!quiet) showToast(INV ? 'Every slot is already planned, or nothing fits.' : 'Item data is still loading. Try again in a moment.'); return 0; }
-      state.equipped[cid] ||= {}; state.enchants[cid] ||= {};
-      Object.assign(state.equipped[cid], add);
+      const eq = state.equipped[cid] ||= {}, en = state.enchants[cid] ||= {};
+      Object.assign(eq, add);
+      const addEn = {}, hadEn = {};
+      if (ENCH_META && !ENCH_META.failed) for (const slot of enchSlots(cid)) {
+        if (!eq[slot] || (en[slot] && en[slot] !== 'none')) continue;
+        const e = bestEnchant(slot, cid);
+        if (e) { addEn[slot] = e.id; hadEn[slot] = en[slot]; }
+      }
+      Object.assign(en, addEn);
+      const slots = [...new Set([...Object.keys(add), ...Object.keys(addEn)])];
+      const n = { items: Object.keys(add).length, enchants: Object.keys(addEn).length };
+      if (!slots.length) { if (!quiet) showToast(INV ? 'Every slot is already planned, or nothing fits.' : 'Item data is still loading. Try again in a moment.'); return n; }
       renderAll(); writeSlots(cid, slots);
-      if (!quiet) showToast(`Filled ${slots.length} empty slot${slots.length === 1 ? '' : 's'} with the best by our rough weights (weapons by stats only).`, () => {
-        for (const s of slots) if (state.equipped[cid][s] === add[s]) state.equipped[cid][s] = '';
+      if (!quiet) showToast(`Filled ${fillText(n)} with the best by our rough weights (weapons by stats only).`, () => {
+        for (const s of Object.keys(add)) if (eq[s] === add[s]) eq[s] = '';
+        for (const s of Object.keys(addEn)) if (en[s] === addEn[s]) en[s] = hadEn[s] || 'none';
         renderAll(); writeSlots(cid, slots);
       });
-      return slots.length;
+      return n;
     }
+    const fillText = n => [n.items && `${n.items} empty slot${n.items === 1 ? '' : 's'}`, n.enchants && `${n.enchants} enchant${n.enchants === 1 ? '' : 's'}`].filter(Boolean).join(' and ');
     function setEnchant(s, id) { const c = state.char; if (!guardEdit(c)) return; (state.enchants[c] ||= {})[s] = id; renderPaperdoll(); writeSlot(c, s); }
     function toggleObtained(id) { const c = state.char; if (!guardEdit(c)) return; const now = !state.obtained[id]; state.obtained[id] = now; renderAll(); writeOwned(c, id, now); }
     let nameTimer = null;
