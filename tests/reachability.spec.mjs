@@ -63,6 +63,7 @@ test('every default twink pick is a client item a 19 can wear and reach (WoW P-1
 const PICK_EXCEPTIONS = {};
 test('every live pick is a client item a 19 can wear and reach (WoW P-105)', async ({ page }) => {
   const { errors } = await openPlanner(page, SCENARIOS.member);
+  await page.waitForFunction(() => INV && INV.size > 1000);   // a slow machine got here before the item data
   const bad = await page.evaluate(([suffix, exceptions]) => {
     const out = [];
     for (const [key, it] of Object.entries(ITEMS)) {

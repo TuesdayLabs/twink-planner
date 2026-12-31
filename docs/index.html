@@ -3611,7 +3611,8 @@
        4. PATCH 1.60.1+ STAT ENGINE
        ========================================================================= */
 
-    function calculateStats(charId) {
+    // counts: optional (slot, 'item' | 'ench') => bool, to total only part of the plan (the Still to get panel, P-130).
+    function calculateStats(charId, counts = null) {
       const char = CHARACTERS[charId];
       const eq = state.equipped[charId] || {};
 
@@ -3645,7 +3646,7 @@
 
       Object.keys(SLOTS).forEach(slotKey => {
         if (slotKey === 'offhand' && is2H) return;
-        const item = getItem(eq[slotKey]);
+        const item = !counts || counts(slotKey, 'item') ? getItem(eq[slotKey]) : null;
         if (item) {
           filled++;
           if (slotKey !== 'shirt' && slotKey !== 'tabard') {
@@ -3660,7 +3661,7 @@
           }
         }
 
-        const ench = activeEnchant(charId, slotKey);
+        const ench = !counts || counts(slotKey, 'ench') ? activeEnchant(charId, slotKey) : null;
         if (ench && ench.stats) {
           if (ench.stats.hp) totals.bonusHp += ench.stats.hp;
           if (ench.stats.mana) totals.bonusMana += ench.stats.mana;
@@ -3902,7 +3903,7 @@
     // on the planned item (the same rule as the slot panel's Applied box).
     function enchApplied(cid, slot, e = activeEnchant(cid, slot)) {
       if (!e) return false;
-      if (state.obtained[enchTick(slot, e)]) return true;
+      if ((state.ownedByChar[cid] || {})[enchTick(slot, e)]) return true;
       const wes = wornEnchState(cid, slot);
       return !!(wes && wes.match);
     }
@@ -4066,6 +4067,113 @@
       return owner === signedInAs ? 'yours' : 'owned by ' + memberName(owner);
     }
 
+    /* Still to get (P-130): what the plan has that the character doesn't yet, as gold and as stats.
+       Got = ticked Acquired / Applied, or seen on the character by the last Import from game. Gold: the cheaper of the
+       AH price and the mats, per piece; bind-on-pickup gear is farmed, so it has no price. An enchant this level can't
+       get never arrives, so it is listed apart and left out of every total. */
+    let toGetOpen = false;
+    function stillToGet(cid) {
+      const eq = state.equipped[cid] || {}, owned = state.ownedByChar[cid] || {};
+      const twoHand = getItem(eq.mainhand)?.isTwoHand;
+      const left = [], blocked = [], got = {}, coming = {};
+      let planned = 0;
+      const unknownSlots = [];
+      for (const slot of Object.keys(SLOTS)) {
+        if (slot === 'offhand' && twoHand) continue;
+        const item = getItem(eq[slot]), e = activeEnchant(cid, slot);
+        if (eq[slot] && !item) unknownSlots.push(slot);
+        if (item) {
+          planned++;
+          const ws = wornState(cid, slot);
+          got[slot + ':item'] = !!owned[item.id] || !!(ws && ws.same);
+          coming[slot + ':item'] = true;
+          if (!got[slot + ':item']) left.push({ slot, kind: 'item', name: item.name, item, stats: item.stats || {}, ...itemCost(item) });
+        }
+        if (e && e.id !== 'none') {
+          planned++;
+          const has = enchApplied(cid, slot, e), why = has ? '' : enchBlocked(e, cid);
+          got[slot + ':ench'] = has;
+          coming[slot + ':ench'] = !why;
+          if (why) blocked.push({ slot, name: e.name, why });
+          else if (!has) { const c = enchCost(e); left.push({ slot, kind: 'ench', name: e.name, stats: e.stats || {}, cost: c.total, part: !!c.unpriced && c.how === 'mats', farm: false }); }
+        }
+      }
+      const now = calculateStats(cid, (s, k) => got[s + ':' + k]), done = calculateStats(cid, (s, k) => coming[s + ':' + k]);
+      const ch = CHARACTERS[cid];
+      const rows = [['totalHp', 'Health'], ...(ch.usesMana ? [['totalMana', 'Mana']] : []), ['heal', 'Healing'], ['sp', 'Spell Damage'],
+        ['stam', 'Stamina'], ['int', 'Intellect'], ['str', 'Strength'], ['agi', 'Agility'], ['spi', 'Spirit'], ['armor', 'Armor'],
+        ['crit', '% Crit'], ['mp5', 'Mana per 5 sec']]
+        .map(([key, label]) => ({ key, label, now: now[key], done: done[key], add: +(done[key] - now[key]).toFixed(1) }));
+      // Stats the character totals don't carry (attack power, hit, resistances): summed from the missing pieces only.
+      const extra = {};
+      for (const x of left) for (const [k, v] of Object.entries(x.stats)) if (!(k in now) && k !== 'hp' && k !== 'mana') extra[k] = (extra[k] || 0) + v;
+      return { left, blocked, unknown: unknownSlots.length, unknownSlots, planned, rows: rows.filter(r => r.add), extra,
+        gold: left.reduce((n, x) => n + (x.cost || 0), 0),
+        items: left.filter(x => x.kind === 'item').length, enchants: left.filter(x => x.kind === 'ench').length,
+        farm: left.filter(x => x.farm).length, unpriced: left.filter(x => !x.farm && (x.cost == null || x.part)).length };
+    }
+    // { cost, part, farm }: cost in copper or null; part: some mats have no price; farm: bind on pickup, never on the AH.
+    function itemCost(item) {
+      if (item.bind === 'BoP') return { cost: null, part: false, farm: true };
+      const id = planClientId(item.id), p = id != null && consPrice(id);
+      let cost = p ? p.m : null, part = false;
+      for (const r of craftOf(item) || []) {
+        const mats = (r.reagents || []).map(x => { const m = consPrice(x.item); return m ? m.m * x.count : null; });
+        if (!mats.length || mats.includes(null)) continue;   // part-priced mats would look cheaper than they are
+        const sum = mats.reduce((a, b) => a + b, 0);
+        if (cost == null || sum < cost) cost = sum;
+      }
+      return { cost, part, farm: false };
+    }
+    const countText = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+    const toGetCount = t => [t.items && countText(t.items, 'item'), t.enchants && countText(t.enchants, 'enchant')].filter(Boolean).join(' and ');
+    const toGetReady = () => !!INV && !(INV_META && INV_META.failed);
+    function toGetGold(t) {
+      if (!PRICES) return PRICES_LOAD === 'failed' ? 'AH prices did not load' : 'loading AH prices…';
+      return t.gold ? `about ${goldText(t.gold)}` : 'no AH cost known';
+    }
+    function toGetPanel(cid) {
+      if (!toGetReady()) return '';
+      ensurePrices();
+      const t = stillToGet(cid);
+      if (!t.planned && !t.unknown) return '';
+      const word = k => STAT_WORD[k] || (INV_META && INV_META.stat_keys && INV_META.stat_keys[k]) || k.replace(/_/g, ' ');
+      const num = n => n.toLocaleString();
+      const add = (n, label) => `${n > 0 ? '+' : ''}${num(n)}${label.startsWith('%') ? label : ' ' + label}`;
+      const extra = Object.entries(t.extra).filter(([, v]) => v);
+      const chips = [...t.rows.map(r => [r.key, add(r.add, r.label)]), ...extra.map(([k, v]) => [k, add(v, word(k))])]
+        .map(([k, text]) => `<span class="chip text-emerald-300 border-emerald-700/70" data-toget-stat="${esc(k)}">${esc(text)}</span>`).join('');
+      const price = x => x.farm ? '<span class="text-slate-400">earn it (binds)</span>'
+        : x.cost != null ? `<span class="text-wowgold font-semibold">${goldText(x.cost)}${x.part ? '+' : ''}</span>`
+        : `<span class="text-slate-500">${PRICES ? 'not seen on the AH' : 'no price yet'}</span>`;
+      const list = [...t.left].sort((a, b) => (b.cost || 0) - (a.cost || 0)).map(x => `<li><button type="button" data-toget="${x.slot}:${x.kind}" onclick="selectSlot('${x.slot}')"
+          class="w-full text-left flex flex-wrap items-baseline gap-x-2 gap-y-0.5 p-1.5 rounded-lg border border-slate-800 hover:border-wowgold/60">
+          <span class="font-semibold text-slate-200 w-20 shrink-0">${esc(SLOTS[x.slot].label)}</span>
+          <span class="min-w-0 ${x.kind === 'item' ? 'q-' + x.item.quality : 'text-wowEnchant'}">${esc(x.name)}</span>
+          <span class="text-[10px] text-slate-400">${x.kind === 'item' ? '' : 'enchant'}</span>
+          <span class="ml-auto shrink-0">${price(x)}</span>
+          ${x.kind === 'item' && statText(x.stats) ? `<span class="block w-full text-[10px] text-slate-400">${esc(statText(x.stats))}</span>` : ''}</button></li>`).join('');
+      const table = t.rows.length ? `<table class="w-full max-w-md text-xs" data-toget-table><thead><tr class="text-left text-slate-400">
+          <th scope="col" class="font-normal py-1">Stat</th><th scope="col" class="font-normal text-right">Now</th><th scope="col" class="font-normal text-right">Missing</th><th scope="col" class="font-normal text-right">When done</th></tr></thead>
+          <tbody>${t.rows.map(r => `<tr class="border-t border-slate-800" data-toget-row="${r.key}"><th scope="row" class="font-normal text-left text-slate-300 py-1">${esc(r.label)}</th>
+            <td class="text-right">${num(r.now)}</td><td class="text-right text-emerald-300 font-semibold">${r.add > 0 ? '+' : ''}${num(r.add)}</td><td class="text-right">${num(r.done)}</td></tr>`).join('')}</tbody></table>` : '';
+      return `<section id="still-to-get" class="panel mt-2 p-3 text-xs space-y-2" aria-label="Still to get">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h3 class="font-serif text-sm font-bold text-amber-100">Still to get</h3>
+            <div class="text-sm text-slate-200" data-toget-total data-copper="${t.gold}">${t.left.length
+              ? `<span class="text-wowgold font-bold">${esc(toGetGold(t))}</span> · ${toGetCount(t)}` : t.unknown ? 'Nothing that can be counted.' : 'Nothing: you have everything in the plan.'}</div>
+          </div>
+          ${chips ? `<div class="flex flex-wrap gap-1.5">${chips}</div>` : ''}
+          ${t.left.length && (t.farm || (PRICES && t.unpriced)) ? `<p class="text-[11px] text-slate-400" data-toget-notpriced>Not in the gold: ${[t.farm && `${countText(t.farm, 'item')} to earn yourself (bind on pickup)`, PRICES && t.unpriced && `${t.unpriced} not fully priced at the last AH scan`].filter(Boolean).join(', ')}.</p>` : ''}
+          ${t.blocked.length ? `<p class="text-[11px] text-amber-300" data-toget-blocked>Planned but out of reach at level ${planLevel(cid)}, so not counted: ${t.blocked.map(b => `${esc(SLOTS[b.slot].label)} (${esc(b.name)})`).join(', ')}.</p>` : ''}
+          ${t.unknown ? `<p class="text-[11px] text-amber-300" data-toget-unknown>${countText(t.unknown, 'planned item')} not in the game's item data, so not counted: ${t.unknownSlots.map(x => esc(SLOTS[x].label)).join(', ')}.</p>` : ''}
+          ${t.left.length ? `<details ${toGetOpen ? 'open' : ''} ontoggle="toGetOpen = this.open"><summary class="cursor-pointer font-semibold text-slate-200">Show each stat and piece</summary>
+            <div class="mt-2 space-y-3">${table}<ul class="space-y-1">${list}</ul>
+            <p class="text-[10px] text-slate-500">"Now" counts only planned pieces you have ticked Acquired or Applied, or that your last Import from game saw on you. Stand-in gear you wear meanwhile isn't counted.
+              Gold is the cheaper of the AH price and the mats${PRICES && PRICES.scanned ? `, from the scan of ${esc(PRICES.scanned)} (${daysAgo(PRICES.scanned)})` : ''}.</p></div></details>` : ''}
+        </section>`;
+    }
+
     function renderGearCharbar(stats) {
       const id = state.char, ch = CHARACTERS[id];
       const el = document.getElementById('gear-charbar');
@@ -4099,6 +4207,7 @@
             ${mine ? `<button id="btn-delete-char" type="button" onclick="deleteCharacter('${id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-slate-700 text-slate-300 hover:border-rose-500 hover:text-rose-300">Delete</button>` : ''}
           </div>
         </div>
+        ${toGetPanel(id)}
         ${!isTwink(id) && hasWorn(id) ? goalsLeft(id) : ''}
         ${modeOf(id) === 'levelling' && planLevel(id) < 60 ? levellingPanel(id) : ''}
         ${profGainsPanel(id)}
@@ -5181,6 +5290,7 @@
           if (q.status === 'fulfilled') for (const x of q.value.quests || []) for (const r of x.rewards || []) ENCH_QUEST_BY_ITEM.set(r, x);
           else console.warn('Enchant quests did not load.', q.reason);
           renderFreshness(); renderPaperdoll(); renderEnchanting();
+          if (state.view === 'home') renderHome();
         });
     }
     // { mats: [{ item, name, count, each, cost }], matsTotal, unpriced, buy: { item, name, m } | null, total, how }
@@ -5945,6 +6055,7 @@
       const s = calculateStats(id);
       const looted = Object.entries(state.ownedByChar[id] || {}).filter(([k, v]) => v && !k.startsWith('ench:')).length;   // P-79: enchant ticks aren't items
       const color = CLASSES[ch.class].color;
+      const t = toGetReady() ? stillToGet(id) : null;   // P-130: the Gear page's Still to get, in one line
       return `
         <button type="button" onclick="openCharacter('${id}')" data-char="${id}"
           class="text-left panel p-4 hover:border-wowgold transition flex flex-col gap-3 min-w-0 ${id === state.char ? 'ring-1 ring-wowgold/60' : ''}">
@@ -5962,10 +6073,12 @@
             <span class="chip">${looted} acquired</span>
           </div>
           <div class="w-full h-1.5 rounded-full bg-obsidian overflow-hidden"><div class="h-full rounded-full" style="width:${Math.round(s.filled / 19 * 100)}%;background:${color}"></div></div>
+          ${t && (t.planned || t.unknown) ? `<div class="text-xs text-slate-300" data-card-toget>${t.left.length ? `Still to get: <span class="text-wowgold font-semibold">${esc(toGetGold(t))}</span> · ${toGetCount(t)}` : t.unknown ? 'Still to get' : 'Has everything in the plan'}${t.unknown ? ` · ${t.unknown} not counted` : ''}</div>` : ''}
           <div class="text-[11px] text-slate-500 truncate">${esc(ownerLine(id))}${canEdit(id) ? '' : ' · read-only for you'}</div>
         </button>`;
     }
     function renderHome() {
+      if (toGetReady() && Object.keys(CHARACTERS).length) ensurePrices();
       const me = group.members.find(m => m.user_id === signedInAs);
       const ids = sortedCharIds();
       const mine = ids.filter(id => group.owners[id] === signedInAs);
