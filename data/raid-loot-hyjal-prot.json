@@ -1,0 +1,323 @@
+{
+ "schema": 1,
+ "source": "hand",
+ "updated": "2027-01-01",
+ "client_build": "1.60.1.71619",
+ "what": "Hyjal Summit drops for a Protection Paladin by gear slot, for choosing soft reserves (WoW P-137). Names and ids: client data. Drop chances, boss order and token turn-ins: fan sites [F]; null = no rate found. gain: our rough Protection score minus the owner's worn gear on 2027-01-01, so it goes stale as he gears up; null = not scored (tokens, Eventide Blade). Not read by the page or the addon yet.",
+ "sources": {
+  "pullplan": "https://pullplan.net/hyjal-summit/loot.html (rates as of 2026-12-21)",
+  "neverff": "https://www.neverff.com/wow-forever/raids/hyjal-summit (read from a search excerpt)",
+  "metabot": "https://metabot.gg/en/wow-forever/raids/hyjal-summit (read from a search excerpt)",
+  "tokens": "https://wowforever.be/guides/raids/tier-1/"
+ },
+ "conflicts": [
+  "Boss order differs by site: blazingboost lists Kathris 7th, pullplan 4th. Ask the raid leader."
+ ],
+ "reserve_rules": [
+  "Weigh drop chance against rivals on the sheet: an uncontested 50% token beats a 12% item even when the item is the larger upgrade.",
+  "Do not spend a reserve on few_rivals plate; roll main spec.",
+  "Discount bosses a pickup group may not reach.",
+  "Tokens are not wearable until the quest and its two dungeon items are done.",
+  "Live sheet as JSON: https://softres.it/api/raid/<id>; re-read it just before it locks."
+ ],
+ "bosses": [
+  "Bandalar",
+  "Old Gloomlurker",
+  "Gharalis the Abyssal",
+  "Kathris the Haunted",
+  "Ancient of Decay",
+  "Time-Lost Battalion",
+  "Sylvestris Dusksong",
+  "Anara Chillwind",
+  "Elder Minderel",
+  "Tracker Stillwind",
+  "Council of Thorns",
+  "Nythus the Dreambound",
+  "The Wild King"
+ ],
+ "items": [
+  {
+   "slot": "head",
+   "id": 278315,
+   "name": "Helm of the Unbreakable",
+   "boss": "Elder Minderel",
+   "boss_order": 9,
+   "drop_pct": 11,
+   "drop_source": "pullplan",
+   "gain": 23.6
+  },
+  {
+   "slot": "head",
+   "id": 279490,
+   "name": "Vanguard Greathelm",
+   "boss": "Council of Thorns",
+   "boss_order": 11,
+   "drop_pct": 7.5,
+   "drop_source": "neverff",
+   "gain": 30.8,
+   "few_rivals": true,
+   "note": "one source, sample size not shown"
+  },
+  {
+   "slot": "neck",
+   "id": 278538,
+   "name": "Oath of Elune",
+   "boss": "Anara Chillwind",
+   "boss_order": 8,
+   "drop_pct": 11,
+   "drop_source": "pullplan",
+   "gain": 15.0
+  },
+  {
+   "slot": "neck",
+   "id": 278323,
+   "name": "Great Bear's Mark",
+   "boss": "Elder Minderel",
+   "boss_order": 9,
+   "drop_pct": 4.9,
+   "drop_source": "pullplan",
+   "gain": 11.1
+  },
+  {
+   "slot": "shoulder",
+   "id": 279029,
+   "name": "Corrupted Pauldrons of the Sentinel",
+   "boss": "Kathris the Haunted",
+   "boss_order": 4,
+   "drop_pct": 56,
+   "drop_source": "pullplan",
+   "gain": null,
+   "token": {
+    "classes": [
+     "paladin",
+     "rogue",
+     "priest"
+    ],
+    "becomes": "Justice Pauldrons",
+    "becomes_id": 280942,
+    "quest": "The Weight of the World",
+    "needs": [
+     "Mantle of the Grand Crusader (Dathrohan, Stratholme Living)",
+     "Shattered Pauldron of Rivendare (Baron Rivendare, Stratholme Undead)"
+    ]
+   }
+  },
+  {
+   "slot": "shoulder",
+   "id": 278297,
+   "name": "Thundercrest Pauldrons",
+   "boss": "Sylvestris Dusksong",
+   "boss_order": 7,
+   "drop_pct": 5,
+   "drop_source": "pullplan",
+   "gain": 23.8
+  },
+  {
+   "slot": "back",
+   "id": 278446,
+   "name": "Cloak of the Verdant Conclave",
+   "boss": "Council of Thorns",
+   "boss_order": 11,
+   "drop_pct": null,
+   "drop_source": null,
+   "gain": 15.9
+  },
+  {
+   "slot": "chest",
+   "id": 278207,
+   "name": "Ironoak Breastplate",
+   "boss": "Bandalar",
+   "boss_order": 1,
+   "drop_pct": 12,
+   "drop_source": "pullplan",
+   "gain": 20.4
+  },
+  {
+   "slot": "chest",
+   "id": 279025,
+   "name": "Corrupted Chestguard of the Sentinel",
+   "boss": "The Wild King",
+   "boss_order": 13,
+   "drop_pct": [
+    37,
+    45
+   ],
+   "drop_source": "neverff, metabot (31 kills)",
+   "gain": null,
+   "token": {
+    "classes": [
+     "paladin",
+     "rogue",
+     "priest"
+    ],
+    "becomes": "Justice Chestguard",
+    "becomes_id": 280941,
+    "quest": "Heart of Flesh, Heart of Stone",
+    "needs": [
+     "Direhorn Matriarch's Heart (Shaper's Terrace)",
+     "Stone Heart of the Watcher (Nanaya, Shaper's Terrace)"
+    ]
+   }
+  },
+  {
+   "slot": "wrist",
+   "id": 278445,
+   "name": "Vambraces of Bound Spirit",
+   "boss": "Kathris the Haunted",
+   "boss_order": 4,
+   "drop_pct": 15,
+   "drop_source": "pullplan",
+   "gain": 13.2
+  },
+  {
+   "slot": "wrist",
+   "id": 278507,
+   "name": "Dream Prison Shackles",
+   "boss": "Nythus the Dreambound",
+   "boss_order": 12,
+   "drop_pct": null,
+   "drop_source": null,
+   "gain": 18.0,
+   "few_rivals": true
+  },
+  {
+   "slot": "hands",
+   "id": 278418,
+   "name": "Suffocating Gauntlets",
+   "boss": "Old Gloomlurker",
+   "boss_order": 2,
+   "drop_pct": 12,
+   "drop_source": "pullplan",
+   "gain": 3.3
+  },
+  {
+   "slot": "waist",
+   "id": 278513,
+   "name": "Belt of Fallen Kingdoms",
+   "boss": "Bandalar",
+   "boss_order": 1,
+   "drop_pct": 10,
+   "drop_source": "pullplan",
+   "gain": 15.4
+  },
+  {
+   "slot": "waist",
+   "id": 278240,
+   "name": "Rootbound Girdle",
+   "boss": "Ancient of Decay",
+   "boss_order": 5,
+   "drop_pct": 11,
+   "drop_source": "pullplan",
+   "gain": 15.4,
+   "few_rivals": true
+  },
+  {
+   "slot": "waist",
+   "id": 278393,
+   "name": "Primeval Beast Girdle",
+   "boss": "Tracker Stillwind",
+   "boss_order": 10,
+   "drop_pct": 8.5,
+   "drop_source": "pullplan",
+   "gain": 19.8,
+   "few_rivals": true
+  },
+  {
+   "slot": "legs",
+   "id": 278267,
+   "name": "Legguards of the Last Stand",
+   "boss": "Time-Lost Battalion",
+   "boss_order": 6,
+   "drop_pct": 11,
+   "drop_source": "pullplan",
+   "gain": 19.4,
+   "few_rivals": true
+  },
+  {
+   "slot": "feet",
+   "id": 278439,
+   "name": "Monolith Sabatons",
+   "boss": "Gharalis the Abyssal",
+   "boss_order": 3,
+   "drop_pct": 9.6,
+   "drop_source": "pullplan",
+   "gain": 15.5
+  },
+  {
+   "slot": "feet",
+   "id": 279041,
+   "name": "Corrupted Boots of the Sentinel",
+   "boss": "Tracker Stillwind",
+   "boss_order": 10,
+   "drop_pct": 50,
+   "drop_source": "pullplan",
+   "gain": null,
+   "token": {
+    "classes": [
+     "paladin",
+     "rogue",
+     "priest"
+    ],
+    "becomes": "Justice Sabatons",
+    "becomes_id": 280939,
+    "quest": "The Path of Frost",
+    "needs": [
+     "Everfrost Sample (Ras Frostwhisper, Scholomance)",
+     "Gandling's Signet Ring (Darkmaster Gandling, Scholomance)"
+    ]
+   }
+  },
+  {
+   "slot": "finger",
+   "id": 278269,
+   "name": "Basaltus' Seal",
+   "boss": "Time-Lost Battalion",
+   "boss_order": 6,
+   "drop_pct": 9.7,
+   "drop_source": "pullplan",
+   "gain": 16.6
+  },
+  {
+   "slot": "finger",
+   "id": 278506,
+   "name": "Ring of Root and Star",
+   "boss": "Council of Thorns",
+   "boss_order": 11,
+   "drop_pct": null,
+   "drop_source": null,
+   "gain": 15.2
+  },
+  {
+   "slot": "trinket",
+   "id": 278208,
+   "name": "Seed of Eternity",
+   "boss": "Bandalar",
+   "boss_order": 1,
+   "drop_pct": 12,
+   "drop_source": "pullplan",
+   "gain": 17.3
+  },
+  {
+   "slot": "mainhand",
+   "id": 278221,
+   "name": "Eventide Blade",
+   "boss": "Anara Chillwind",
+   "boss_order": 8,
+   "drop_pct": 10,
+   "drop_source": "pullplan",
+   "gain": null,
+   "note": "98 spell power per pullplan, for threat; casters want it too; no Stamina or Defense"
+  },
+  {
+   "slot": "offhand",
+   "id": 278216,
+   "name": "Bulwark of Lost Seasons",
+   "boss": "Ancient of Decay",
+   "boss_order": 5,
+   "drop_pct": 11,
+   "drop_source": "pullplan",
+   "gain": 14.1,
+   "note": "gain leaves out the damage-on-block effect"
+  }
+ ]
+}
