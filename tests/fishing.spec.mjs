@@ -23,7 +23,7 @@ async function openFishing(page, { mapsDown = false } = {}) {
 
 test('the tab shows both rewards, the evidence, the route, the map and the sources', async ({ page }) => {
   const { errors } = await openFishing(page);
-  await expect(page.locator('#fish-title')).toHaveText('Fishing · Pastor Bedtime');
+  await expect(page.locator('#fish-title')).toHaveText('Fishing · Mercy Tuesday');
   await expect(page.locator('[data-fish-goal="lucky_fishing_hat"]')).toContainText('Keefer\'s Angelfish');
   await expect(page.locator('[data-fish-goal="nat_pagles_boots"]')).toContainText('Brownell\'s Blue Striped Racer');
   await expect(page.locator('[data-fish-evidence]')).toContainText('level 10');

@@ -17,7 +17,7 @@ test('Home lists every character by name with class, and offers New character', 
   await expect(home).toBeVisible();
   await expect(home).toContainText('Welcome back, Owner');
   const yours = home.locator('section', { hasText: 'Your characters' });
-  await expect(yours.locator('[data-char="priest"]')).toContainText('Pastor Bedtime');
+  await expect(yours.locator('[data-char="priest"]')).toContainText('Mercy Tuesday');
   await expect(yours.locator('[data-char="priest"]')).toContainText('Level 18 Undead Priest');
   const group = home.locator('section', { hasText: 'The group' });
   await expect(group.locator('[data-char="c-mage01"]')).toContainText('Fizzle Sparkbottom');
@@ -103,7 +103,7 @@ test('header search finds an item; its panel equips it on your character', async
   await expect(panel).toBeVisible();
   await expect(panel).toContainText('Razorclaw the Butcher');
   await expect(panel.getByRole('link', { name: /Wowhead/ })).toHaveAttribute('href', 'https://www.wowhead.com/forever/item=6226');
-  await panel.getByRole('button', { name: /Equip on Pastor Bedtime \(Chest\)/ }).click();
+  await panel.getByRole('button', { name: /Equip on Mercy Tuesday \(Chest\)/ }).click();
   await expect.poll(async () => (await writes(page)).find(w => w.table === 'slots')?.payload)
     .toMatchObject({ char_id: 'priest', slot: 'chest', equipped_item: '6226' });
   await expect(page.locator('#view-paperdoll')).toBeVisible();

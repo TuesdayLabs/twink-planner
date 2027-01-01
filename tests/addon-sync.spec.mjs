@@ -69,7 +69,7 @@ test('sync: a linked member uploads once on load, not on unrelated events, and a
 
   // A plan change from another device uploads again, after the debounce.
   await page.evaluate(() => window.__FAKE_SB__.emit('characters', {
-    new: { id: 'priest', name: 'Pastor Bedtime', level: 17, owner_id: 'u-owner-0000' } }));
+    new: { id: 'priest', name: 'Mercy Tuesday', level: 17, owner_id: 'u-owner-0000' } }));
   await page.waitForFunction(() => window.__FAKE_SB__.writes.filter(w => w.rpc === 'addon_sync_put').length === 2,
     null, { timeout: 15000 });
   const second = (await puts(page))[1];
@@ -100,7 +100,7 @@ test('sync: unlink, and a malformed token answer is refused', async ({ page }) =
 test('sync: a member who never links uploads nothing, whatever changes', async ({ page }) => {
   const { errors } = await openPlanner(page, scenario(false));
   await page.evaluate(() => window.__FAKE_SB__.emit('characters', {
-    new: { id: 'priest', name: 'Pastor Bedtime', level: 17, owner_id: 'u-owner-0000' } }));
+    new: { id: 'priest', name: 'Mercy Tuesday', level: 17, owner_id: 'u-owner-0000' } }));
   await page.waitForTimeout(6500);
   expect(await puts(page)).toHaveLength(0);
   expect(errors).toEqual([]);

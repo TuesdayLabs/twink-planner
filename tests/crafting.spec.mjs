@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { openPlanner, SCENARIOS, openView, pickCharacter, writes, OWNER } from './helpers.mjs';
 
-// The admin owns the seeded priest (Pastor Bedtime, 18: skill cap 150); the friend's Tauren warrior is Protection.
+// The admin owns the seeded priest (Mercy Tuesday, 18: skill cap 150); the friend's Tauren warrior is Protection.
 const scenario = (priestProfs = null, warriorEditor = true) => () => {
   const s = SCENARIOS.admin();
   s.tables.join_requests = [];

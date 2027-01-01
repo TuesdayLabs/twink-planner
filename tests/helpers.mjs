@@ -24,7 +24,7 @@ function baseTables() {
       { user_id: FRIEND, display_name: 'Friend', is_admin: false, added_at: '2026-12-02T00:00:00Z' },
     ],
     characters: [
-      { id: 'priest', name: 'Pastor Bedtime', level: 18, owner_id: OWNER },
+      { id: 'priest', name: 'Mercy Tuesday', level: 18, owner_id: OWNER },
       { id: 'warrior', name: 'Tauren Warrior', level: 19, owner_id: FRIEND },
     ],
     slots: [],

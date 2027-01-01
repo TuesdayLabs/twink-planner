@@ -395,7 +395,7 @@ end $$;
 -- 8. Starting characters ----------------------------------------------------
 -- owner_id is filled in by add-members.sql once the accounts exist.
 insert into public.characters (id, name, class, race, profile, level, owner_id) values
-  ('priest',  'Pastor Bedtime', 'priest',  'undead', 'stamina-heavy healer', 18, null),
+  ('priest',  'Mercy Tuesday', 'priest',  'undead', 'stamina-heavy healer', 18, null),
   ('warrior', 'Tauren Warrior', 'warrior', 'tauren', 'stamina flag carrier', 19, null)
 on conflict (id) do nothing;
 

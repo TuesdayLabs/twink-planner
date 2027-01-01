@@ -251,7 +251,7 @@ test('the page follows the character selected at the top: no Everyone view, no o
   await page.locator('#dungeon-pills').getByRole('button', { name: /Deadmines/ }).click();
   await expect(page.locator('#btn-dmode-all')).toHaveCount(0);
   const content = page.locator('#dungeon-content'), picks = page.getByTestId('dungeon-picks');
-  await expect(picks).toContainText("Pastor Bedtime's picks from The Deadmines");
+  await expect(picks).toContainText("Mercy Tuesday's picks from The Deadmines");
   await expect(picks).toContainText('Lavishly Jeweled Ring');
   await expect(content).not.toContainText('Tauren Warrior');   // nobody else's name or chips
 
@@ -259,7 +259,7 @@ test('the page follows the character selected at the top: no Everyone view, no o
   await expect(picks).toContainText("Tauren Warrior's picks from The Deadmines");
   await expect(picks).toContainText('Cruel Barb');
   await expect(picks).not.toContainText('Lavishly Jeweled Ring');   // the priest's pick, not the warrior's
-  await expect(content).not.toContainText('Pastor Bedtime');
+  await expect(content).not.toContainText('Mercy Tuesday');
 });
 
 test('Seal of Sylvanas: on the Shadowfang Keep card, sourced from Arugal Must Die, pickable at 19 (WoW P-96)', async ({ page }) => {
