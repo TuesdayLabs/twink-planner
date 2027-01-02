@@ -19,7 +19,7 @@ notes, and the two spell buffs (camp chair, Fortitude).
 
 - **Header:** search (press `/`) over characters, items and dungeons; the character switcher (every build in the
   group, plus New character); Group; the account menu (sync time, export, sign out). Tabs: Home, Gear, Dungeons,
-  Checklist, Crafting, Consumables, Items.
+  Raid loot, Checklist, Crafting, Consumables, Items.
 - **Home:** your characters and the group's as cards (class icon, level, race and class, role, slots filled,
   looted count), a New character card, and how the site works.
 - **New character:** name, faction, race, class, level, role, and a spec and off-spec (optional). Any member can
@@ -73,6 +73,12 @@ notes, and the two spell buffs (camp chair, Fortitude).
   client data, searchable by name or effect, by type, up to the character's level or any level, sorted by level or
   AH price. **Under every item:** the AH price from the owner's Auctionator scans with how old it is and how many were
   up, or "not seen in the last Auctionator scan". A pick above the character's level says "Needs level N".
+- **Raid loot** (WoW P-138; `raid-loot.json`; `docs/raid-loot.js`): what to soft reserve in Hyjal Summit, Barrow Deeps
+  or Onyxia's Lair for any of 28 specs. Tick the bosses the raid kills and the raid pieces already worn; it lists
+  Reserve, Backup and Just roll, by expected gain (the upgrade x its drop chance x the odds against the other specs
+  likely to want it). Tanks rank by survival or threat. Gains and drop counts are Classic WoW Forever's (CC BY 4.0:
+  the credit line on the page is a licence term); Feral tank is ours, rough. Rebuilt by the WoW repo's
+  `scripts/build-raid-loot.py --fetch`. Same answer in a terminal: `node tools/reserve.mjs "<spec>" <raid>`.
 - **Professions tab** (WoW P-107; `crafts.json`, `prices.json`; `docs/professions.js`): every recipe of a
   profession at any skill (Blacksmithing first, the rest to follow) with what it earns at the AH: mats priced each,
   the product's last price, profit after the 5% AH cut and the margin over mats, how many were up, a trend tag

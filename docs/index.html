@@ -13,6 +13,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="fishing.js"></script>
   <script src="professions.js"></script>
+  <script src="raid-loot.js"></script>
   <script src="addon-sync.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -409,6 +410,7 @@
         <button id="tab-home" type="button" onclick="switchView('home')" class="nav-tab">Home</button>
         <button id="tab-paperdoll" type="button" onclick="switchView('paperdoll')" class="nav-tab">Gear</button>
         <button id="tab-dungeon" type="button" onclick="switchView('dungeon')" class="nav-tab">Dungeons</button>
+        <button id="tab-raidloot" type="button" onclick="switchView('raidloot')" class="nav-tab">Raid loot</button>
         <button id="tab-checklist" type="button" onclick="switchView('checklist')" class="nav-tab">Checklist</button>
         <button id="tab-enchanting" type="button" onclick="switchView('enchanting')" class="nav-tab">Enchanting</button>
         <button id="tab-crafting" type="button" onclick="switchView('crafting')" class="nav-tab">Crafting</button>
@@ -776,6 +778,9 @@
 
     <!-- PROFESSIONS (WoW P-107): every recipe with its AH profit; rendered by professions.js -->
     <section id="view-professions" class="hidden space-y-4"><div id="prof-root" class="space-y-4"></div></section>
+
+    <!-- RAID LOOT (WoW P-138): what to soft reserve, per spec and boss; rendered by raid-loot.js -->
+    <section id="view-raidloot" class="hidden space-y-4"><div id="rl-root" class="space-y-4"></div></section>
 
     <!-- =====================================================================
          ITEMS: every wearable item from the game's own data
@@ -2535,7 +2540,7 @@
       // Owned items are tracked per character; the UI shows the active character's.
       get obtained() { return this.ownedByChar[this.char] || (this.ownedByChar[this.char] = {}); }
     };
-    const VIEWS = ['home', 'paperdoll', 'dungeon', 'checklist', 'enchanting', 'crafting', 'professions', 'consumables', 'fishing', 'items'];
+    const VIEWS = ['home', 'paperdoll', 'dungeon', 'raidloot', 'checklist', 'enchanting', 'crafting', 'professions', 'consumables', 'fishing', 'items'];
     let wantedChar = null;
 
     function loadLocal() {
@@ -6402,6 +6407,7 @@
       renderConsumables();
       renderFishing();
       renderProfessions();
+      renderRaidLoot();
       renderItems();
     }
 
